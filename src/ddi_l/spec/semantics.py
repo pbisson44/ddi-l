@@ -253,7 +253,7 @@ def _holds(
     raise ValueError(f"{type(node).__name__} is not a condition")
 
 
-def _membership(node: Comparison) -> tuple[str, Expression] | None:
+def membership(node: Comparison) -> tuple[str, Expression] | None:
     """``(name, literal)`` for ``name = literal`` or ``name != literal``."""
     if node.operator not in ("=", "!="):
         return None
@@ -266,13 +266,13 @@ def _membership(node: Comparison) -> tuple[str, Expression] | None:
 def _compares(
     node: Comparison, answers: Mapping[str, Answer], today: datetime.date | None
 ) -> bool:
-    member = _membership(node)
+    member = membership(node)
     if member is not None:
         name, literal = member
         answer = answers.get(name, Answer(EMPTY))
         if answer.state != ANSWERED or not answer.values:
             return False
-        value = _literal(literal)
+        value = literal_value(literal)
         return (value in answer.values) == (node.operator == "=")
     left = _value(node.left, answers, today)
     right = _value(node.right, answers, today)
@@ -293,7 +293,7 @@ def _compares(
     }[node.operator]
 
 
-def _literal(node: Expression) -> Value:
+def literal_value(node: Expression) -> Value:
     if isinstance(node, Number):
         return Fraction(node.value)
     if isinstance(node, Date):
@@ -310,7 +310,7 @@ def _value(
     ``None`` when a name it reads has no single value, or it divides by zero.
     """
     if isinstance(node, (Number, String, Date)):
-        return _scalar(_literal(node))
+        return _scalar(literal_value(node))
     if isinstance(node, Today):
         if today is None:
             raise ValueError("today() needs the interview date")
@@ -352,12 +352,12 @@ def _number(value: Fraction | str) -> Fraction:
 # ---- How names are read --------------------------------------------------------
 
 
-class _UnmodelledError(Exception):
+class UnmodelledError(Exception):
     """Two expressions `decide` cannot model; the message says why."""
 
 
 @dataclass
-class _Typing:
+class ExpressionTyping:
     """How the names of two expressions are read.
 
     Attributes:
@@ -376,13 +376,15 @@ class _Typing:
     literals: dict[str, list[Value]] = field(default_factory=dict)
 
 
-def _typing(expressions: Iterable[Expression], declared: Mapping[str, str]) -> _Typing:
+def infer_typing(
+    expressions: Iterable[Expression], declared: Mapping[str, str]
+) -> ExpressionTyping:
     """Read the names of ``expressions`` together (see the module notes).
 
     Raises:
-        _UnmodelledError: If they cannot be modelled.
+        UnmodelledError: If they cannot be modelled.
     """
-    typing = _Typing()
+    typing = ExpressionTyping()
     comparisons: list[Comparison] = []
     names: set[str] = set()
     ordered: set[str] = set()  # names ordered, or in arithmetic
@@ -403,7 +405,7 @@ def _typing(expressions: Iterable[Expression], declared: Mapping[str, str]) -> _
                             ordered.update(_names(inner))
                 if node.operator in _ORDERED:
                     ordered.update(_names(node))
-                elif _membership(node) is None:
+                elif membership(node) is None:
                     related.append(_names(node))
     types = typing.types
     for name, kind in declared.items():
@@ -426,13 +428,13 @@ def _typing(expressions: Iterable[Expression], declared: Mapping[str, str]) -> _
     for node in comparisons:
         left, right = _type(node.left, types), _type(node.right, types)
         if left != right:
-            raise _UnmodelledError(f"{_described(node)} compares {left} with {right}")
+            raise UnmodelledError(f"{_described(node)} compares {left} with {right}")
         if left == _TEXT and node.operator in _ORDERED:
-            raise _UnmodelledError(f"{_described(node)} compares text by order")
+            raise UnmodelledError(f"{_described(node)} compares text by order")
     for name in sorted(names):
         said = declared.get(name)
         if said == "code" and name in ordered:
-            raise _UnmodelledError(
+            raise UnmodelledError(
                 f"{name} is a code, so it is not ordered or calculated"
             )
         # Ordered text has already failed the type check above.
@@ -445,15 +447,15 @@ def _typing(expressions: Iterable[Expression], declared: Mapping[str, str]) -> _
     for group in related:
         loose = sorted(group - typing.scalar)
         if loose:
-            raise _UnmodelledError(
+            raise UnmodelledError(
                 f"{loose[0]} may take several answers, so it is not compared "
                 "with another name"
             )
     for node in comparisons:
-        member = _membership(node)
+        member = membership(node)
         if member is not None:
             values = typing.literals.setdefault(member[0], [])
-            value = _literal(member[1])
+            value = literal_value(member[1])
             if value not in values:
                 values.append(value)
     return typing
@@ -464,13 +466,13 @@ def _check_condition(node: Expression) -> None:
         for child in node.operands if isinstance(node, (And, Or)) else (node.operand,):
             _check_condition(child)
     elif not isinstance(node, (Comparison, Predicate)):
-        raise _UnmodelledError(f"{_described(node)} is used as a condition")
+        raise UnmodelledError(f"{_described(node)} is used as a condition")
 
 
 def _check_value(node: Expression) -> None:
     for inner in walk(node):
         if isinstance(inner, (Comparison, Predicate, Not, And, Or)):
-            raise _UnmodelledError(f"the condition {_described(inner)} is compared")
+            raise UnmodelledError(f"the condition {_described(inner)} is compared")
 
 
 def _names(node: Expression) -> set[str]:
@@ -490,7 +492,7 @@ def _type(node: Expression, types: Mapping[str, str]) -> str | None:
     if isinstance(node, Negate):
         operand = _type(node.operand, types)
         if operand not in (None, _NUMBER):
-            raise _UnmodelledError(f"{_described(node)} negates {operand}")
+            raise UnmodelledError(f"{_described(node)} negates {operand}")
         return None if operand is None else _NUMBER
     assert isinstance(node, Arithmetic)
     left, right = _type(node.left, types), _type(node.right, types)
@@ -507,7 +509,7 @@ def _type(node: Expression, types: Mapping[str, str]) -> str | None:
         ("/", _NUMBER, _NUMBER): _NUMBER,
     }.get((node.operator, left, right))
     if found is None:
-        raise _UnmodelledError(f"{_described(node)} calculates with {left} and {right}")
+        raise UnmodelledError(f"{_described(node)} calculates with {left} and {right}")
     return found
 
 
@@ -518,7 +520,7 @@ def _described(node: Expression) -> str:
 # ---- Two expressions -------------------------------------------------------------
 
 
-def _smt() -> ModuleType:
+def smt_module() -> ModuleType:
     """`ddi_l.spec._smt`, which imports Z3."""
     try:
         from . import _smt
@@ -532,7 +534,7 @@ def _smt() -> ModuleType:
 def logic_available() -> bool:
     """Whether the ``logic`` extra is installed, so `decide` can run."""
     try:
-        _smt()
+        smt_module()
     except LogicDependencyError:
         return False
     return True
@@ -571,8 +573,8 @@ def decide(
     if normalise(left) == normalise(right):
         return Verdict("equivalent")
     try:
-        typing = _typing((left, right), types or {})
-    except _UnmodelledError as reason:
+        typing = infer_typing((left, right), types or {})
+    except UnmodelledError as reason:
         return Verdict("unknown", reason=str(reason))
-    verdict: Verdict = _smt().decide(left, right, typing)
+    verdict: Verdict = smt_module().decide(left, right, typing)
     return verdict

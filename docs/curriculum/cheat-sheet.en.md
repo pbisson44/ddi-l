@@ -75,8 +75,10 @@ so you can chain it onto `add_variable`:
 
 ```python
 doc.add_variable(name="age").set_numeric("Integer", low=0, high=120)
+doc.add_variable(name="price").set_numeric("Decimal", decimal_positions=2)
 doc.add_variable(name="sex").set_coded(cl)  # values from a code list
 doc.add_variable(name="comment").set_text()  # free text
+doc.add_variable(name="name").set_text(max_length=20)  # at most 20 characters
 doc.add_variable(name="dob").set_datetime("Date")
 ```
 
@@ -103,8 +105,11 @@ for q in doc.questions:
 # Find an item by identifier
 item = doc.find("my-identifier")
 
-# Remove an item by identifier
+# Remove an item by identifier (or URN); refused while other items refer to it
+doc.referrers("my-identifier")  # the items that still refer to it
 doc.remove("my-identifier")
+doc.remove("my-identifier", references="remove")  # take those references out too
+doc.remove_references("my-identifier")  # keep the item, unlink what refers to it
 
 # Add any DDI type (Category, Instrument, etc.)
 from ddi_l.models.logicalproduct import Category
@@ -519,6 +524,7 @@ Run these in your terminal.
 | --------- | ------------- |
 | `ddi validate file.xml` | Check a file against the DDI schema |
 | `ddi lint file.xml` | Run best-practice checks |
+| `ddi lint file.xml --plugin team_rules.py --profile team` | Run your own profile ([Module 7](module-07-cli-validation.en.md#8-your-own-rules-and-profiles)) |
 | `ddi to-json file.xml` | Convert DDI XML to JSON |
 | `ddi from-json file.json -o file.xml` | Convert JSON back to DDI XML |
 | `ddi roundtrip in.xml -o out.xml` | Read and re-write (tests fidelity) |
@@ -600,7 +606,7 @@ from ddi_l.models.logicalproduct import NumberRange
 | `Variable` | Work with a variable object directly |
 | `CodeList` | A set of allowed answers (e.g., gender codes) |
 | `Category` | One answer in a code list (e.g., "Male") |
-| `CodeItem` | A code-value pair inside a code list |
+| `CodeItem` | A code-value pair inside a code list (`code_list.add_code("m", category)` makes one) |
 | `RepresentedVariable` | A variable with its measurement type defined |
 | `VariableRepresentation` | Describe what kind of values a variable holds |
 | `NumericRepresentation` | Variable holds numbers (integer, decimal) |
@@ -692,12 +698,15 @@ from ddi_l.validation import ValidationMessage
 ```python
 from ddi_l.lint import run_lint
 from ddi_l.lint import LintFinding
+from ddi_l.lint import register_rule, register_profile
 ```
 
 | Class / Function | When you need it |
 | ----------------- | ----------------- |
 | `run_lint()` | Run best-practice checks on a document or a fragment |
 | `LintFinding` | One finding from a lint check |
+| `register_rule()` | Add a rule of your own |
+| `register_profile()` | Name a list of rules; run it with `doc.lint(profile="name")` |
 
 ### Namespaces: `ddi_l.namespaces`
 

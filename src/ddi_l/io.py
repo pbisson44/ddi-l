@@ -16,8 +16,8 @@ from typing import (
 
 from . import schema_loader
 from ._etree import (
-    _LXML_NEEDS_STDLIB_SERIALIZATION,
     HARDENED_ITERPARSE,
+    LXML_NEEDS_STDLIB_SERIALIZATION,
     PARSER_ERRORS,
     USING_LXML,
     Element,
@@ -254,7 +254,7 @@ def read_ddi(
     )
 
 
-def _finalize_document(
+def finalize_document(
     body: str,
     *,
     pretty_print: bool,
@@ -291,10 +291,10 @@ def _serialize(
             if pretty_print
             else unicode_text(element)
         )
-    elif _LXML_NEEDS_STDLIB_SERIALIZATION:
-        from ._etree import _serialize_with_stdlib
+    elif LXML_NEEDS_STDLIB_SERIALIZATION:
+        from ._etree import serialize_with_stdlib
 
-        body = _serialize_with_stdlib(
+        body = serialize_with_stdlib(
             element,
             pretty_print=pretty_print,
             xml_declaration=False,
@@ -309,7 +309,7 @@ def _serialize(
             )
     if isinstance(body, bytes):
         body = body.decode(encoding)
-    return _finalize_document(
+    return finalize_document(
         body,
         pretty_print=pretty_print,
         xml_declaration=xml_declaration,
@@ -377,12 +377,12 @@ def _emit_xml(
 
 def _written_as_read(document: DocumentLike, bom: bool | None) -> bytes | None:
     """``document`` with its unchanged parts as read, if it was read."""
-    from .document import _written_as_read as written_as_read
+    from .document import written_as_read as _document_written_as_read
 
     wrapper = document._inner if isinstance(document, Document) else document
     if not isinstance(wrapper, (DDIDocument, DDIFragment)):
         return None
-    written = written_as_read(wrapper, whole=True)
+    written = _document_written_as_read(wrapper, whole=True)
     if written is None or bom is None:
         return written
     body = written.removeprefix(_UTF8_BOM)

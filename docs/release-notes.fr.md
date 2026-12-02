@@ -6,6 +6,143 @@ description: >-
 
 # Notes de version
 
+## 0.2.2
+
+### Ajouts
+
+- **`to_fragment()` confie une étude entière à Colectica.**
+  `Document.to_fragment()` écrit le document sous forme de `FragmentInstance`,
+  un élément par `<Fragment>` : l'étude, sa collecte de données et son produit
+  logique, chaque schéma, question et variable dans son propre fragment et,
+  là où un élément en contenait un autre, la référence que le schéma propose à
+  sa place (`d:QuestionItemReference` dans le schéma de questions). Les
+  identifiants et les versions sont conservés, le `DDIInstance` autour de
+  l'étude est laissé de côté, et le `TopLevelReference` désigne l'étude. La
+  méthode fonctionne sur les documents ouverts avec `read_ddi()` (DDI 3.3) et
+  sur les fragments, en découpant tout élément contenu en ligne ; un export
+  Colectica revient octet pour octet. Aussi `ddi to-fragment` et
+  `POST /v1/convert/fragment`. La référence qui remplace chaque élément vient
+  d'une table générée à partir du XSD
+  (`models/_generated/fragment_references.py`). Voir
+  [Convertir une étude en fragments](colectica.fr.md#convertir-une-etude-en-fragments).
+
+- **Les fonctions add lient ce que le schéma permet à un élément de
+  référencer.** `add_variable()` acceptait `question=` et `concept=` mais pas
+  d'univers : l'univers d'une variable demandait
+  `variable.universe_references = [...]` à la main. Elle accepte maintenant
+  `universe=` (`r:UniverseReference`). De même, `add_question()` accepte
+  `concept=` (`r:ConceptReference`, désormais une liste typée
+  `QuestionItem.concept_references`), `add_universe()` accepte `concept=` pour
+  son concept définitoire (`r:DefiningConceptReference`) et `add_ncube()`
+  accepte `universe=`. Chacune prend l'élément ou une `Reference`, sur
+  `Document` et sur `doc.study(...)`.
+
+- **Codes, longueurs de texte et décimales en un appel.** Retour d'un premier
+  script : il cherchait `code_list.append(...)`, construisait chaque
+  `CodeItem` avec `uuid4` et une version de son cru, et ne pouvait dire
+  « 20 caractères au plus » ou « 2 décimales » qu'en posant des attributs XML
+  à la main. `CodeList.add_code(valeur, catégorie)` ajoute un code avec
+  l'agence et la version de la liste, un nouvel identifiant et une référence
+  vers sa catégorie, et refuse une valeur déjà présente dans la liste.
+  `set_text(max_length=, min_length=)` écrit `maxLength`/`minLength`, et
+  `set_numeric(decimal_positions=)` écrit `decimalPositions`. Le module 9 du
+  cours donne maintenant leurs codes aux catégories.
+
+- **Détacher un élément sans le supprimer.**
+  `Document.remove_references(élément)` retire toutes les références que
+  d'autres éléments ont vers l'élément (ou vers un élément qu'il contient) et
+  garde l'élément ; la méthode retourne le nombre de références retirées.
+  `DDIFragment.remove_references()` fait de même dans un fragment, sans
+  toucher au `TopLevelReference`. Comme pour `remove(references="remove")`,
+  si le schéma exige l'une de ces références, rien ne change et
+  `ItemInUseError` dit laquelle. Le module 13 du cours parcourt maintenant
+  chaque cas : détacher, supprimer les deux, garder des références
+  pendantes, supprimer d'abord ce qui l'utilise, et une référence exigée par
+  le schéma.
+
+- **Exécuter votre propre profil de lint, depuis Python ou `ddi lint`.**
+  `doc.lint(profile="team")` applique les règles d'un profil enregistré (sur
+  `Document` et `DDIDocument`). `ddi lint --plugin team_rules.py` charge un
+  fichier Python (ou `--plugin paquet.module`) avant le lint : les règles et
+  profils qu'il enregistre fonctionnent avec `--profile`, `--rules` et
+  `--list-profiles`. Un plugin absent ou qui échoue sort avec le code 2 et
+  dit pourquoi. Le module 7 du cours a une nouvelle section, « Vos propres
+  règles et profils ».
+
+### Changements
+
+- **Chaque module public dit ce qui est public.** Un nom listé dans le
+  `__all__` d'un module public fait partie de l'API publique ; un nom qui
+  commence par un tiret bas est privé à son module. En conséquence :
+  - `ddi_l.document` liste `StudyCursor` (déjà exporté comme
+    `ddi_l.StudyCursor`), `ddi_l.namespace_utils` liste `SupportsNsMap`,
+    `ddi_l.models.dissemination` liste `Correspondence`, `ItemMap`,
+    `StandardWeight` et `UsageGuide`, et `ddi_l.index`,
+    `ddi_l.maintainable_registry`, `ddi_l.cli`, `ddi_l.server.app` et
+    `ddi_l.server.config` déclarent `__all__`.
+  - `ddi_l.server.routes` devient `ddi_l.server._routes` : ses gestionnaires
+    de routes n'étaient pas faits pour être importés. `create_app()` et
+    `ServerConfig` ne changent pas.
+  - `ddi_l.exceptions.element_xpath`, `ddi_l.document.citation_title` et
+    les relais `read`, `write`, `lint_configuration`, `run_profile`,
+    `run_lint_rules`, `iter_registered_rules` et `iter_registered_profiles`
+    de `ddi_l.cli` sont privés (`_element_xpath`, etc.). Utilisez
+    `ddi_l.read_ddi`, `ddi_l.write_ddi` et les fonctions de `ddi_l.lint`.
+  - `ddi_l.models.datacollection` ne réexporte plus `_REFERENCE_NAMESPACE`.
+
+### Corrections
+
+- **`remove()` refuse de supprimer un élément encore utilisé.** Il retirait
+  l'élément et laissait chaque référence vers lui pointer vers rien, sans
+  rien dire avant `lint()` ou `save()`. `Document.remove()` et
+  `DDIFragment.remove()` lèvent maintenant `ItemInUseError`, en nommant les
+  éléments qui y renvoient encore (ou à un élément qu'il contient, comme un
+  paramètre de question), et ne changent rien. `references="remove"` retire
+  aussi ces références, sauf si le schéma en exige une (la catégorie d'un
+  code, le paramètre d'une liaison) : rien ne change alors et l'erreur dit
+  laquelle ; `references="keep"` garde l'ancien comportement. `referrers()`
+  liste à l'avance les éléments qui y renvoient. **Incompatible :** un script
+  qui supprime un élément encore utilisé reçoit maintenant une erreur ;
+  ajoutez `references="keep"` pour l'ancien comportement.
+- **`CodeList.add_code()` exige la catégorie.** DDI 3.3 exige
+  `r:CategoryReference` sur chaque code : un code sans elle échouait au
+  schéma.
+
+- **`DDIFragment.from_items()` dit ce qu'il accepte.** Lui passer un
+  `Document` (`from_items([doc, question])`) échouait avec
+  `AttributeError: 'Document' object has no attribute 'tag'`. Il lève
+  maintenant `TypeError` en nommant la solution : `doc.to_fragment()` pour le
+  document entier, ou les éléments eux-mêmes, par exemple
+  `[doc.study_unit]`. Un élément seul passé sans liste, un `DDIDocument` ou
+  un `DDIFragment`, et tout ce qui n'est pas un élément sont refusés de la
+  même façon.
+
+### Développement
+
+- **L'assurance qualité a sa propre page**, dans les deux langues : les
+  conventions de nommage, le rôle de chaque type de test, les contrôles que
+  chaque demande de fusion passe, les métriques de qualité et les procédures
+  pour les demandes de fusion, les défauts et les versions.
+- **Les conventions de nommage sont vérifiées.**
+  `tests/test_naming_conventions.py` échoue sur un module public sans
+  `__all__`, une fonction d'allure publique que personne n'exporte ni
+  n'utilise, ou un module qui va chercher le nom `_privé` d'un autre. Environ
+  soixante-dix utilitaires partagés entre modules ont perdu leur tiret bas
+  initial (ils restent internes) pour le passer ; la référence de mutation
+  suit les nouveaux noms.
+- **Scénarios d'acceptation Gherkin.** `tests/features/` décrit les
+  principaux parcours d'utilisateur (créer une étude, lire et valider chaque
+  version de DDI, le lint, la commande `ddi` comme contrôle de CI) en langue
+  courante ; `pytest-bdd` les lance avec le reste de la suite.
+- **La couverture compte les branches.** Le seuil est de 93 % des lignes et
+  des branches ensemble, contre 90 % des lignes auparavant.
+- **Métriques de qualité.** `scripts/quality_metrics.py` rapporte la
+  couverture, le score et les survivants de mutation, la complexité de
+  McCabe de ruff, les suppressions et la taille de la suite, et les vérifie
+  contre le cliquet de `[tool.ddi-l.quality]`. La CI affiche le rapport dans
+  le résumé de la tâche ; `make qa` lance localement tous les contrôles d'une
+  demande de fusion.
+
 ## 0.2.1
 
 ### Ajouts

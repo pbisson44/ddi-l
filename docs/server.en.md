@@ -93,6 +93,7 @@ Stoplight, so a French reader gets French prose in an English-chromed page.
 | `POST` | `/v1/lint` | Lint rules only. |
 | `POST` | `/v1/convert/json` | DDI XML → JSON (lossless, round-trippable). |
 | `POST` | `/v1/convert/jsonld` | DDI XML → JSON-LD (linked data, one-way). |
+| `POST` | `/v1/convert/fragment` | DDI 3.3 → `FragmentInstance`, one item per fragment, as Colectica exchanges them. |
 | `POST` | `/v1/convert/xml` | JSON → DDI XML. |
 | `POST` | `/v1/roundtrip` | Re-serialize a document through the model layer. |
 | `GET` | `/v1/tables` | The metadata tables and their columns, as JSON. |
@@ -218,6 +219,22 @@ own namespace prefixes), which differs from the export even when nothing was
 lost. A `DDIInstance` always comes back in this library's layout. `POST
 /v1/convert/xml` follows the same rule. See
 [Work with Colectica exports](colectica.en.md).
+
+To hand a study to Colectica, convert it to one item per fragment. Each item
+keeps its identifier and version, and an item that held another holds a
+reference to it instead:
+
+```bash
+curl --data-binary @household.xml \
+  "http://localhost:8000/v1/convert/fragment?version_date=2026-01-31T00:00:00.0000000Z" \
+  > household-fragment.xml
+```
+
+`?version_date=` fixes the `versionDate` given to items that have none (by
+default, the time of the request), and `?colectica_attributes=false` leaves
+out what Colectica writes on every item. A document in DDI 3.1 or 3.2 gets a
+`400`. See
+[Convert a study into fragments](colectica.en.md#convert-a-study-into-fragments).
 
 ### Load metadata tables
 

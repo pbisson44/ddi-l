@@ -87,11 +87,9 @@ def test_namespace_normalization_matches_python(fixture_path: Path) -> None:
     version = str(detected_version or schema_loader.SCHEMA_VERSION)
     schema = schema_loader.get_schema(version=version)
 
-    raw_mapping = _PYTHON_FUNCTIONS["_element_to_dict"](
-        element, process_namespaces=True
-    )
+    raw_mapping = _PYTHON_FUNCTIONS["element_to_dict"](element, process_namespaces=True)
 
-    python_result = _PYTHON_FUNCTIONS["_normalize_result_namespaces"](
+    python_result = _PYTHON_FUNCTIONS["normalize_result_namespaces"](
         raw_mapping,
         element,
         schema,
@@ -99,13 +97,13 @@ def test_namespace_normalization_matches_python(fixture_path: Path) -> None:
     )
 
     wrapped_python = {element.tag: python_result}
-    python_prefixed = _PYTHON_FUNCTIONS["_denormalize_clark_notation"](
+    python_prefixed = _PYTHON_FUNCTIONS["denormalize_clark_notation"](
         wrapped_python,
         schema.namespaces,
     )
 
-    python_declared = _PYTHON_FUNCTIONS["_collect_declared_namespaces"](python_prefixed)
-    python_input = _PYTHON_FUNCTIONS["_normalize_input_mapping"](
+    python_declared = _PYTHON_FUNCTIONS["collect_declared_namespaces"](python_prefixed)
+    python_input = _PYTHON_FUNCTIONS["normalize_input_mapping"](
         python_prefixed,
         schema,
         process_namespaces=True,

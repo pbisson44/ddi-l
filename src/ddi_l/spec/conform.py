@@ -31,16 +31,16 @@ from typing import Any
 
 from .._etree import Element
 from .._facts import run_scope
-from ..colectica_lint import _Context, _local, _texts
+from ..colectica_lint import LintContext, element_texts, local_name
 from ..colectica_logic import (
     Condition,
     ConditionFormatError,
     DataLookup,
     NativeCondition,
-    _parse_urn,
     parse_condition,
+    parse_urn,
 )
-from ..lint import LintFinding, LintTarget, _element_path, _language_range_matches
+from ..lint import LintFinding, LintTarget, element_path, language_range_matches
 from ._instrument import GateTerm, InstrumentIndex, Node
 from .compile import (
     UnverifiableConditionError,
@@ -214,21 +214,21 @@ def _sentence(reason: object) -> str:
     return str(reason).rstrip().rstrip(".")
 
 
-def _renamed(node: Expression, rename: Callable[[str], str]) -> Expression:
+def renamed(node: Expression, rename: Callable[[str], str]) -> Expression:
     if isinstance(node, Identifier):
         return Identifier(rename(node.name))
     if isinstance(node, Predicate):
         return Predicate(node.name, Identifier(rename(node.subject.name)))
     if isinstance(node, Not):
-        return Not(_renamed(node.operand, rename))
+        return Not(renamed(node.operand, rename))
     if isinstance(node, Negate):
-        return Negate(_renamed(node.operand, rename))
+        return Negate(renamed(node.operand, rename))
     if isinstance(node, (Arithmetic, Comparison)):
         return type(node)(
-            node.operator, _renamed(node.left, rename), _renamed(node.right, rename)
+            node.operator, renamed(node.left, rename), renamed(node.right, rename)
         )
     if isinstance(node, (And, Or)):
-        return type(node)(tuple(_renamed(child, rename) for child in node.operands))
+        return type(node)(tuple(renamed(child, rename) for child in node.operands))
     return node
 
 
@@ -301,7 +301,7 @@ class _Checker:
         self.whole = whole
         self.edits = edits
         self.instrument_name = instrument or spec.instrument
-        self.context = _Context(document)
+        self.context = LintContext(document)
         self.lookup = self.context.lookup()
         self.findings: list[ConformFinding] = []
         self.index: InstrumentIndex | None = None
@@ -353,7 +353,7 @@ class _Checker:
                 rule_id=rule_id,
                 message=message,
                 severity=self.spec.severity(rule_id),
-                location=None if element is None else _element_path(element),
+                location=None if element is None else element_path(element),
                 module=module,
                 item=item,
                 expected=expected,
@@ -396,7 +396,7 @@ class _Checker:
     def _instrument_ids(self, element: Element) -> set[str]:
         found = {element.findtext(self.context.r("ID")) or ""}
         for child in element:
-            if _local(child.tag) in ("InstrumentName", "Label", "UserID"):
+            if local_name(child.tag) in ("InstrumentName", "Label", "UserID"):
                 found.update(
                     (node.text or "").strip()
                     for node in child.iter()
@@ -805,14 +805,16 @@ class _Checker:
     ) -> None:
         if not self.spec.languages:
             return
-        holders = [child for child in element if _local(child.tag) == local]
+        holders = [child for child in element if local_name(child.tag) == local]
         if not holders:
             return
-        present = {language for holder in holders for _, _, language in _texts(holder)}
+        present = {
+            language for holder in holders for _, _, language in element_texts(holder)
+        }
         absent = [
             language
             for language in self.spec.languages
-            if not any(_language_range_matches(language, tag) for tag in present)
+            if not any(language_range_matches(language, tag) for tag in present)
         ]
         if absent:
             self.report(
@@ -830,13 +832,15 @@ class _Checker:
     ) -> None:
         spec = question.domain
         assert spec is not None
-        if _local(item.tag) != "QuestionItem":
-            self.unverifiable_domain(item, question, module, f"is a {_local(item.tag)}")
+        if local_name(item.tag) != "QuestionItem":
+            self.unverifiable_domain(
+                item, question, module, f"is a {local_name(item.tag)}"
+            )
             return
         domains = [
             child
             for child in item
-            if _local(child.tag).endswith(("Domain", "DomainReference"))
+            if local_name(child.tag).endswith(("Domain", "DomainReference"))
         ]
         if not domains:
             self.report(
@@ -853,15 +857,15 @@ class _Checker:
             self.unverifiable_domain(item, question, module, "has several domains")
             return
         domain = domains[0]
-        local = _local(domain.tag)
+        local = local_name(domain.tag)
         if local == _MIXED:
             # A container: compare its one domain of the spec's kind.
             inner = [
                 child
                 for holder in domain
-                if _local(holder.tag) == "ResponseDomainInMixed"
+                if local_name(holder.tag) == "ResponseDomainInMixed"
                 for child in holder
-                if _local(child.tag).endswith(("Domain", "DomainReference"))
+                if local_name(child.tag).endswith(("Domain", "DomainReference"))
             ]
             kinds = [self.domain_kind(child) for child in inner]
             of_kind = [
@@ -893,7 +897,7 @@ class _Checker:
                 self.unverifiable_domain(item, question, module, why)
                 return
             domain = of_kind[0]
-            local = _local(domain.tag)
+            local = local_name(domain.tag)
         if local.endswith("Reference"):
             target = self.context.resolve(domain)
             if target is None:
@@ -905,7 +909,7 @@ class _Checker:
                 )
                 return
             domain = target
-            local = _local(domain.tag)
+            local = local_name(domain.tag)
         kind = _DOMAIN_KINDS.get(local, local)
         if kind != spec.kind:
             self.report(
@@ -929,12 +933,12 @@ class _Checker:
 
     def domain_kind(self, domain: Element) -> str:
         """The kind of a domain, following a reference to it."""
-        local = _local(domain.tag)
+        local = local_name(domain.tag)
         if local.endswith("Reference"):
             target = self.context.resolve(domain)
             if target is None:
                 return local
-            local = _local(target.tag)
+            local = local_name(target.tag)
         return _DOMAIN_KINDS.get(local, local)
 
     def unverifiable_domain(
@@ -964,7 +968,7 @@ class _Checker:
             return
         found: dict[str, Element | None] = {}
         for code in code_list.iter():
-            if _local(code.tag) != "Code":
+            if local_name(code.tag) != "Code":
                 continue
             value = (code.findtext(self.context.r("Value")) or "").strip()
             category_reference = code.find(self.context.r("CategoryReference"))
@@ -1013,14 +1017,14 @@ class _Checker:
         question: QuestionSpec,
         module: ModuleSpec,
     ) -> None:
-        holders = [child for child in category if _local(child.tag) == "Label"]
+        holders = [child for child in category if local_name(child.tag) == "Label"]
         written = [
             (language, text.strip())
             for holder in holders
-            for _, text, language in _texts(holder)
+            for _, text, language in element_texts(holder)
         ]
         for language in self.spec.languages:
-            if not any(_language_range_matches(language, tag) for tag, _ in written):
+            if not any(language_range_matches(language, tag) for tag, _ in written):
                 self.report(
                     "spec.language.missing",
                     f"The label of code {value} of {question.id} has no {language}.",
@@ -1033,7 +1037,7 @@ class _Checker:
             actual = [
                 label
                 for tag, label in written
-                if not language or _language_range_matches(language, tag)
+                if not language or language_range_matches(language, tag)
             ]
             if actual and not any(_same_text(label, text) for label in actual):
                 where = f" in {language}" if language else ""
@@ -1060,7 +1064,7 @@ class _Checker:
         low_inclusive = high_inclusive = True
         if number_range is not None:
             for child in number_range:
-                local = _local(child.tag)
+                local = local_name(child.tag)
                 # xs:boolean: "false" and "0" are false.
                 inclusive = (child.get("isInclusive") or "true").strip() not in (
                     "false",
@@ -1175,13 +1179,13 @@ class _Checker:
             if parameter is not None:
                 alias = (parameter.findtext(self.context.r("Alias")) or "").strip()
                 owner = self.lookup.owner.get(id(parameter))
-                if owner is not None and _local(owner.tag) in _QUESTIONS:
+                if owner is not None and local_name(owner.tag) in _QUESTIONS:
                     return self.question_subject(owner, alias, variable)
                 if alias in self.spec_names:
                     farthest = alias
                 if alias in self.variable_names:
                     variable = alias
-                if _local(parameter.tag) == "OutParameter" and alias:
+                if local_name(parameter.tag) == "OutParameter" and alias:
                     source = alias
             key = self.lookup.bound_from.get(key)
         return source or farthest
@@ -1210,7 +1214,7 @@ class _Checker:
         return self.lookup._question_of(question) or self.key(question)[1]
 
     def code_value(self, urn: str) -> str | None:
-        key = _parse_urn(urn)
+        key = parse_urn(urn)
         code = None if key is None else self.lookup.items.get(key)
         if code is None:
             return None
@@ -1237,7 +1241,7 @@ class _Checker:
                 return comparable(
                     condition_to_expression(
                         stored,
-                        subject_name=lambda urn: self.subject(_parse_urn(urn)),
+                        subject_name=lambda urn: self.subject(parse_urn(urn)),
                         code_value=self.code_value,
                     )
                 )
@@ -1259,7 +1263,7 @@ class _Checker:
             name = self.subject(self.key(parameter))
             if alias and name:
                 aliases[alias] = name
-        return _renamed(native, lambda name: aliases.get(name, name))
+        return renamed(native, lambda name: aliases.get(name, name))
 
     def decide(self, found: Expression, expected: Expression) -> Verdict:
         """Whether two conditions hold for the same respondents.
@@ -1331,7 +1335,7 @@ class _Checker:
         conditions = [self.condition(term.gate, term.gate)]
         if term.branch == 0:
             return conditions[0]
-        else_ifs = [child for child in term.gate if _local(child.tag) == "ElseIf"]
+        else_ifs = [child for child in term.gate if local_name(child.tag) == "ElseIf"]
         needed = else_ifs if term.branch < 0 else else_ifs[: term.branch]
         for child in needed:
             conditions.append(self.condition(child, term.gate))

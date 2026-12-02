@@ -131,8 +131,17 @@ Every finding has one of three severities: `error`, `warning` or `info`.
 other severity raises `ValueError`.
 
 A rule you add with `register_rule()` joins the default profile unless you
-pass `default=False`, for a rule meant only for a named profile. The
-`colectica-questionnaire` profile is for Colectica exports; see
+pass `default=False`, for a rule meant only for a named profile.
+`register_profile(name, rules)` names a list of rules, yours and built-in
+ones. Run it with `doc.lint(profile=name)` or `run_profile(doc, name)`, or
+from the command line by loading the file that registers it:
+`ddi lint my-study.xml --plugin team_rules.py --profile team`. `--plugin`
+takes a Python file or an importable module, and can be repeated; it runs
+that code, so load only files you trust.
+[Module 7](curriculum/module-07-cli-validation.en.md#8-your-own-rules-and-profiles)
+walks through a complete rule and profile.
+
+The `colectica-questionnaire` profile is for Colectica exports; see
 [Work with Colectica exports](colectica.en.md#lint-an-export). The
 [lint rule reference](lint-rules.en.md) lists every rule.
 

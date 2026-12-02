@@ -535,6 +535,89 @@ def collect_fragment_items(
     return dict(sorted(items.items()))
 
 
+def collect_fragment_references(entry: Path = ENTRY_SCHEMA) -> dict[str, str]:
+    """Return, for each item a ``ddi:Fragment`` may carry, the reference to it.
+
+    Wherever the schema lets one of these items sit inside another
+    (``d:QuestionItem`` in a ``d:QuestionScheme``, ``d:DataCollection`` in an
+    ``s:StudyUnit``), it does so in an ``xs:choice`` that also offers a
+    reference to the item (``d:QuestionItemReference``,
+    ``r:DataCollectionReference``). Splitting a document into one item per
+    fragment puts that reference where the item was. A substitution group
+    head stands for its members: ``l:BaseLogicalProduct`` sits beside
+    ``r:LogicalProductReference``, so ``l:LogicalProduct`` maps to it (the
+    schema lists the head as the fragment item; documents hold the member).
+
+    The reference is named for the item (``QuestionItem`` ->
+    ``QuestionItemReference``) or its head without ``Base``. ``r:Note`` and
+    ``ddi:DDIInstance`` never sit inside another item, so they have none.
+
+    Raises:
+        ValueError: If an item sits inside another item outside such a
+            choice, or two places offer different references to the same
+            item -- a schema change the splitter would need to handle.
+
+    Returns:
+        ``{item tag: reference tag}``, sorted by item tag.
+    """
+    items = set(collect_fragment_items(entry))
+    members: dict[str, set[str]] = {}
+    for member, head in collect_substitution_heads(entry).items():
+        members.setdefault(head, set()).add(member)
+    # The content model of ddi:Fragment itself: a choice of every item.
+    fragment_type = "{ddi:instance:3_3}FragmentType"
+
+    groups: set[XsdGroup] = set()
+    for schema in _collect_all_schemas(entry).values():
+        for component in schema.iter_components():
+            if isinstance(component, XsdGroup):
+                groups.add(component)
+
+    found: dict[str, set[str]] = {}
+    problems: list[str] = []
+    for group in groups:
+        owner = group.parent
+        while owner is not None and not isinstance(owner, XsdComplexType):
+            owner = getattr(owner, "parent", None)
+        if getattr(owner, "name", None) == fragment_type:
+            continue
+        elements = [p for p in group if isinstance(p, XsdElement)]
+        references = [e for e in elements if _is_reference_type(e.type)]
+        for element in elements:
+            if element.name is None or _is_reference_type(element.type):
+                continue
+            stands_for = members.get(element.name, set())
+            if element.name in items:
+                # A head that may be a fragment item: its members are too.
+                candidates = {element.name} | stands_for
+            else:
+                candidates = stands_for & items
+            for item in candidates:
+                local = item.rpartition("}")[2]
+                names = {
+                    f"{local}Reference",
+                    f"{(element.local_name or '').removeprefix('Base')}Reference",
+                }
+                matches = [r for r in references if r.local_name in names]
+                if group.model == "choice" and len(matches) == 1 and matches[0].name:
+                    found.setdefault(item, set()).add(matches[0].name)
+                elif local != "Note":
+                    problems.append(
+                        f"{item} in {getattr(owner, 'name', None)}: "
+                        f"{group.model}, references {[r.local_name for r in references]}"
+                    )
+    for item, references_found in found.items():
+        if len(references_found) > 1:
+            problems.append(
+                f"{item} has several references: {sorted(references_found)}"
+            )
+    if problems:
+        raise ValueError(
+            "Items that cannot be replaced by one reference:\n" + "\n".join(problems)
+        )
+    return {item: next(iter(found[item])) for item in sorted(found)}
+
+
 def collect_fixed_attributes_by_element(
     entry: Path = ENTRY_SCHEMA,
 ) -> dict[str, dict[str, list[str]]]:

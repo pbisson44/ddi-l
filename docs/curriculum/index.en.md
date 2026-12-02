@@ -44,14 +44,14 @@ class with an instructor (instructor-led).
 | 4 | [Variables and questions](module-04-variables.en.md) | 30 min | 40 min | Module 3 |
 | 5 | [Concepts and universes](module-05-concepts-universes.en.md) | 30 min | 40 min | Module 4 |
 | 6 | [Open and modify files](module-06-open-modify.en.md) | 30 min | 40 min | Module 5 |
-| 7 | [Validate from the command line](module-07-cli-validation.en.md) | 30 min | 40 min | Module 6 |
+| 7 | [Validate from the command line](module-07-cli-validation.en.md) | 45 min | 55 min | Module 6 |
 | **Tier 2: Real-world skills** | | | | |
 | 8 | [From CSV/Excel to DDI](module-08-csv-to-ddi.en.md) | 45 min | 60 min | Module 7 |
 | 9 | [Code lists](module-09-code-lists.en.md) | 40 min | 50 min | Module 8 |
 | 10 | [Questionnaire flows](module-10-questionnaire-flows.en.md) | 50 min | 60 min | Module 9 |
 | 11 | [Data lineage](module-11-data-lineage.en.md) | 60 min | 75 min | Module 10 |
 | 12 | [Data linkage](module-12-data-linkage.en.md) | 60 min | 75 min | Module 11 |
-| 13 | [Properties, find, and validate](module-13-properties-find-validate.en.md) | 40 min | 50 min | Module 12 |
+| 13 | [Properties, find, and validate](module-13-properties-find-validate.en.md) | 50 min | 60 min | Module 12 |
 | 14 | [Custom fields](module-14-custom-fields.en.md) | 45 min | 55 min | Module 13 |
 | 15 | [Update and version](module-15-update-and-version.en.md) | 65 min | 75 min | Module 14 |
 | **Tier 3: Applied practice** | | | | |
@@ -119,12 +119,12 @@ Each total adds up the modules' own times, without breaks or setup.
 | Format | Modules | Instructor-led | Self-paced |
 | -------- | --------- | ------------ | ------------ |
 | Half-day workshop | 1-5 | 3 h 20 min | 2 h 20 min |
-| Full-day workshop | 1-9 | 6 h 30 min | 4 h 45 min |
-| Three-day intensive | 1-17 | 16 h (about 5 h 20 min a day) | 12 h 20 min to 12 h 50 min |
-| Self-paced | One module per session | Not applicable | 12 h 20 min to 12 h 50 min over 17 sessions: 3 to 4 weeks at one session per weekday |
+| Full-day workshop | 1-9 | 6 h 45 min | 5 h |
+| Three-day intensive | 1-17 | 16 h 25 min (about 5 h 30 min a day) | 12 h 45 min to 13 h 15 min |
+| Self-paced | One module per session | Not applicable | 12 h 45 min to 13 h 15 min over 17 sessions: 3 to 4 weeks at one session per weekday |
 
 To finish Tier 1 in a workshop, add Modules 6 and 7 to the half-day
-(1 h 20 min more, 4 h 40 min in all): that is a short day rather than a
+(1 h 35 min more, 4 h 55 min in all): that is a short day rather than a
 half-day.
 
 ## Supplementary resources

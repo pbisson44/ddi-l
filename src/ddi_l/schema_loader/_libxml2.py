@@ -12,7 +12,7 @@ import threading
 from importlib import resources
 from typing import Any
 
-from ._cache import _schema_resource
+from ._cache import locate_schema_resource
 
 _SCHEMAS: dict[str, Any] = {}
 _LOCK = threading.Lock()
@@ -24,7 +24,7 @@ def _compile(version: str) -> Any:
         from lxml import etree
     except ModuleNotFoundError:  # pragma: no cover - depends on the `full` extra
         return _UNAVAILABLE
-    resource = _schema_resource(version)
+    resource = locate_schema_resource(version)
     if not resource.is_file():
         return _UNAVAILABLE
     try:

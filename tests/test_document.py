@@ -20,7 +20,7 @@ from ddi_l import (
 )
 from ddi_l.document import INSTANCE_NS, DDIDocument
 from ddi_l.models import CollectionEvent
-from ddi_l.models.datacollection import _REFERENCE_NAMESPACE
+from ddi_l.models.datacollection._monolith import REFERENCE_NAMESPACE
 from ddi_l.namespaces import (
     DDI_PROFILE_PROFILE,
     DDI_STUDY_UNIT_PROFILE,
@@ -42,7 +42,7 @@ def test_round_trip_from_fixture(document_fixtures: Path):
     document = DDIDocument.from_xml(source, validate=True)
     identification = document.get_identification()
     expected_identifier = str(
-        uuid5(_REFERENCE_NAMESPACE, "example.agency:minimal-instance")
+        uuid5(REFERENCE_NAMESPACE, "example.agency:minimal-instance")
     )
     assert identification == {
         "agency": "example.agency",
@@ -687,9 +687,7 @@ def test_iter_and_add_study_units_round_trip():
     assert len(studies) == 1
     loaded_study = studies[0]
     assert loaded_study.identifier == "study-1"
-    expected_collection_id = str(
-        uuid5(_REFERENCE_NAMESPACE, "demo.agency:collection-1")
-    )
+    expected_collection_id = str(uuid5(REFERENCE_NAMESPACE, "demo.agency:collection-1"))
     assert loaded_study.data_collections[0].identifier == expected_collection_id
 
     serialized = document.to_xml(pretty_print=False)

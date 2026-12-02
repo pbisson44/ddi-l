@@ -7,11 +7,11 @@ from typing import Any
 
 from .._etree import Element
 from ..constants import DEFAULT_NSMAP, XML_NS
-from ._compat import _fallback_qname_converter
+from ._compat import fallback_qname_converter
 from ._constants import XMLNS_NAMESPACE
 
 
-def _extract_xmlns_attributes(element: Element) -> dict[str | None, str]:
+def extract_xmlns_attributes(element: Element) -> dict[str | None, str]:
     """Collect namespace declarations visible from ``element``."""
     namespaces: dict[str | None, str] = {}
     current: Element | None = element
@@ -35,7 +35,7 @@ def _extract_xmlns_attributes(element: Element) -> dict[str | None, str]:
     return namespaces
 
 
-def _gather_namespaces(element: Element, schema: Any) -> dict[str | None, str]:
+def gather_namespaces(element: Element, schema: Any) -> dict[str | None, str]:
     """Build a namespace map covering schema, defaults, and in-scope prefixes."""
     namespaces: dict[str | None, str] = {}
 
@@ -45,7 +45,7 @@ def _gather_namespaces(element: Element, schema: Any) -> dict[str | None, str]:
                 key = None if prefix in (None, "") else prefix
                 namespaces[key] = uri
     else:
-        namespaces.update(_extract_xmlns_attributes(element))
+        namespaces.update(extract_xmlns_attributes(element))
 
     schema_namespaces = getattr(schema, "namespaces", None)
     if schema_namespaces:
@@ -73,7 +73,7 @@ def _gather_namespaces(element: Element, schema: Any) -> dict[str | None, str]:
     return merged
 
 
-def _local_name(qname: str) -> str:
+def tag_local_name(qname: str) -> str:
     """Return the local part of a qualified XML name."""
     if qname.startswith("{"):
         return qname.split("}", 1)[1]
@@ -82,7 +82,7 @@ def _local_name(qname: str) -> str:
     return qname
 
 
-def _format_tag(tag: str, namespaces: Mapping[str | None, str]) -> str:
+def format_tag(tag: str, namespaces: Mapping[str | None, str]) -> str:
     """Format ``tag`` using the most suitable prefix from ``namespaces``."""
     if not isinstance(tag, str):
         return str(tag)
@@ -97,13 +97,13 @@ def _format_tag(tag: str, namespaces: Mapping[str | None, str]) -> str:
     return tag
 
 
-def _describe_node(
+def describe_node(
     node: Element | None, namespaces: Mapping[str | None, str]
 ) -> str | None:
     """Build a concise textual description for ``node``."""
     if node is None or not hasattr(node, "tag"):
         return None
-    tag = _format_tag(node.tag, namespaces)
+    tag = format_tag(node.tag, namespaces)
     text = (node.text or "").strip()
     if text:
         snippet = text.splitlines()[0]
@@ -124,7 +124,7 @@ def _find_path(root: Element, target: Element) -> list[Element]:
     return []
 
 
-def _build_xpath_from_tree(
+def build_xpath_from_tree(
     root: Element,
     target: Element,
     namespaces: Mapping[str | None, str],
@@ -135,7 +135,7 @@ def _build_xpath_from_tree(
         return None
     segments: list[str] = []
     for index, node in enumerate(path):
-        tag = _format_tag(node.tag, namespaces)
+        tag = format_tag(node.tag, namespaces)
         if index == 0:
             segments.append(tag)
             continue
@@ -149,7 +149,7 @@ def _build_xpath_from_tree(
     return "/" + "/".join(segments)
 
 
-def _normalize_prefixed_qnames(data: Any, namespaces: Mapping[str | None, str]) -> Any:
+def normalize_prefixed_qnames(data: Any, namespaces: Mapping[str | None, str]) -> Any:
     """Rewrite prefixed keys in ``data`` to Clark notation when possible."""
     if isinstance(data, dict):
         normalized: dict[str, Any] = {}
@@ -158,22 +158,22 @@ def _normalize_prefixed_qnames(data: Any, namespaces: Mapping[str | None, str]) 
             if key.startswith("@"):
                 attr_name = key[1:]
                 if ":" in attr_name and not attr_name.startswith("{"):
-                    converted = _fallback_qname_converter(attr_name, namespaces)
+                    converted = fallback_qname_converter(attr_name, namespaces)
                     if converted != attr_name:
                         new_key = f"@{converted}"
             elif not key.startswith("#"):
                 if ":" in key and not key.startswith("{"):
-                    converted = _fallback_qname_converter(key, namespaces)
+                    converted = fallback_qname_converter(key, namespaces)
                     if converted != key:
                         new_key = converted
-            normalized[new_key] = _normalize_prefixed_qnames(value, namespaces)
+            normalized[new_key] = normalize_prefixed_qnames(value, namespaces)
         return normalized
     if isinstance(data, list):
-        return [_normalize_prefixed_qnames(item, namespaces) for item in data]
+        return [normalize_prefixed_qnames(item, namespaces) for item in data]
     return data
 
 
-def _denormalize_clark_notation(data: Any, namespaces: Mapping[str | None, str]) -> Any:
+def denormalize_clark_notation(data: Any, namespaces: Mapping[str | None, str]) -> Any:
     """Convert Clark-notation keys in ``data`` back to prefixed form when possible."""
 
     def _lookup_prefix(namespace: str) -> str | None:
@@ -201,40 +201,36 @@ def _denormalize_clark_notation(data: Any, namespaces: Mapping[str | None, str])
                 namespace, local = key[2:].split("}", 1)
                 prefix = _lookup_prefix(namespace)
                 if prefix is None:
-                    rewritten[key] = _denormalize_clark_notation(value, namespaces)
+                    rewritten[key] = denormalize_clark_notation(value, namespaces)
                     continue
                 rewritten_key = f"@{local}" if prefix == "" else f"@{prefix}:{local}"
-                rewritten[rewritten_key] = _denormalize_clark_notation(
-                    value, namespaces
-                )
+                rewritten[rewritten_key] = denormalize_clark_notation(value, namespaces)
                 continue
             if key.startswith("{") and "}" in key:
                 namespace, local = key[1:].split("}", 1)
                 prefix = _lookup_prefix(namespace)
                 if prefix is None:
-                    rewritten[key] = _denormalize_clark_notation(value, namespaces)
+                    rewritten[key] = denormalize_clark_notation(value, namespaces)
                     continue
                 rewritten_key = local if prefix == "" else f"{prefix}:{local}"
-                rewritten[rewritten_key] = _denormalize_clark_notation(
-                    value, namespaces
-                )
+                rewritten[rewritten_key] = denormalize_clark_notation(value, namespaces)
                 continue
-            rewritten[key] = _denormalize_clark_notation(value, namespaces)
+            rewritten[key] = denormalize_clark_notation(value, namespaces)
         return rewritten
 
     if isinstance(data, list):
-        return [_denormalize_clark_notation(item, namespaces) for item in data]
+        return [denormalize_clark_notation(item, namespaces) for item in data]
 
     return data
 
 
 __all__ = [
-    "_build_xpath_from_tree",
-    "_denormalize_clark_notation",
-    "_describe_node",
-    "_extract_xmlns_attributes",
-    "_format_tag",
-    "_gather_namespaces",
-    "_local_name",
-    "_normalize_prefixed_qnames",
+    "build_xpath_from_tree",
+    "denormalize_clark_notation",
+    "describe_node",
+    "extract_xmlns_attributes",
+    "format_tag",
+    "gather_namespaces",
+    "normalize_prefixed_qnames",
+    "tag_local_name",
 ]

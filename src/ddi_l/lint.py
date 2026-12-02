@@ -32,7 +32,7 @@ if (
     USING_LXML and _HAS_GETROOTTREE
 ):  # pragma: no cover - helper relies on lxml when available
 
-    def _element_path(element: Element) -> str:
+    def element_path(element: Element) -> str:
         """Return a stable path for ``element`` within the document tree.
 
         Args:
@@ -52,7 +52,7 @@ if (
 
 else:  # pragma: no cover - stdlib fallback exercised in tests
 
-    def _element_path(element: Element) -> str:
+    def element_path(element: Element) -> str:
         """Return a best-effort description of ``element`` within the tree.
 
         Args:
@@ -239,7 +239,7 @@ class LintConfiguration:
 
 
 @dataclass
-class _LintRule:
+class LintRule:
     rule_id: str
     callback: DocumentRule | ElementRule
     target: str
@@ -266,7 +266,7 @@ class _LintRule:
             yield finding
 
 
-_REGISTRY: dict[str, _LintRule] = {}
+RULE_REGISTRY: dict[str, LintRule] = {}
 _PROFILE_REGISTRY: dict[str, tuple[str, ...]] = {}
 
 DDI_PROFILE_DEFAULT = "DDI_PROFILE_DEFAULT"
@@ -438,11 +438,11 @@ def register_rule(
     varies) and ``example`` (a sample finding message) only document the rule;
     see `iter_rule_metadata`.
     """
-    if rule_id in _REGISTRY:
+    if rule_id in RULE_REGISTRY:
         raise ValueError(f"Rule {rule_id!r} is already registered.")
     if target not in {"document", "element"}:
         raise ValueError("target must be 'document' or 'element'.")
-    _REGISTRY[rule_id] = _LintRule(
+    RULE_REGISTRY[rule_id] = LintRule(
         rule_id=rule_id,
         callback=callback,
         target=target,
@@ -456,7 +456,7 @@ def register_rule(
 
 def iter_registered_rules() -> Iterator[tuple[str, str | None]]:
     """Yield the registered lint rules and any available descriptions."""
-    for rule_id, rule in _REGISTRY.items():
+    for rule_id, rule in RULE_REGISTRY.items():
         description = None
         if rule.callback.__doc__:
             description = rule.callback.__doc__.strip().splitlines()[0]
@@ -490,7 +490,7 @@ def iter_rule_metadata() -> Iterator[RuleInfo]:
     """Yield what is known about each registered rule, in registration order."""
     import inspect
 
-    for rule_id, rule in _REGISTRY.items():
+    for rule_id, rule in RULE_REGISTRY.items():
         doc = inspect.getdoc(rule.callback)
         yield RuleInfo(
             rule_id=rule_id,
@@ -512,7 +512,7 @@ def register_profile(profile_name: str, rules: Sequence[str]) -> None:
     if profile_name in _PROFILE_REGISTRY:
         raise ValueError(f"Profile {profile_name!r} is already registered.")
 
-    missing = [rule for rule in rules if rule not in _REGISTRY]
+    missing = [rule for rule in rules if rule not in RULE_REGISTRY]
     if missing:
         raise KeyError(f"Unknown lint rules requested: {', '.join(missing)}")
 
@@ -541,16 +541,16 @@ def run_lint(
         configuration: The configuration the rules read during this call,
             from `lint_configuration`; ``None`` keeps the process default.
     """
-    selected: Iterable[_LintRule]
+    selected: Iterable[LintRule]
     if rules is None:
         selected = (
-            _REGISTRY[rule_id] for rule_id in _PROFILE_REGISTRY[DDI_PROFILE_DEFAULT]
+            RULE_REGISTRY[rule_id] for rule_id in _PROFILE_REGISTRY[DDI_PROFILE_DEFAULT]
         )
     else:
-        missing = [rule for rule in rules if rule not in _REGISTRY]
+        missing = [rule for rule in rules if rule not in RULE_REGISTRY]
         if missing:
             raise KeyError(f"Unknown lint rules requested: {', '.join(missing)}")
-        selected = (_REGISTRY[rule_id] for rule_id in rules)
+        selected = (RULE_REGISTRY[rule_id] for rule_id in rules)
 
     findings: list[LintFinding] = []
     # The rules share what they build from the document (`ddi_l._facts`).
@@ -619,14 +619,14 @@ def _allowed_agencies() -> Iterable[str] | None:
     return get_lint_configuration().allowed_agencies
 
 
-def _namespaces(root: Element) -> NamespaceSet:
+def declared_namespaces(root: Element) -> NamespaceSet:
     """Return the namespace set for the DDI version ``root`` declares."""
     from .schema_loader._versions import detect_version_from_element
 
     return get_namespace_set(detect_version_from_element(root))
 
 
-def _is_fragment_instance(document: LintTarget) -> bool:
+def is_fragment_instance(document: LintTarget) -> bool:
     """Return whether the document root is a ``FragmentInstance``.
 
     A ``FragmentInstance`` is DDI's container for a *partial* set of
@@ -635,7 +635,7 @@ def _is_fragment_instance(document: LintTarget) -> bool:
     legitimately point at items held in other fragments. Rules that assume a
     self-contained ``DDIInstance`` do not apply to one.
     """
-    instance_ns = _namespaces(document.root)["INSTANCE_NS"]
+    instance_ns = declared_namespaces(document.root)["INSTANCE_NS"]
     return document.root.tag == qn(instance_ns, "FragmentInstance")
 
 
@@ -648,18 +648,18 @@ def _check_allowed_agency(document: LintTarget) -> Iterable[LintFinding]:
 
     Yields:
         LintFinding: Findings describing missing or disallowed agencies. Each
-        finding includes the location derived from `_element_path` when an
+        finding includes the location derived from `element_path` when an
         agency element is present.
     """
-    reusable_ns = _namespaces(document.root)["REUSABLE_NS"]
+    reusable_ns = declared_namespaces(document.root)["REUSABLE_NS"]
     agency_element = document.root.find(qn(reusable_ns, "Agency"))
-    location = _element_path(agency_element) if agency_element is not None else None
+    location = element_path(agency_element) if agency_element is not None else None
     agency = agency_element.text if agency_element is not None else None
     allowed = _allowed_agencies()
     if agency is None:
         # A FragmentInstance identifies itself through TopLevelReference, not
         # an instance-level Agency, so its absence is not a defect there.
-        if _is_fragment_instance(document):
+        if is_fragment_instance(document):
             return
         yield LintFinding(
             rule_id="ddi.agency.allowed",
@@ -684,10 +684,10 @@ def _check_citation_present(document: LintTarget) -> Iterable[LintFinding]:
 
     # A FragmentInstance is a transport container for maintainables; the
     # citation belongs to the instance that assembles them.
-    if _is_fragment_instance(document):
+    if is_fragment_instance(document):
         return []
 
-    reusable_ns = _namespaces(document.root)["REUSABLE_NS"]
+    reusable_ns = declared_namespaces(document.root)["REUSABLE_NS"]
     citation = document.root.find(qn(reusable_ns, "Citation"))
     if citation is None:
         return [
@@ -695,7 +695,7 @@ def _check_citation_present(document: LintTarget) -> Iterable[LintFinding]:
                 rule_id="ddi.citation.present",
                 message="DDIInstance is missing a <Citation> element.",
                 severity="error",
-                location=_element_path(document.root),
+                location=element_path(document.root),
             )
         ]
     return []
@@ -707,7 +707,7 @@ def _check_citation_title_present(document: LintTarget) -> Iterable[LintFinding]
     if not configuration.require_citation_title:
         return []
 
-    reusable_ns = _namespaces(document.root)["REUSABLE_NS"]
+    reusable_ns = declared_namespaces(document.root)["REUSABLE_NS"]
     citation = document.root.find(qn(reusable_ns, "Citation"))
     if citation is None:
         return []
@@ -719,7 +719,7 @@ def _check_citation_title_present(document: LintTarget) -> Iterable[LintFinding]
                 rule_id="ddi.citation.title.present",
                 message="Citation is missing a <Title> element.",
                 severity="error",
-                location=_element_path(citation),
+                location=element_path(citation),
             )
         ]
     return []
@@ -742,7 +742,7 @@ def _collect_title_languages(citation: Element) -> tuple[str, ...]:
     return tuple(title_languages)
 
 
-def _language_range_matches(required: str, available: str) -> bool:
+def language_range_matches(required: str, available: str) -> bool:
     """Return whether ``available`` satisfies the language range ``required``.
 
     RFC 4647 basic filtering: a range matches a tag that equals it or extends it
@@ -763,7 +763,7 @@ def _check_citation_title_languages(document: LintTarget) -> Iterable[LintFindin
     if not required_languages:
         return []
 
-    reusable_ns = _namespaces(document.root)["REUSABLE_NS"]
+    reusable_ns = declared_namespaces(document.root)["REUSABLE_NS"]
     citation = document.root.find(qn(reusable_ns, "Citation"))
     if citation is None:
         return []
@@ -776,8 +776,7 @@ def _check_citation_title_languages(document: LintTarget) -> Iterable[LintFindin
         lang
         for lang in required_languages
         if not any(
-            _language_range_matches(lang, available)
-            for available in available_languages
+            language_range_matches(lang, available) for available in available_languages
         )
     ]
     if not missing:
@@ -788,7 +787,7 @@ def _check_citation_title_languages(document: LintTarget) -> Iterable[LintFindin
             rule_id="ddi.citation.title.languages",
             message=f"Citation title is missing required language '{language}'.",
             severity="warning",
-            location=_element_path(citation),
+            location=element_path(citation),
         )
         for language in missing
     ]
@@ -800,7 +799,7 @@ def _iter_label_candidates(document: LintTarget) -> Iterator[Element]:
     These are the maintainables and identifiables whose schema type has an
     ``r:Label`` slot, skipping models that opt out of round-tripping labels.
     """
-    reusable_ns = _namespaces(document.root)["REUSABLE_NS"]
+    reusable_ns = declared_namespaces(document.root)["REUSABLE_NS"]
     for chunk in document.root:
         yield from _label_candidates(chunk, reusable_ns)
 
@@ -841,9 +840,9 @@ def _check_maintainable_labels(document: LintTarget) -> Iterable[LintFinding]:
     Yields:
         LintFinding: Warnings for maintainable elements missing a ``Label``
         child. Each finding includes the element location derived from
-        `_element_path`.
+        `element_path`.
     """
-    reusable_ns = _namespaces(document.root)["REUSABLE_NS"]
+    reusable_ns = declared_namespaces(document.root)["REUSABLE_NS"]
     for found in _incremental.per_chunk(
         document,
         "ddi.maintainable.labels",
@@ -861,7 +860,7 @@ def _unlabelled_items(top: Element, reusable_ns: str) -> Iterator[LintFinding]:
                 rule_id="ddi.maintainable.labels",
                 message="Maintainable element is missing a label.",
                 severity="warning",
-                location=_element_path(element),
+                location=element_path(element),
             )
 
 
@@ -885,7 +884,7 @@ def _check_colectica_labels(document: LintTarget) -> Iterable[LintFinding]:
     provided it holds text. Used by the ``colectica-questionnaire`` profile
     in place of ``ddi.maintainable.labels``.
     """
-    reusable_ns = _namespaces(document.root)["REUSABLE_NS"]
+    reusable_ns = declared_namespaces(document.root)["REUSABLE_NS"]
     # Each child of the root is read once while it is unchanged.
     for found in _incremental.per_chunk(
         document,
@@ -915,7 +914,7 @@ def _unnamed_items(top: Element, reusable_ns: str) -> Iterator[LintFinding]:
                     "name with text."
                 ),
                 severity="warning",
-                location=_element_path(element),
+                location=element_path(element),
             )
 
 
@@ -948,7 +947,7 @@ def _collect_identifiable_items(
     that items inside elements not yet natively supported by the library (e.g.
     ``CategoryScheme``) are still discoverable for reference checking.
     """
-    reusable_ns = reusable_ns or _namespaces(root)["REUSABLE_NS"]
+    reusable_ns = reusable_ns or declared_namespaces(root)["REUSABLE_NS"]
     agency_tag = qn(reusable_ns, "Agency")
     id_tag = qn(reusable_ns, "ID")
     version_tag = qn(reusable_ns, "Version")
@@ -973,7 +972,7 @@ def _collect_identifiable_items(
     return items
 
 
-def _index_identifiable_items(document: LintTarget) -> _IdentifiableIndex:
+def index_identifiable_items(document: LintTarget) -> _IdentifiableIndex:
     """The identifiable items of ``document``, built once per run."""
     return shared("identifiables", document.root, lambda: _identifiable_index(document))
 
@@ -982,7 +981,7 @@ def _identifiable_index(document: LintTarget) -> _IdentifiableIndex:
     # Each child of the root is read once while it is unchanged
     # (`_incremental.per_chunk`); the root's own identification each time.
     root = document.root
-    reusable_ns = _namespaces(root)["REUSABLE_NS"]
+    reusable_ns = declared_namespaces(root)["REUSABLE_NS"]
     exact = _identification(root, reusable_ns)
     for triples in _incremental.per_chunk(
         document,
@@ -1013,7 +1012,7 @@ def _iter_typed_references(
     A typed reference is an element whose tag ends with ``Reference`` and
     which has an ``r:TypeOfObject`` child, the DDI convention.
     """
-    reusable_ns = reusable_ns or _namespaces(root)["REUSABLE_NS"]
+    reusable_ns = reusable_ns or declared_namespaces(root)["REUSABLE_NS"]
     type_of_object_tag = qn(reusable_ns, "TypeOfObject")
     provenance_tags = {qn(reusable_ns, name) for name in _PROVENANCE_CONTAINERS}
 
@@ -1058,7 +1057,7 @@ def _classify(
     ref: Any, late: bool, restriction: str, index: _IdentifiableIndex
 ) -> tuple[str, Any, frozenset[str]]:
     """`_resolve_reference` for a reference already read."""
-    from .colectica_logic import _version_rank
+    from .colectica_logic import version_rank
 
     available: frozenset[str] = frozenset()
     if ref.agency and ref.identifier:
@@ -1082,8 +1081,8 @@ def _classify(
             )
             if not candidates:
                 return _VERSION_RESTRICTED, ref, available
-        if ref.version and _version_rank(ref.version) > max(
-            _version_rank(version) for version in candidates
+        if ref.version and version_rank(ref.version) > max(
+            version_rank(version) for version in candidates
         ):
             return _VERSION_AHEAD, ref, available
         return _RESOLVED, ref, available
@@ -1132,8 +1131,8 @@ def _reference_resolutions(
     document: LintTarget,
 ) -> list[tuple[Element, bool, str, Any, frozenset[str]]]:
     root = document.root
-    reusable_ns = _namespaces(root)["REUSABLE_NS"]
-    index = _index_identifiable_items(document)
+    reusable_ns = declared_namespaces(root)["REUSABLE_NS"]
+    index = index_identifiable_items(document)
     resolutions = []
     # The root itself is not a typed reference; each child is read once
     # while it is unchanged, and classified against this run's index.
@@ -1147,9 +1146,9 @@ def _reference_resolutions(
 
 
 def _sorted_versions(versions: Iterable[str]) -> str:
-    from .colectica_logic import _version_rank
+    from .colectica_logic import version_rank
 
-    return ", ".join(sorted(versions, key=_version_rank))
+    return ", ".join(sorted(versions, key=version_rank))
 
 
 def _check_reference_integrity(document: LintTarget) -> Iterable[LintFinding]:
@@ -1171,7 +1170,7 @@ def _check_reference_integrity(document: LintTarget) -> Iterable[LintFinding]:
     # reference items living in sibling fragments, so an unresolved reference
     # is informational there rather than a defect. In a self-contained
     # DDIInstance it is a real integrity error.
-    fragment = _is_fragment_instance(document)
+    fragment = is_fragment_instance(document)
     severity = "warning" if fragment else "error"
     scope = "this fragment" if fragment else "the document"
 
@@ -1187,7 +1186,7 @@ def _check_reference_integrity(document: LintTarget) -> Iterable[LintFinding]:
                 f"to an item in {scope}."
             ),
             severity=severity,
-            location=_element_path(element),
+            location=element_path(element),
         )
 
 
@@ -1223,7 +1222,7 @@ def _check_reference_version(document: LintTarget) -> Iterable[LintFinding]:
                 f"available: {_sorted_versions(available)}."
             ),
             severity="warning",
-            location=_element_path(element),
+            location=element_path(element),
         )
 
 
@@ -1251,7 +1250,7 @@ def _check_reference_provenance(document: LintTarget) -> Iterable[LintFinding]:
             rule_id="ddi.reference.provenance-external",
             message=f"Provenance reference to {ref_type} '{ref_label}' {detail}.",
             severity="info",
-            location=_element_path(element),
+            location=element_path(element),
         )
 
 
@@ -1314,7 +1313,7 @@ register_rule(
         "'11111111-1111-4111-8111-0000000000ff' points outside this file."
     ),
 )
-register_profile(DDI_PROFILE_DEFAULT, tuple(_REGISTRY))
+register_profile(DDI_PROFILE_DEFAULT, tuple(RULE_REGISTRY))
 register_rule(
     "colectica.maintainable.labels",
     _check_colectica_labels,

@@ -13,9 +13,9 @@ from ddi_l.exceptions import (
     ModelBuildError,
     ModelValidationError,
     _coerce_filename,
+    _element_xpath,
     _string_looks_like_xml,
     build_error_location,
-    element_xpath,
     location_from_element,
     location_from_source,
 )
@@ -229,7 +229,7 @@ def test_error_location_from_issue_empty():
 
 
 # ---------------------------------------------------------------------------
-# location_from_element / location_from_source / element_xpath
+# location_from_element / location_from_source / _element_xpath
 # ---------------------------------------------------------------------------
 
 
@@ -260,25 +260,25 @@ def test_element_xpath_clark_notation():
     class FakeElement:
         tag = "{http://ns}MyTag"
 
-    assert element_xpath(FakeElement()) == "/MyTag"
+    assert _element_xpath(FakeElement()) == "/MyTag"
 
 
 def test_element_xpath_plain_tag():
     class FakeElement:
         tag = "MyTag"
 
-    assert element_xpath(FakeElement()) == "/MyTag"
+    assert _element_xpath(FakeElement()) == "/MyTag"
 
 
 def test_element_xpath_no_tag():
-    assert element_xpath(42) is None
+    assert _element_xpath(42) is None
 
 
 def test_element_xpath_empty_tag():
     class FakeElement:
         tag = ""
 
-    assert element_xpath(FakeElement()) is None
+    assert _element_xpath(FakeElement()) is None
 
 
 # ---------------------------------------------------------------------------

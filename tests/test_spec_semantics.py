@@ -43,7 +43,7 @@ from ddi_l.spec.semantics import (
     EMPTY,
     OTHER,
     REFUSED,
-    _typing,
+    infer_typing,
     logic_available,
 )
 from tests.helpers.examples import examples
@@ -540,7 +540,7 @@ def test_the_solver_never_separates_an_expression_from_its_normal_form(
     from ddi_l.spec import _smt
 
     normal = normalise(expression)
-    verdict = _smt.decide(expression, normal, _typing((expression, normal), TYPES))
+    verdict = _smt.decide(expression, normal, infer_typing((expression, normal), TYPES))
 
     assert verdict.outcome != "different", verdict
 

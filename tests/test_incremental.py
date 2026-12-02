@@ -163,11 +163,11 @@ def test_a_rule_reporting_about_another_item_runs_in_full(monkeypatch) -> None:
         # Wrongly marked per item: it reports about the first item whatever
         # items it is limited to.
         first = colectica_lint._context_items(target)[1][0]
-        context = colectica_lint._Context(target)
+        context = colectica_lint.LintContext(target)
         yield context.finding("test.first", "warning", first, "first")
 
-    rule = lint._LintRule("test.first", about_the_first, "document", per_item=True)
-    monkeypatch.setitem(lint._REGISTRY, "test.first", rule)
+    rule = lint.LintRule("test.first", about_the_first, "document", per_item=True)
+    monkeypatch.setitem(lint.RULE_REGISTRY, "test.first", rule)
     assert len(lint.run_lint(document, ["test.first"])) == 1
     last = colectica_lint._context_items(document)[1][-1]
     last.set("changed", "1")

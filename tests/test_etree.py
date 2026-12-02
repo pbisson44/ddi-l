@@ -142,6 +142,7 @@ EXPECTED_PUBLIC_API = [
     "DuplicateIdentifierError",
     "ErrorLocation",
     "InternationalString",
+    "ItemInUseError",
     "LogicalProduct",
     "MaintainableBase",
     "ModelBuildError",

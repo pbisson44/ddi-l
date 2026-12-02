@@ -42,6 +42,7 @@ __all__ = [
     "DDIWriteError",
     "DuplicateIdentifierError",
     "ErrorLocation",
+    "ItemInUseError",
     "ModelBuildError",
     "ModelValidationError",
     "build_error_location",
@@ -188,7 +189,7 @@ def location_from_source(source: object) -> ErrorLocation | None:
     return ErrorLocation(filename=filename) if filename else None
 
 
-def element_xpath(element: object) -> str | None:
+def _element_xpath(element: object) -> str | None:
     """Extract a simple XPath from an element's tag."""
     tag = getattr(element, "tag", None)
     if not isinstance(tag, str):
@@ -224,7 +225,7 @@ def build_error_location(
     if element is not None:
         element_location = ErrorLocation.from_element(
             element,
-            xpath=xpath or element_xpath(element),
+            xpath=xpath or _element_xpath(element),
         )
         location = ErrorLocation.combine(location, element_location)
 
@@ -449,6 +450,19 @@ class DDIModelError(DDIError):
 
 class DuplicateIdentifierError(DDIModelError, ValueError):
     """Raised when an item is added with an identifier already in the document."""
+
+
+class ItemInUseError(DDIModelError):
+    """Raised when removing an item that other items still refer to.
+
+    ``referrers`` holds the items that refer to it (or to an item inside it).
+    Pass ``references="remove"`` to take those references out as well, or
+    ``references="keep"`` to leave them dangling.
+    """
+
+    def __init__(self, message: str, *, referrers: list[object]) -> None:
+        super().__init__(message)
+        self.referrers = referrers
 
 
 class ModelValidationError(DDIModelError):

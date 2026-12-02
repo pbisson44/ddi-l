@@ -67,11 +67,16 @@ def test_citation_release_date_is_not_in_the_future() -> None:
 
     assert len(dates) == 1, f"expected one date-released, found {dates}"
     released = _datetime.date.fromisoformat(dates[0])
-    today = _datetime.date.today()
+    # A release is dated where it is made: 2026-12-03 in Brussels while CI's
+    # UTC clock still reads 2026-12-02. Accept any date that is already today
+    # somewhere, i.e. today in the earliest time zone, UTC+14.
+    earliest = _datetime.timezone(_datetime.timedelta(hours=14))
+    today = _datetime.datetime.now(earliest).date()
 
     assert released <= today, (
         f"CITATION.cff date-released is {released}, which is in the future "
-        f"(today is {today}). Set it to the actual release date."
+        f"everywhere (today is at most {today}). Set it to the actual release "
+        "date."
     )
 
 

@@ -23,6 +23,9 @@ from .models.study import StudyUnit
 if TYPE_CHECKING:  # pragma: no cover - imported for type checking only
     from .document import DDIDocument
 
+__all__ = ["Index", "ResourceCollection", "ResourceMetadata"]
+
+
 Maintainable = TypeVar("Maintainable", bound=MaintainableBase)
 
 

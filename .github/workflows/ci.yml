@@ -59,9 +59,27 @@ jobs:
       # mypy runs once, in the `types` job.
       - name: Run pytest
         # Documented samples run in their own job (they need the server extra).
-        run: uv run pytest -m "not docs"
+        # The JSON coverage report feeds the quality metrics below.
+        run: uv run pytest -m "not docs" --cov-report=json:coverage.json
       - name: Assert the test run left the tree clean
         run: git diff --exit-code
+      - name: Quality metrics
+        # One leg, the one [tool.ddi-l.quality]'s coverage floors were measured
+        # on; the report goes to the job summary, and a metric past its
+        # threshold fails the job (docs/quality.en.md).
+        if: matrix.python-version == '3.11' && matrix.backend == 'lxml'
+        run: |
+          uv run python scripts/quality_metrics.py --coverage coverage.json \
+            --json quality-metrics.json --check | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload quality metrics
+        if: always() && matrix.python-version == '3.11' && matrix.backend == 'lxml'
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-metrics
+          path: |
+            quality-metrics.json
+            coverage.json
+          if-no-files-found: ignore
 
   native:
     # The native core, built from native/: the Rust checks, then the whole

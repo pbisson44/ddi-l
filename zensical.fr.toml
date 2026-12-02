@@ -114,6 +114,7 @@ nav = [
     ] },
     { "Paquets Python associés" = "ddi-l-friendly-packages.md" },
     { "Guide de développement" = "DEVELOPMENT.md" },
+    { "Assurance qualité" = "quality.md" },
   ] },
 ]
 

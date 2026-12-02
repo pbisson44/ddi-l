@@ -203,7 +203,7 @@ if USING_LXML:  # pragma: no cover - behaviour validated through higher-level te
         rendered = etree.tostring(probe, encoding="unicode")
         return rendered.startswith("<ns0:") or "xmlns:ns0" in rendered
 
-    _LXML_NEEDS_STDLIB_SERIALIZATION = _lxml_generates_anonymous_prefixes()
+    LXML_NEEDS_STDLIB_SERIALIZATION = _lxml_generates_anonymous_prefixes()
 
     def _collect_namespace_bindings(element: Any) -> dict[str, str]:
         namespaces: dict[str, str] = {}
@@ -258,7 +258,7 @@ if USING_LXML:  # pragma: no cover - behaviour validated through higher-level te
         if level and (not elem.tail or not elem.tail.strip()):
             elem.tail = indent_text
 
-    def _serialize_with_stdlib(
+    def serialize_with_stdlib(
         element: Any,
         *,
         pretty_print: bool,
@@ -337,10 +337,10 @@ if USING_LXML:  # pragma: no cover - behaviour validated through higher-level te
         Returns:
             str: The serialized XML string.
         """
-        if _LXML_NEEDS_STDLIB_SERIALIZATION:
+        if LXML_NEEDS_STDLIB_SERIALIZATION:
             return cast(
                 str,
-                _serialize_with_stdlib(
+                serialize_with_stdlib(
                     element,
                     pretty_print=pretty_print,
                     xml_declaration=False,
@@ -579,7 +579,7 @@ else:  # pragma: no cover - fallback validated via high level tests
     from xml.etree import ElementTree as _StdlibEtree
 
     etree = _DefusedEtree or _StdlibEtree
-    _LXML_NEEDS_STDLIB_SERIALIZATION = False
+    LXML_NEEDS_STDLIB_SERIALIZATION = False
 
     # What defusedxml raises for a DTD; nothing without it.
     _DTD_REFUSALS: tuple[type[BaseException], ...] = ()
@@ -974,10 +974,10 @@ PARSER_ERRORS: tuple[type[BaseException], ...] = _parser_errors()
 __all__ = [
     "BACKEND",
     "HARDENED_ITERPARSE",
+    "LXML_NEEDS_STDLIB_SERIALIZATION",
     "NATIVE",
     "PARSER_ERRORS",
     "USING_LXML",
-    "_LXML_NEEDS_STDLIB_SERIALIZATION",
     "Element",
     "adopt",
     "cleanup_namespaces",

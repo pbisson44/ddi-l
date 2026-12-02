@@ -15,12 +15,13 @@ description: >-
     - **O3.** Exécuter `ddi lint` sur un fichier et nommer un constat par sa gravité, sa règle et son message.
     - **O4.** Convertir un fichier DDI en JSON avec `ddi to-json`, et en écrire une copie avec `ddi roundtrip` : telle que lue, ou normalisée avec `--layout default`.
     - **O5.** Vérifier le code de sortie d'une commande après un fichier valide et un fichier invalide, et prédire le code (0 ou 1) que recevra un script.
+    - **O6.** Écrire une règle de lint à vous, la regrouper avec des règles intégrées dans un profil, et exécuter ce profil avec `doc.lint(profile=...)` et `ddi lint --plugin ... --profile ...`.
 
 **Prérequis :** [Module 6](module-06-open-modify.fr.md).
 
-**Durée :** 30 min en autonomie / 40 min avec instructeur.
+**Durée :** 45 min en autonomie / 55 min avec instructeur.
 
-**Nouveau dans ce module :** `ddi validate`, `ddi validate --format json`, `ddi lint`, `ddi lint --format table`, `ddi to-json`, `ddi roundtrip`, `echo $?` (et `echo %ERRORLEVEL%` ou `$LASTEXITCODE` sous Windows).
+**Nouveau dans ce module :** `ddi validate`, `ddi validate --format json`, `ddi lint`, `ddi lint --format table`, `ddi to-json`, `ddi roundtrip`, `echo $?` (et `echo %ERRORLEVEL%` ou `$LASTEXITCODE` sous Windows), `register_rule()`, `register_profile()`, `doc.lint(profile=)`, `ddi lint --plugin`, `ddi lint --profile`.
 
 ---
 
@@ -196,6 +197,114 @@ Si le fichier est valide, `echo $?` affiche `0`. Sinon, il affiche `1`.
 
 ---
 
+## 8. Vos propres règles et profils
+
+Les règles intégrées vérifient ce dont tout fichier DDI a besoin. Votre
+équipe peut avoir ses propres règles : chaque variable a une étiquette,
+chaque question a un texte en français. Vous pouvez écrire une telle règle en
+Python, la regrouper avec d'autres règles dans un **profil** (une liste de
+règles qui porte un nom), et exécuter le profil depuis Python ou avec
+`ddi lint`.
+
+### Écrire les règles
+
+Une **règle** est une fonction. Elle reçoit le document et produit un
+`LintFinding` pour chaque problème trouvé. Enregistrez ce fichier sous
+`team_rules.py` :
+
+```python
+from ddi_l.constants import LOGICAL_PRODUCT_NS, REUSABLE_NS
+from ddi_l.lint import LintFinding, register_profile, register_rule
+from ddi_l.models.base import qn
+
+VARIABLE = qn(LOGICAL_PRODUCT_NS, "Variable")
+NAME = f"{qn(LOGICAL_PRODUCT_NS, 'VariableName')}/{qn(REUSABLE_NS, 'String')}"
+LABEL = qn(REUSABLE_NS, "Label")
+
+
+def variables_have_labels(document):
+    """Every variable has a label."""
+    for variable in document.root.iter(VARIABLE):
+        if variable.find(LABEL) is None:
+            yield LintFinding(
+                rule_id="team.variable.label",
+                message=f"Variable {variable.findtext(NAME)} has no label.",
+                severity="warning",
+            )
+
+
+register_rule("team.variable.label", variables_have_labels, default=False)
+register_profile(
+    "team",
+    ["team.variable.label", "ddi.citation.present", "ddi.reference.integrity"],
+)
+```
+
+Les parties :
+
+- La règle lit le XML du fichier : `document.root` en est l'élément racine.
+  `qn()` écrit le nom complet d'un élément, fait de son **espace de noms**
+  (la partie de DDI à laquelle il appartient, ici `LOGICAL_PRODUCT_NS` pour
+  les variables) et de son nom. La première ligne de la docstring de la
+  fonction décrit la règle dans `ddi lint --list-rules`.
+- Chaque `LintFinding` a un `rule_id`, un `message` et une gravité
+  (`severity`) : `error`, `warning` ou `info`.
+- `register_rule()` donne son identifiant à la règle. Commencez-le par le
+  nom de votre équipe, pour qu'il n'entre pas en conflit avec une règle
+  intégrée. `default=False` la garde hors de `ddi lint` et de `doc.lint()`
+  sans option : elle ne s'exécute que dans les profils qui la nomment.
+- `register_profile()` nomme une liste de règles : les vôtres, et des règles
+  intégrées (`ddi lint --list-rules` les liste).
+
+Une règle ou un profil ne peut être enregistré qu'une fois dans un
+programme. Un second `register_rule()` ou `register_profile()` avec le même
+nom lève `ValueError` : gardez-les dans un seul fichier, chargé une fois.
+
+### Exécuter le profil depuis Python
+
+`doc.lint(profile=...)` applique les règles d'un profil au lieu des règles
+par défaut. Dans votre propre script, faites d'abord `import team_rules`,
+pour que la règle et le profil soient enregistrés :
+
+```python
+import ddi_l as ddi
+
+doc = ddi.new_study(title="Team check", agency="example.org")
+doc.add_variable(name="age")
+doc.add_variable(name="sex", label="Sex")
+
+for finding in doc.lint(profile="team"):
+    print(finding.message)  # -> Variable age has no label.
+```
+
+### Exécuter le profil depuis la ligne de commande
+
+`ddi lint` ne connaît pas votre fichier tant que vous ne le lui donnez pas
+avec `--plugin`. `--profile` exécute ensuite le profil :
+
+```bash
+ddi lint my-study.xml --plugin team_rules.py --profile team --format table
+```
+
+```text
+severity  rule                 message
+--------  -------------------  --------------------------
+warning   team.variable.label  Variable age has no label.
+```
+
+`--plugin` accepte aussi un nom de module, comme `--plugin myteam.rules`,
+pour un paquet que vous avez installé. `ddi lint --plugin team_rules.py
+--list-profiles` liste votre profil à côté des profils intégrés. Un plugin
+est du code Python qui s'exécute sur votre ordinateur : ne chargez que des
+fichiers de confiance.
+
+Sans `--plugin`, `ddi lint` s'arrête avec
+`Error: Unknown lint profile requested: team` et le code de sortie 1. Un
+fichier de plugin absent, ou qui échoue, l'arrête avec le code de sortie 2
+et dit pourquoi.
+
+---
+
 ## Exercices
 
 !!! example "Scénario"
@@ -340,6 +449,35 @@ Résultat attendu (les codes de sortie, dans l'ordre) :
     `Document is valid.` au-dessus. Un script qui exécute `ddi validate` peut
     se servir de ces codes pour s'arrêter avant de publier un fichier cassé.
 
+**Exercice 7 (O6).** Ajoutez un profil `team-strict` qui exécute votre règle
+`team.variable.label` et la règle intégrée `ddi.maintainable.labels`.
+Exécutez-le depuis Python sur une étude qui a une variable, `age`, sans
+étiquette, et affichez la règle de chaque constat.
+
+Résultat attendu :
+
+```text
+team.variable.label
+ddi.maintainable.labels
+```
+
+??? success "Réponse"
+    ```python
+    import ddi_l as ddi
+    from ddi_l.lint import register_profile
+
+    register_profile("team-strict", ["team.variable.label", "ddi.maintainable.labels"])
+
+    doc = ddi.new_study(title="Strict check", agency="example.org")
+    doc.add_variable(name="age")
+    for finding in doc.lint(profile="team-strict"):
+        print(finding.rule_id)
+    ```
+
+    Dans un vrai projet, ajoutez la ligne `register_profile()` à la fin de
+    `team_rules.py`, pour que la ligne de commande puisse aussi l'exécuter :
+    `ddi lint my-study.xml --plugin team_rules.py --profile team-strict`.
+
 ---
 
 ## Quiz
@@ -458,6 +596,22 @@ Résultat attendu (les codes de sortie, dans l'ordre) :
         schéma, quel que soit leur nombre. Le code de sortie dit « échec »,
         pas combien de problèmes ont été trouvés.
 
+???+ question "Question 7 (O6) : Quelqu'un de votre équipe exécute ddi lint study.xml --profile team et obtient Error: Unknown lint profile requested: team. Pourquoi ?"
+    **A.** Le profil est enregistré dans `team_rules.py`, que `ddi lint`
+    n'a pas chargé : ajoutez `--plugin team_rules.py`.
+
+    **B.** Les profils ne fonctionnent que depuis Python.
+
+    **C.** `study.xml` n'est pas valide, donc aucun profil ne peut
+    s'exécuter.
+
+    **D.** Le nom d'un profil doit commencer par `ddi.`.
+
+    ??? success "Réponse"
+        **A.** `ddi lint` connaît les règles et profils intégrés. Les vôtres
+        n'existent qu'une fois chargé le fichier qui les enregistre, ce que
+        fait `--plugin`.
+
 ---
 
 ## Faites le point
@@ -467,6 +621,7 @@ Résultat attendu (les codes de sortie, dans l'ordre) :
 - [ ] Je peux exécuter `ddi lint` et nommer un constat par sa gravité, sa règle et son message. (O3)
 - [ ] Je peux convertir un fichier en JSON avec `ddi to-json`, et en écrire une copie avec `ddi roundtrip`, telle que lue ou normalisée avec `--layout default`. (O4)
 - [ ] Je peux vérifier le code de sortie après un fichier valide et un fichier invalide, et prédire ce que recevra un script. (O5)
+- [ ] Je peux écrire une règle de lint, la mettre dans un profil, et exécuter ce profil depuis Python et depuis `ddi lint`. (O6)
 
 ---
 

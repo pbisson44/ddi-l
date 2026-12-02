@@ -14,12 +14,13 @@ description: >-
     - **O3.** Run `ddi lint` on a file and name one finding by its severity, rule and message.
     - **O4.** Convert a DDI file to JSON with `ddi to-json`, and write a copy with `ddi roundtrip`: as read, or normalized with `--layout default`.
     - **O5.** Check the exit code of a command after a valid and an invalid file, and predict the code (0 or 1) a script will get.
+    - **O6.** Write a lint rule of your own, group it with built-in rules in a profile, and run the profile with `doc.lint(profile=...)` and `ddi lint --plugin ... --profile ...`.
 
 **Prerequisites:** [Module 6](module-06-open-modify.en.md).
 
-**Time:** 30 min self-paced / 40 min instructor-led.
+**Time:** 45 min self-paced / 55 min instructor-led.
 
-**New in this module:** `ddi validate`, `ddi validate --format json`, `ddi lint`, `ddi lint --format table`, `ddi to-json`, `ddi roundtrip`, `echo $?` (and `echo %ERRORLEVEL%` or `$LASTEXITCODE` on Windows).
+**New in this module:** `ddi validate`, `ddi validate --format json`, `ddi lint`, `ddi lint --format table`, `ddi to-json`, `ddi roundtrip`, `echo $?` (and `echo %ERRORLEVEL%` or `$LASTEXITCODE` on Windows), `register_rule()`, `register_profile()`, `doc.lint(profile=)`, `ddi lint --plugin`, `ddi lint --profile`.
 
 ---
 
@@ -243,6 +244,109 @@ If the file is valid, `echo $?` prints `0`. If not, it prints `1`.
 
 ---
 
+## 8. Your own rules and profiles
+
+The built-in rules check what any DDI file needs. Your team may have rules of
+its own: every variable has a label, every question has a French text. You
+can write such a rule in Python, group it with other rules in a **profile**
+(a named list of rules), and run the profile from Python or with `ddi lint`.
+
+### Write the rules
+
+A **rule** is a function. It receives the document and yields one
+`LintFinding` for each problem it finds. Save this file as `team_rules.py`:
+
+```python
+from ddi_l.constants import LOGICAL_PRODUCT_NS, REUSABLE_NS
+from ddi_l.lint import LintFinding, register_profile, register_rule
+from ddi_l.models.base import qn
+
+VARIABLE = qn(LOGICAL_PRODUCT_NS, "Variable")
+NAME = f"{qn(LOGICAL_PRODUCT_NS, 'VariableName')}/{qn(REUSABLE_NS, 'String')}"
+LABEL = qn(REUSABLE_NS, "Label")
+
+
+def variables_have_labels(document):
+    """Every variable has a label."""
+    for variable in document.root.iter(VARIABLE):
+        if variable.find(LABEL) is None:
+            yield LintFinding(
+                rule_id="team.variable.label",
+                message=f"Variable {variable.findtext(NAME)} has no label.",
+                severity="warning",
+            )
+
+
+register_rule("team.variable.label", variables_have_labels, default=False)
+register_profile(
+    "team",
+    ["team.variable.label", "ddi.citation.present", "ddi.reference.integrity"],
+)
+```
+
+The parts:
+
+- The rule reads the XML of the file: `document.root` is its root element.
+  `qn()` writes an element's full name, made of its **namespace** (the part
+  of DDI it belongs to, here `LOGICAL_PRODUCT_NS` for variables) and its
+  name. The first line of the function's docstring describes the rule in
+  `ddi lint --list-rules`.
+- Each `LintFinding` has a `rule_id`, a `message`, and a `severity`:
+  `error`, `warning` or `info`.
+- `register_rule()` gives the rule its identifier. Start it with your team's
+  name, so it cannot clash with a built-in rule. `default=False` keeps it out
+  of plain `ddi lint` and `doc.lint()`: it runs only in the profiles that
+  name it.
+- `register_profile()` names a list of rules: yours, and built-in ones
+  (`ddi lint --list-rules` lists them).
+
+A rule or a profile can be registered only once in a program. A second
+`register_rule()` or `register_profile()` with the same name raises
+`ValueError`, so keep them in one file, loaded once.
+
+### Run the profile from Python
+
+`doc.lint(profile=...)` runs the rules of a profile instead of the default
+ones. In your own script, `import team_rules` first, so the rule and the
+profile are registered:
+
+```python
+import ddi_l as ddi
+
+doc = ddi.new_study(title="Team check", agency="example.org")
+doc.add_variable(name="age")
+doc.add_variable(name="sex", label="Sex")
+
+for finding in doc.lint(profile="team"):
+    print(finding.message)  # -> Variable age has no label.
+```
+
+### Run the profile from the command line
+
+`ddi lint` does not know your file until you give it with `--plugin`. Then
+`--profile` runs the profile:
+
+```bash
+ddi lint my-study.xml --plugin team_rules.py --profile team --format table
+```
+
+```text
+severity  rule                 message
+--------  -------------------  --------------------------
+warning   team.variable.label  Variable age has no label.
+```
+
+`--plugin` also takes a module name, such as `--plugin myteam.rules`, for a
+package you installed. `ddi lint --plugin team_rules.py --list-profiles`
+lists your profile beside the built-in ones. A plugin is Python code that
+runs on your computer: load only files you trust.
+
+Without `--plugin`, `ddi lint` stops with
+`Error: Unknown lint profile requested: team` and exit code 1. A plugin file
+that is missing, or that fails, stops it with exit code 2 and says why.
+
+---
+
 ## Exercises
 
 !!! example "Scenario"
@@ -395,6 +499,35 @@ Expected output (the exit codes, in order):
     script that runs `ddi validate` can use these codes to stop before it
     publishes a broken file.
 
+**Exercise 7 (O6).** Add a profile `team-strict` that runs your
+`team.variable.label` rule and the built-in `ddi.maintainable.labels`. Run it
+from Python on a study with one variable, `age`, without a label, and print
+the rule of each finding.
+
+Expected output:
+
+```text
+team.variable.label
+ddi.maintainable.labels
+```
+
+??? success "Answer"
+    ```python
+    import ddi_l as ddi
+    from ddi_l.lint import register_profile
+
+    register_profile("team-strict", ["team.variable.label", "ddi.maintainable.labels"])
+
+    doc = ddi.new_study(title="Strict check", agency="example.org")
+    doc.add_variable(name="age")
+    for finding in doc.lint(profile="team-strict"):
+        print(finding.rule_id)
+    ```
+
+    In a real project, add the `register_profile()` line at the end of
+    `team_rules.py`, so the command line can run it too:
+    `ddi lint my-study.xml --plugin team_rules.py --profile team-strict`.
+
 ---
 
 ## Quiz
@@ -509,6 +642,21 @@ Expected output (the exit codes, in order):
         however many there are. The exit code says "failed", not how many
         problems were found.
 
+???+ question "Question 7 (O6): A colleague runs ddi lint study.xml --profile team and gets Error: Unknown lint profile requested: team. Why?"
+    **A.** The profile is registered in `team_rules.py`, which `ddi lint`
+    did not load: add `--plugin team_rules.py`.
+
+    **B.** Profiles work only from Python.
+
+    **C.** `study.xml` is not valid, so no profile can run.
+
+    **D.** A profile name must start with `ddi.`.
+
+    ??? success "Answer"
+        **A.** `ddi lint` knows the built-in rules and profiles. Yours
+        exist only once the file that registers them is loaded, which is
+        what `--plugin` does.
+
 ---
 
 ## Check yourself
@@ -518,6 +666,7 @@ Expected output (the exit codes, in order):
 - [ ] I can run `ddi lint` and name one finding by its severity, rule and message. (O3)
 - [ ] I can convert a file to JSON with `ddi to-json`, and write a copy with `ddi roundtrip`, as read or normalized with `--layout default`. (O4)
 - [ ] I can check the exit code after a valid and an invalid file, and predict what a script will get. (O5)
+- [ ] I can write a lint rule, put it in a profile, and run the profile from Python and from `ddi lint`. (O6)
 
 ---
 

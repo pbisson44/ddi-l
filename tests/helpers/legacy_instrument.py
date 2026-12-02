@@ -11,7 +11,7 @@ from collections.abc import Callable, Collection
 from typing import TypeVar
 
 from ddi_l._etree import Element
-from ddi_l.colectica_lint import _local
+from ddi_l.colectica_lint import local_name
 from ddi_l.spec._instrument import GateTerm, InstrumentIndex, Node
 
 V = TypeVar("V")
@@ -40,7 +40,7 @@ class LegacyInstrumentIndex(InstrumentIndex):
                 continue
             node = Node(
                 target,
-                _local(target.tag),
+                local_name(target.tag),
                 sequences,
                 gates if term is None else (*gates, term),
                 entered,

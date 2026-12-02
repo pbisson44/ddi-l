@@ -26,7 +26,7 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
-from .compile import BlaiseDialect, _date_fields
+from .compile import BlaiseDialect, date_fields
 from .expression import Expression, ExpressionError, identifiers, parse_expression
 from .rules import RULE_SEVERITIES
 
@@ -542,7 +542,7 @@ def _semantic_problems(data: Mapping[str, Any]) -> Iterator[SpecProblem]:
     date = data.get("blaise", {}).get("date")
     if date is not None:
         try:
-            _date_fields(date)
+            date_fields(date)
         except ValueError as error:
             yield SpecProblem("blaise.date", str(error))
     code_lists = data.get("code_lists", {})

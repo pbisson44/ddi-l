@@ -73,13 +73,13 @@ def restore_lint_registries() -> Iterator[None]:
     """
     from ddi_l import lint
 
-    rules = dict(lint._REGISTRY)
+    rules = dict(lint.RULE_REGISTRY)
     profiles = dict(lint._PROFILE_REGISTRY)
     try:
         yield
     finally:
-        lint._REGISTRY.clear()
-        lint._REGISTRY.update(rules)
+        lint.RULE_REGISTRY.clear()
+        lint.RULE_REGISTRY.update(rules)
         lint._PROFILE_REGISTRY.clear()
         lint._PROFILE_REGISTRY.update(profiles)
 

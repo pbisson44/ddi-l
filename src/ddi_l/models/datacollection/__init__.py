@@ -24,9 +24,6 @@ from __future__ import annotations
 
 # Re-export the public classes defined in the implementation module.
 from ._monolith import (
-    # Internal but used by tests
-    _REFERENCE_NAMESPACE,  # noqa: F401
-    # Exported in __all__
     Binding,
     CollectionActivity,
     CollectionEvent,

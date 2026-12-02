@@ -25,13 +25,13 @@ from collections.abc import Iterator
 from typing import Any
 
 from .._etree import Element
-from ..colectica_lint import _Context, _local
+from ..colectica_lint import LintContext, local_name
 from ..colectica_logic import (
     Condition,
     ConditionFormatError,
     NativeCondition,
-    _parse_urn,
     parse_condition,
+    parse_urn,
 )
 from ._instrument import GateTerm, leads
 from .compile import (
@@ -41,7 +41,7 @@ from .compile import (
     condition_to_expression,
     parse_blaise,
 )
-from .conform import _renamed
+from .conform import renamed
 from .expression import (
     Expression,
     ExpressionError,
@@ -51,7 +51,7 @@ from .expression import (
     identifiers,
     walk,
 )
-from .semantics import Example, _smt, _typing, _UnmodelledError, evaluate
+from .semantics import Example, UnmodelledError, evaluate, infer_typing, smt_module
 
 __all__: list[str] = []
 
@@ -71,8 +71,8 @@ class Routing:
         LogicDependencyError: Without the ``logic`` extra.
     """
 
-    def __init__(self, context: _Context, root: Element) -> None:
-        smt = _smt()
+    def __init__(self, context: LintContext, root: Element) -> None:
+        smt = smt_module()
         self.context = context
         self.root = root
         # What each construct reached leads to, and the constructs in walk
@@ -91,11 +91,11 @@ class Routing:
         self._conditions: dict[int, list[Expression]] = {
             id(gate): reader.conditions(gate)
             for gate in self._order
-            if _local(gate.tag) == "IfThenElse"
+            if local_name(gate.tag) == "IfThenElse"
         }
         self._opaque_unmodelled()
         expressions = [e for found in self._conditions.values() for e in found]
-        self.flow = smt.Flow(_typing(expressions, {}))
+        self.flow = smt.Flow(infer_typing(expressions, {}))
         self._formulas: dict[int, list[Any]] = {}
         self._reach: dict[int, Any] = {}
         self._undefined: dict[tuple[int, int], Any] = {}
@@ -144,16 +144,16 @@ class Routing:
         """Make opaque each condition the solver cannot read with the others."""
         expressions = [e for found in self._conditions.values() for e in found]
         try:
-            _typing(expressions, {})
+            infer_typing(expressions, {})
             return
-        except _UnmodelledError:
+        except UnmodelledError:
             pass
         kept: list[Expression] = []
         for gate, found in self._conditions.items():
             for number, expression in enumerate(found):
                 try:
-                    _typing([*kept, expression], {})
-                except _UnmodelledError:
+                    infer_typing([*kept, expression], {})
+                except UnmodelledError:
                     found[number] = _opaque(gate, number)
                 else:
                     kept.append(expression)
@@ -210,7 +210,7 @@ class Routing:
 
         Nothing comes before a branch of a gate but the gate.
         """
-        if _local(above.tag) == "IfThenElse":
+        if local_name(above.tag) == "IfThenElse":
             return []
         return [
             self.flow.all_of([self._term(term), self._inside_of(element, producer)])
@@ -325,7 +325,7 @@ class Routing:
 
         def taken(element: Element) -> Iterator[Element]:
             edges = self._below[id(element)]
-            if _local(element.tag) != "IfThenElse":
+            if local_name(element.tag) != "IfThenElse":
                 yield from (target for target, _ in edges)
                 return
             branch = -1
@@ -367,7 +367,7 @@ def _opaque(gate: int, number: int) -> Expression:
 class _GateReader:
     """A gate's conditions as expressions, without a spec."""
 
-    def __init__(self, context: _Context) -> None:
+    def __init__(self, context: LintContext) -> None:
         self.context = context
         self.lookup = context.lookup()
         self._names: dict[tuple[str, str], str] = {}
@@ -375,7 +375,9 @@ class _GateReader:
 
     def conditions(self, gate: Element) -> list[Expression]:
         """The gate's own condition, then each ``ElseIf``'s."""
-        holders = [gate] + [child for child in gate if _local(child.tag) == "ElseIf"]
+        holders = [gate] + [
+            child for child in gate if local_name(child.tag) == "ElseIf"
+        ]
         return [
             self._condition(holder, gate, number)
             for number, holder in enumerate(holders)
@@ -391,7 +393,7 @@ class _GateReader:
                 return comparable(
                     condition_to_expression(
                         stored,
-                        subject_name=lambda urn: self.subject(_parse_urn(urn)),
+                        subject_name=lambda urn: self.subject(parse_urn(urn)),
                         code_value=self.code_value,
                     )
                 )
@@ -411,7 +413,7 @@ class _GateReader:
                     name = self.subject(self._key(parameter))
                     if alias and name:
                         aliases[alias] = name
-                return _renamed(native, lambda name: aliases.get(name, name))
+                return renamed(native, lambda name: aliases.get(name, name))
         # A data lookup, code in another language or what does not read.
         return _opaque(id(gate), number)
 
@@ -449,7 +451,7 @@ class _GateReader:
         return name
 
     def code_value(self, urn: str) -> str | None:
-        key = _parse_urn(urn)
+        key = parse_urn(urn)
         code = None if key is None else self.lookup.items.get(key)
         if code is None:
             return None

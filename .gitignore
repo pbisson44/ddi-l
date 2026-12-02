@@ -21,6 +21,9 @@ venv/
 # Test and coverage output
 .coverage
 coverage.xml
+coverage.json
+quality-metrics.json
+mutmut-results.txt
 htmlcov/
 pytest-error.log
 logs/

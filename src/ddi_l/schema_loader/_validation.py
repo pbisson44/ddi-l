@@ -16,22 +16,22 @@ from .._schema_versions import SUPPORTED_SCHEMA_VERSIONS
 from ..constants import get_namespace_set
 from ..exceptions import DDIValidationError
 from . import _libxml2, _native_validation
-from ._conversion import _coerce_element
+from ._conversion import coerce_to_element
 from ._namespaces import (
-    _build_xpath_from_tree as _build_xpath_from_tree_python,
+    build_xpath_from_tree as _build_xpath_from_tree_python,
 )
 from ._namespaces import (
-    _describe_node,
-    _format_tag,
-    _local_name,
+    describe_node,
+    format_tag,
+    tag_local_name,
 )
 from ._namespaces import (
-    _gather_namespaces as _gather_namespaces_python,
+    gather_namespaces as _gather_namespaces_python,
 )
 from ._preflight import (
-    _child_text,
-    _ensure_identification_elements,
-    _PreflightValidationError,
+    PreflightValidationError,
+    child_text,
+    ensure_identification_elements,
 )
 from ._versions import detect_version_from_element, normalize_version
 
@@ -168,12 +168,10 @@ def _build_validation_issue(
     if not xpath and node is not None:
         xpath = _build_xpath_from_tree_python(root, node, namespaces)
     if not xpath:
-        xpath = f"/{_format_tag(root.tag, namespaces)}"
+        xpath = f"/{format_tag(root.tag, namespaces)}"
 
     target_for_context = node if node is not None else root
-    context = (
-        _describe_node(target_for_context, namespaces) if include_context else None
-    )
+    context = describe_node(target_for_context, namespaces) if include_context else None
     return SchemaValidationIssue(
         message=message,
         xpath=xpath,
@@ -256,7 +254,7 @@ def _clear_fragment_gap_cache() -> None:
     _FRAGMENT_GAP_CACHE.clear()
 
 
-def _clear_known_type_name_cache() -> None:
+def reset_known_type_names() -> None:
     """Reset the cached maintainable type names."""
     _KNOWN_TYPE_NAMES_CACHE.clear()
 
@@ -272,7 +270,7 @@ def _resolve_known_type_names() -> set[str]:
     ):  # pragma: no cover - defensive fallback when models are unavailable
         names: set[str] = set()
     else:
-        names = {_local_name(tag) for tag in MaintainableBase._TAG_REGISTRY}
+        names = {tag_local_name(tag) for tag in MaintainableBase._TAG_REGISTRY}
     _KNOWN_TYPE_NAMES_CACHE["names"] = frozenset(names)
     return set(names)
 
@@ -287,14 +285,14 @@ def _evaluate_reference(
     include_context: bool,
 ) -> list[SchemaValidationIssue]:
     warnings: list[SchemaValidationIssue] = []
-    urn = _child_text(reference, reusable_namespace, "URN")
-    agency = _child_text(reference, reusable_namespace, "Agency")
-    identifier = _child_text(reference, reusable_namespace, "ID")
-    version = _child_text(reference, reusable_namespace, "Version")
+    urn = child_text(reference, reusable_namespace, "URN")
+    agency = child_text(reference, reusable_namespace, "Agency")
+    identifier = child_text(reference, reusable_namespace, "ID")
+    version = child_text(reference, reusable_namespace, "Version")
 
     has_structured_identity = bool(agency and identifier)
     if urn is None and not has_structured_identity:
-        error = _PreflightValidationError(
+        error = PreflightValidationError(
             "Reference is missing both URN and Agency/ID identifiers.",
             node=reference,
         )
@@ -309,7 +307,7 @@ def _evaluate_reference(
         )
 
     if has_structured_identity and version is None:
-        error = _PreflightValidationError(
+        error = PreflightValidationError(
             "Reference is missing a Version for the provided Agency/ID pair.",
             node=reference,
         )
@@ -323,9 +321,9 @@ def _evaluate_reference(
             )
         )
 
-    type_of_object = _child_text(reference, reusable_namespace, "TypeOfObject")
+    type_of_object = child_text(reference, reusable_namespace, "TypeOfObject")
     if type_of_object is None:
-        error = _PreflightValidationError(
+        error = PreflightValidationError(
             "Reference is missing a TypeOfObject value.",
             node=reference,
         )
@@ -341,7 +339,7 @@ def _evaluate_reference(
     else:
         normalized = type_of_object.strip()
         if not normalized:
-            error = _PreflightValidationError(
+            error = PreflightValidationError(
                 "Reference TypeOfObject value is empty.",
                 node=reference,
             )
@@ -355,7 +353,7 @@ def _evaluate_reference(
                 )
             )
         elif " " in normalized:
-            error = _PreflightValidationError(
+            error = PreflightValidationError(
                 "Reference TypeOfObject value contains whitespace.",
                 node=reference,
             )
@@ -390,7 +388,7 @@ def _collect_structural_warnings_python(
         tag = getattr(element, "tag", None)
         if not isinstance(tag, str):
             continue
-        local = _local_name(tag)
+        local = tag_local_name(tag)
         if not local.endswith("Reference"):
             continue
         warnings.extend(
@@ -434,7 +432,7 @@ def _run_preflight_checks(
     warnings: list[SchemaValidationIssue] = []
 
     if root.tag not in {instance_tag, fragment_root_tag}:
-        error = _PreflightValidationError(
+        error = PreflightValidationError(
             "Document root must be DDIInstance or "
             "FragmentInstance in the DDI instance namespace.",
             node=root,
@@ -451,9 +449,9 @@ def _run_preflight_checks(
 
     if root.tag == instance_tag:
         try:
-            _ensure_identification_elements(root, reusable_namespace=reusable_namespace)
+            ensure_identification_elements(root, reusable_namespace=reusable_namespace)
         except (
-            _PreflightValidationError
+            PreflightValidationError
         ) as exc:  # pragma: no cover - depends on runtime configuration
             return (
                 _build_validation_issue(
@@ -529,7 +527,7 @@ def validate(
         raise ValueError(f"max_issues must be at least 1, not {max_issues}.")
     backend = _checked_backend(backend) if backend else get_validation_backend()
 
-    root = _coerce_element(document)
+    root = coerce_to_element(document)
     detected_version = version or detect_version_from_element(root)
     try:
         target_version = normalize_version(detected_version)
@@ -636,10 +634,10 @@ def validate(
                 # nothing a schema or an identification check can say about it.
                 continue
             try:
-                _ensure_identification_elements(
+                ensure_identification_elements(
                     gap_child, reusable_namespace=reusable_namespace
                 )
-            except _PreflightValidationError as identification_error:
+            except PreflightValidationError as identification_error:
                 errors.append(
                     _build_validation_issue(
                         identification_error,

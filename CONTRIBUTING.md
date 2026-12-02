@@ -43,8 +43,13 @@ pip install -e '.[full]' ./native/fallback --group dev   # pip 25.1+ reads group
 - **Docstrings**: Google style (`Args:`, `Returns:`, `Raises:` sections).
   Enforced by ruff's `D` rule set with `convention = "google"`.
 - **Imports**: Ruff's isort integration handles ordering.
-- **Tests**: `pytest` with `pytest-cov`. Tests go under `tests/`.
-  Coverage target is 90%.
+- **Tests**: `pytest` with `pytest-cov`, `hypothesis` and `pytest-bdd`.
+  Tests go under `tests/`; Gherkin scenarios for user journeys go under
+  `tests/features/`. Coverage gate: 93% of lines and branches together.
+- **Names**: a name in `__all__` is public API; a leading underscore means
+  private to its module, so no other module imports it. Public modules
+  declare `__all__`; modules other modules use internally start with `_`.
+  `tests/test_naming_conventions.py` checks this.
 - **Documentation**: pages come in `.en.md` / `.fr.md` pairs. Update both
   when you change user-facing content.
 
@@ -60,6 +65,12 @@ uv run pytest                  # Tests with coverage
 uvx pip-audit --strict         # Dependency vulnerability scan
 git diff --exit-code           # A test run must not modify tracked files
 ```
+
+`make qa` runs the first four and then checks the quality metrics against
+their thresholds in `pyproject.toml`. The
+[quality assurance page](https://pbisson44.github.io/ddi-l/latest/quality/)
+([source](docs/quality.en.md)) explains each gate, the naming conventions,
+the metrics and the procedures for pull requests, defects and releases.
 
 Or use the Makefile for release-level checks:
 

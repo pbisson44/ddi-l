@@ -169,6 +169,15 @@ doc.remove(cat.identifier)
 print(doc.find(cat.identifier))  # -> None
 ```
 
+`remove()` also takes the item itself or its URN. If other items still refer
+to it (a code to its category, a variable to its question), it refuses and
+raises `ItemInUseError`, naming them; `doc.referrers(item)` lists them
+beforehand. Pass `references="remove"` to take those references out as well
+(unless the schema requires one, in which case nothing changes), or
+`references="keep"` to leave them pointing at nothing, for `doc.lint()` to
+report. To keep the item and only unlink it, `doc.remove_references(item)`
+takes out every reference to it and returns how many.
+
 ## Save to XML
 
 ```python

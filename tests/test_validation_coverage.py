@@ -13,12 +13,12 @@ from ddi_l.schema_loader._validation import (
     _build_fragment_gap_sets,
     _build_validation_issue,
     _clear_fragment_gap_cache,
-    _clear_known_type_name_cache,
     _extract_validation_message,
     _identify_fragment_schema_gap,
     _resolve_known_type_names,
     get_available_validation_backends,
     get_validation_backend,
+    reset_known_type_names,
     set_validation_backend,
     validate,
 )
@@ -262,7 +262,7 @@ def test_build_fragment_gap_sets_no_version():
 
 
 def test_resolve_known_type_names():
-    _clear_known_type_name_cache()
+    reset_known_type_names()
     names = _resolve_known_type_names()
     assert "Variable" in names or "CodeList" in names
     # Second call hits cache

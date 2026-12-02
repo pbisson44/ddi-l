@@ -8,14 +8,14 @@ from typing import Any
 from . import _conversion as _conversion_py
 
 _EXPORTED_NAMES = (
-    "_element_to_dict",
-    "_align_mapping_with_element",
-    "_build_element_from_mapping",
-    "_collect_declared_namespaces",
-    "_denormalize_clark_notation",
-    "_normalize_input_mapping",
-    "_normalize_prefixed_qnames",
-    "_normalize_result_namespaces",
+    "element_to_dict",
+    "align_mapping_with_element",
+    "build_element_from_mapping",
+    "collect_declared_namespaces",
+    "denormalize_clark_notation",
+    "normalize_input_mapping",
+    "normalize_prefixed_qnames",
+    "normalize_result_namespaces",
     "from_dict",
     "to_dict",
 )
@@ -26,7 +26,7 @@ _ORIGINAL_PYTHON_FUNCTIONS = {
 
 
 def _wrap_python_function(name: str, func: Callable[..., Any]) -> Callable[..., Any]:
-    if name == "_build_element_from_mapping":
+    if name == "build_element_from_mapping":
 
         def _wrapped(
             tag: str,
@@ -65,7 +65,7 @@ def _sync_conversion_module() -> None:
 def _create_proxy(name: str) -> Callable[..., Any]:
     reference = _ORIGINAL_PYTHON_FUNCTIONS.get(name)
 
-    if name == "_build_element_from_mapping":
+    if name == "build_element_from_mapping":
 
         def _proxy(*args: Any, **kwargs: Any) -> Any:
             kwargs.setdefault("process_namespaces", True)

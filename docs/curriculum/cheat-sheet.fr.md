@@ -76,8 +76,10 @@ variable, donc vous pouvez l'enchaîner après `add_variable` :
 
 ```python
 doc.add_variable(name="age").set_numeric("Integer", low=0, high=120)
+doc.add_variable(name="price").set_numeric("Decimal", decimal_positions=2)
 doc.add_variable(name="sex").set_coded(cl)  # valeurs d'une liste de codes
 doc.add_variable(name="comment").set_text()  # texte libre
+doc.add_variable(name="name").set_text(max_length=20)  # 20 caractères au plus
 doc.add_variable(name="dob").set_datetime("Date")
 ```
 
@@ -104,8 +106,11 @@ for q in doc.questions:
 # Chercher un élément par identifiant
 item = doc.find("mon-identifiant")
 
-# Supprimer un élément par identifiant
+# Supprimer un élément par identifiant (ou URN) ; refusé tant que d'autres y renvoient
+doc.referrers("mon-identifiant")  # les éléments qui y renvoient encore
 doc.remove("mon-identifiant")
+doc.remove("mon-identifiant", references="remove")  # retirer aussi ces références
+doc.remove_references("mon-identifiant")  # garder l'élément, détacher ce qui y renvoie
 
 # Ajouter tout type DDI (Category, Instrument, etc.)
 from ddi_l.models.logicalproduct import Category
@@ -526,6 +531,7 @@ Exécutez ces commandes dans votre terminal.
 | ---------- | ---------------- |
 | `ddi validate fichier.xml` | Vérifier un fichier contre le schéma DDI |
 | `ddi lint fichier.xml` | Exécuter des vérifications de bonnes pratiques |
+| `ddi lint fichier.xml --plugin team_rules.py --profile team` | Exécuter votre propre profil ([module 7](module-07-cli-validation.fr.md#8-vos-propres-regles-et-profils)) |
 | `ddi to-json fichier.xml` | Convertir du DDI XML en JSON |
 | `ddi from-json fichier.json -o fichier.xml` | Convertir du JSON en DDI XML |
 | `ddi roundtrip in.xml -o out.xml` | Lire et réécrire (teste la fidélité) |
@@ -608,7 +614,7 @@ from ddi_l.models.logicalproduct import NumberRange
 | `Variable` | Travailler directement avec un objet variable |
 | `CodeList` | Un ensemble de réponses permises (p. ex. codes de genre) |
 | `Category` | Une réponse dans une liste de codes (p. ex. « Homme ») |
-| `CodeItem` | Une paire code-valeur dans une liste de codes |
+| `CodeItem` | Une paire code-valeur dans une liste de codes (`code_list.add_code("m", category)` en crée une) |
 | `RepresentedVariable` | Une variable avec son type de mesure défini |
 | `VariableRepresentation` | Décrire quel type de valeurs une variable contient |
 | `NumericRepresentation` | La variable contient des nombres (entier, décimal) |
@@ -700,12 +706,15 @@ from ddi_l.validation import ValidationMessage
 ```python
 from ddi_l.lint import run_lint
 from ddi_l.lint import LintFinding
+from ddi_l.lint import register_rule, register_profile
 ```
 
 | Classe / Fonction | Quand vous en avez besoin |
 | ------------------- | -------------------------- |
 | `run_lint()` | Exécuter des vérifications de bonnes pratiques sur un document ou un fragment |
 | `LintFinding` | Un constat d'une vérification lint |
+| `register_rule()` | Ajouter une règle à vous |
+| `register_profile()` | Nommer une liste de règles ; l'exécuter avec `doc.lint(profile="nom")` |
 
 ### Espaces de noms : `ddi_l.namespaces`
 

@@ -222,7 +222,7 @@ class _Token:
 
 
 @dataclass(frozen=True)
-class _Syntax:
+class Syntax:
     """What a dialect writes differently: the spec's own, or native code's.
 
     ``keywords`` pairs a pattern with the predicate it stands for when
@@ -239,7 +239,7 @@ class _Syntax:
     iso_dates: bool = True
 
 
-SPEC_SYNTAX = _Syntax(
+SPEC_SYNTAX = Syntax(
     comparisons={
         "=": "=",
         "==": "=",
@@ -265,7 +265,7 @@ _OPERATORS: tuple[str, ...] = (
 _WORDS = {"and": "and", "or": "or", "not": "not"}
 
 
-def _tokens(text: str, syntax: _Syntax) -> list[_Token]:
+def _tokens(text: str, syntax: Syntax) -> list[_Token]:
     found: list[_Token] = []
     position = 0
     while position < len(text):
@@ -385,7 +385,7 @@ _MAX_NESTING = 50
 
 
 class _Parser:
-    def __init__(self, text: str, syntax: _Syntax) -> None:
+    def __init__(self, text: str, syntax: Syntax) -> None:
         self.text = text
         self.syntax = syntax
         self.tokens = _tokens(text, syntax)
@@ -587,10 +587,10 @@ def parse_expression(text: str) -> Expression:
         ExpressionError: If ``text`` is not a valid expression; its message
             points at the column.
     """
-    return _parse(text, SPEC_SYNTAX)
+    return parse_with(text, SPEC_SYNTAX)
 
 
-def _parse(text: str, syntax: _Syntax) -> Expression:
+def parse_with(text: str, syntax: Syntax) -> Expression:
     return _Parser(text, syntax).parse()
 
 
@@ -634,10 +634,10 @@ def format_expression(node: Expression) -> str:
     ``parse_expression(format_expression(node)) == node`` for any tree the
     parser builds.
     """
-    return _format(node, SPEC_WRITER)
+    return format_node(node, SPEC_WRITER)
 
 
-class _Writer:
+class ExpressionWriter:
     """How a dialect writes each part; `ddi_l.spec.compile` adds Blaise."""
 
     and_word = "and"
@@ -665,12 +665,12 @@ class _Writer:
         return _precedence(child) < minimum
 
 
-SPEC_WRITER = _Writer()
+SPEC_WRITER = ExpressionWriter()
 
 
-def _format(node: Expression, writer: _Writer) -> str:
+def format_node(node: Expression, writer: ExpressionWriter) -> str:
     def wrap(child: Expression, minimum: int) -> str:
-        text = _format(child, writer)
+        text = format_node(child, writer)
         return f"({text})" if writer.parenthesise(child, minimum) else text
 
     if isinstance(node, Number):
@@ -752,10 +752,10 @@ def normalise(node: Expression) -> Expression:
 
     Arithmetic is left as written: nothing is calculated.
     """
-    return _normal(node, negated=False, canonical=True)
+    return normal_form(node, negated=False, canonical=True)
 
 
-def _normal(node: Expression, *, negated: bool, canonical: bool) -> Expression:
+def normal_form(node: Expression, *, negated: bool, canonical: bool) -> Expression:
     """`normalise`; with ``canonical=False``, keep the written order.
 
     Without it, operands keep their order, two non-literal operands of a
@@ -767,17 +767,17 @@ def _normal(node: Expression, *, negated: bool, canonical: bool) -> Expression:
         if node.name in ("missing", "answered"):
             expanded = Or((Predicate("empty", subject), Predicate("refused", subject)))
             flip = node.name == "answered"
-            return _normal(expanded, negated=negated != flip, canonical=canonical)
+            return normal_form(expanded, negated=negated != flip, canonical=canonical)
         return Not(node) if negated else node
     if isinstance(node, Not):
-        return _normal(node.operand, negated=not negated, canonical=canonical)
+        return normal_form(node.operand, negated=not negated, canonical=canonical)
     if isinstance(node, (And, Or)):
         # De Morgan: under a negation, and becomes or and the reverse.
         kind: type[And] | type[Or] = type(node)
         if negated:
             kind = Or if isinstance(node, And) else And
         children = [
-            _normal(child, negated=negated, canonical=canonical)
+            normal_form(child, negated=negated, canonical=canonical)
             for child in node.operands
         ]
         return _junction(kind, children, canonical=canonical)
@@ -869,7 +869,7 @@ def _normal_leaf(node: Expression, *, canonical: bool) -> Expression:
         return Negate(_normal_leaf(node.operand, canonical=canonical))
     if isinstance(node, (Not, And, Or, Predicate)):
         # A boolean inside a comparison or arithmetic: normalise it as such.
-        return _normal(node, negated=False, canonical=canonical)
+        return normal_form(node, negated=False, canonical=canonical)
     if isinstance(node, Number):
         return Number(_exact(node.value))
     return node

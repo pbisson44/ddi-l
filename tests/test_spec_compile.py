@@ -956,7 +956,7 @@ def test_without_the_logic_extra_a_difference_is_not_decided(
 ) -> None:
     monkeypatch.setattr("ddi_l.spec.semantics.logic_available", lambda: False)
     monkeypatch.setattr(
-        "ddi_l.spec.semantics._smt",
+        "ddi_l.spec.semantics.smt_module",
         lambda: (_ for _ in ()).throw(LogicDependencyError()),
     )
 

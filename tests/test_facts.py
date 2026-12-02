@@ -10,7 +10,7 @@ import pytest
 
 from ddi_l import _facts, colectica_lint, colectica_logic, read_ddi
 from ddi_l._etree import Element
-from ddi_l.colectica_lint import _ITEM_TYPES, _innermost_items, _local
+from ddi_l.colectica_lint import _ITEM_TYPES, _innermost_items, local_name
 from ddi_l.lint import COLECTICA_QUESTIONNAIRE_PROFILE, run_lint, run_profile
 from tests import TEST_FIXTURES_DIR
 
@@ -107,7 +107,7 @@ def test_cached_conditions_are_left_as_parsed():
     document = read_ddi(DEFECTS)
     with _facts.run_scope():
         run_profile(document, COLECTICA_QUESTIONNAIRE_PROFILE, include_schema=False)
-        context = colectica_lint._Context(document)
+        context = colectica_lint.LintContext(document)
         for entry in colectica_lint._conditions(
             context, "IfThenElse", "ComputationItem", "Loop"
         ):
@@ -125,13 +125,13 @@ def _innermost_by_search(root: Element) -> list[Element]:
     candidates = [
         element
         for element in root.iter()
-        if element is not root and _local(element.tag) in _ITEM_TYPES
+        if element is not root and local_name(element.tag) in _ITEM_TYPES
     ]
     return [
         element
         for element in candidates
         if not any(
-            _local(node.tag) in _ITEM_TYPES
+            local_name(node.tag) in _ITEM_TYPES
             for node in element.iter()
             if node is not element
         )

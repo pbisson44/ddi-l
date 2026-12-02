@@ -36,19 +36,19 @@ from ddi_l.schema_loader._cache import (
     get_schema,
 )
 from ddi_l.schema_loader._compat import (
-    _fallback_qname_converter,
-    _resolve_qname_converter,
+    fallback_qname_converter,
+    resolve_qname_converter,
 )
 from ddi_l.schema_loader._namespaces import (
-    _build_xpath_from_tree,
-    _denormalize_clark_notation,
-    _describe_node,
-    _extract_xmlns_attributes,
     _find_path,
-    _format_tag,
-    _gather_namespaces,
-    _local_name,
-    _normalize_prefixed_qnames,
+    build_xpath_from_tree,
+    denormalize_clark_notation,
+    describe_node,
+    extract_xmlns_attributes,
+    format_tag,
+    gather_namespaces,
+    normalize_prefixed_qnames,
+    tag_local_name,
 )
 from ddi_l.xml_utils import (
     coerce_element,
@@ -261,56 +261,56 @@ def test_apply_namespace_attributes_stdlib():
 
 
 def test_local_name_clark():
-    assert _local_name("{http://ns}Tag") == "Tag"
+    assert tag_local_name("{http://ns}Tag") == "Tag"
 
 
 def test_local_name_prefixed():
-    assert _local_name("r:Tag") == "Tag"
+    assert tag_local_name("r:Tag") == "Tag"
 
 
 def test_local_name_plain():
-    assert _local_name("Tag") == "Tag"
+    assert tag_local_name("Tag") == "Tag"
 
 
 def test_format_tag_clark_with_prefix():
     ns: dict[str | None, str] = {"r": "http://ns"}
-    assert _format_tag("{http://ns}Tag", ns) == "r:Tag"
+    assert format_tag("{http://ns}Tag", ns) == "r:Tag"
 
 
 def test_format_tag_clark_default_ns():
     ns: dict[str | None, str] = {None: "http://ns"}
-    assert _format_tag("{http://ns}Tag", ns) == "Tag"
+    assert format_tag("{http://ns}Tag", ns) == "Tag"
 
 
 def test_format_tag_clark_no_match():
     ns: dict[str | None, str] = {"r": "http://other"}
-    result = _format_tag("{http://ns}Tag", ns)
+    result = format_tag("{http://ns}Tag", ns)
     assert result == "{http://ns}Tag"
 
 
 def test_format_tag_plain():
-    assert _format_tag("Tag", {}) == "Tag"
+    assert format_tag("Tag", {}) == "Tag"
 
 
 def test_format_tag_non_string():
-    assert _format_tag(42, {}) == "42"  # type: ignore[arg-type]
+    assert format_tag(42, {}) == "42"  # type: ignore[arg-type]
 
 
 def test_describe_node_none():
-    assert _describe_node(None, {}) is None
+    assert describe_node(None, {}) is None
 
 
 def test_describe_node_no_tag():
     class Obj:
         pass
 
-    assert _describe_node(Obj(), {}) is None  # type: ignore[arg-type]
+    assert describe_node(Obj(), {}) is None  # type: ignore[arg-type]
 
 
 def test_describe_node_with_text():
     e = create_element("root")
     e.text = "hello world"
-    result = _describe_node(e, {})
+    result = describe_node(e, {})
     assert result is not None
     assert "hello world" in result
 
@@ -318,14 +318,14 @@ def test_describe_node_with_text():
 def test_describe_node_long_text():
     e = create_element("root")
     e.text = "x" * 100
-    result = _describe_node(e, {})
+    result = describe_node(e, {})
     assert result is not None
     assert "..." in result
 
 
 def test_describe_node_no_text():
     e = create_element("root")
-    result = _describe_node(e, {})
+    result = describe_node(e, {})
     assert result == "<root>"
 
 
@@ -352,7 +352,7 @@ def test_build_xpath_from_tree_basic():
     root = create_element("root")
     child = create_element("child")
     root.append(child)
-    xpath = _build_xpath_from_tree(root, child, {})
+    xpath = build_xpath_from_tree(root, child, {})
     assert xpath == "/root/child"
 
 
@@ -362,7 +362,7 @@ def test_build_xpath_from_tree_siblings():
     c2 = create_element("child")
     root.append(c1)
     root.append(c2)
-    xpath = _build_xpath_from_tree(root, c2, {})
+    xpath = build_xpath_from_tree(root, c2, {})
     assert xpath is not None
     assert "[2]" in xpath
 
@@ -370,21 +370,21 @@ def test_build_xpath_from_tree_siblings():
 def test_build_xpath_from_tree_not_found():
     root = create_element("root")
     other = create_element("other")
-    assert _build_xpath_from_tree(root, other, {}) is None
+    assert build_xpath_from_tree(root, other, {}) is None
 
 
 def test_extract_xmlns_attributes():
     elem = stdlib_element("root")
     elem.set("xmlns", "http://default")
     elem.set("xmlns:r", "http://r")
-    result = _extract_xmlns_attributes(elem)
+    result = extract_xmlns_attributes(elem)
     assert result.get(None) == "http://default"
     assert result.get("r") == "http://r"
 
 
 def test_gather_namespaces_basic():
     elem = create_element("root")
-    result = _gather_namespaces(elem, None)
+    result = gather_namespaces(elem, None)
     assert isinstance(result, dict)
     # Should include defaults
     assert "xml" in result
@@ -396,72 +396,72 @@ def test_gather_namespaces_with_schema():
     class FakeSchema:
         namespaces = {"s": "http://schema"}
 
-    result = _gather_namespaces(elem, FakeSchema())
+    result = gather_namespaces(elem, FakeSchema())
     assert result.get("s") == "http://schema"
 
 
 def test_normalize_prefixed_qnames_dict():
     ns: dict[str | None, str] = {"r": "http://reusable"}
     data = {"r:Agency": "test"}
-    result = _normalize_prefixed_qnames(data, ns)
+    result = normalize_prefixed_qnames(data, ns)
     assert "{http://reusable}Agency" in result
 
 
 def test_normalize_prefixed_qnames_attr():
     ns: dict[str | None, str] = {"r": "http://reusable"}
     data = {"@r:id": "123"}
-    result = _normalize_prefixed_qnames(data, ns)
+    result = normalize_prefixed_qnames(data, ns)
     assert "@{http://reusable}id" in result
 
 
 def test_normalize_prefixed_qnames_list():
     ns: dict[str | None, str] = {"r": "http://reusable"}
     data = [{"r:A": "1"}, {"r:B": "2"}]
-    result = _normalize_prefixed_qnames(data, ns)
+    result = normalize_prefixed_qnames(data, ns)
     assert len(result) == 2
 
 
 def test_normalize_prefixed_qnames_scalar():
-    assert _normalize_prefixed_qnames("hello", {}) == "hello"
+    assert normalize_prefixed_qnames("hello", {}) == "hello"
 
 
 def test_denormalize_clark_notation_element():
     ns: dict[str | None, str] = {"r": "http://reusable"}
     data = {"{http://reusable}Agency": "test"}
-    result = _denormalize_clark_notation(data, ns)
+    result = denormalize_clark_notation(data, ns)
     assert "r:Agency" in result
 
 
 def test_denormalize_clark_notation_attr():
     ns: dict[str | None, str] = {"r": "http://reusable"}
     data = {"@{http://reusable}id": "123"}
-    result = _denormalize_clark_notation(data, ns)
+    result = denormalize_clark_notation(data, ns)
     assert "@r:id" in result
 
 
 def test_denormalize_clark_notation_default_ns():
     ns: dict[str | None, str] = {None: "http://default"}
     data = {"{http://default}Tag": "val"}
-    result = _denormalize_clark_notation(data, ns)
+    result = denormalize_clark_notation(data, ns)
     assert "Tag" in result
 
 
 def test_denormalize_clark_notation_unresolved():
     ns: dict[str | None, str] = {"r": "http://other"}
     data = {"{http://unknown}Tag": "val"}
-    result = _denormalize_clark_notation(data, ns)
+    result = denormalize_clark_notation(data, ns)
     assert "{http://unknown}Tag" in result
 
 
 def test_denormalize_clark_notation_list():
     ns: dict[str | None, str] = {"r": "http://r"}
     data = [{"{http://r}A": "1"}]
-    result = _denormalize_clark_notation(data, ns)
+    result = denormalize_clark_notation(data, ns)
     assert "r:A" in result[0]
 
 
 def test_denormalize_clark_notation_scalar():
-    assert _denormalize_clark_notation("hello", {}) == "hello"
+    assert denormalize_clark_notation("hello", {}) == "hello"
 
 
 # ===========================================================================
@@ -470,35 +470,35 @@ def test_denormalize_clark_notation_scalar():
 
 
 def test_fallback_qname_converter_already_clark():
-    assert _fallback_qname_converter("{http://ns}Tag") == "{http://ns}Tag"
+    assert fallback_qname_converter("{http://ns}Tag") == "{http://ns}Tag"
 
 
 def test_fallback_qname_converter_prefixed():
     ns: dict[str | None, str] = {"r": "http://reusable"}
-    assert _fallback_qname_converter("r:Tag", ns) == "{http://reusable}Tag"
+    assert fallback_qname_converter("r:Tag", ns) == "{http://reusable}Tag"
 
 
 def test_fallback_qname_converter_no_prefix():
     ns: dict[str | None, str] = {"": "http://default"}
-    assert _fallback_qname_converter("Tag", ns) == "{http://default}Tag"
+    assert fallback_qname_converter("Tag", ns) == "{http://default}Tag"
 
 
 def test_fallback_qname_converter_none_default():
     ns: dict[str | None, str] = {None: "http://default"}
-    assert _fallback_qname_converter("Tag", ns) == "{http://default}Tag"
+    assert fallback_qname_converter("Tag", ns) == "{http://default}Tag"
 
 
 def test_fallback_qname_converter_no_match():
     ns: dict[str | None, str] = {"r": "http://r"}
-    assert _fallback_qname_converter("x:Tag", ns) == "x:Tag"
+    assert fallback_qname_converter("x:Tag", ns) == "x:Tag"
 
 
 def test_fallback_qname_converter_no_namespaces():
-    assert _fallback_qname_converter("Tag") == "Tag"
+    assert fallback_qname_converter("Tag") == "Tag"
 
 
 def test_resolve_qname_converter():
-    converter = _resolve_qname_converter()
+    converter = resolve_qname_converter()
     assert callable(converter)
 
 
@@ -625,7 +625,7 @@ def test_extract_xmlns_attributes_clark_notation_prefix():
 
     elem = create_element("root")
     elem.set(f"{{{XMLNS_NAMESPACE}}}r", "http://reusable")
-    result = _extract_xmlns_attributes(elem)
+    result = extract_xmlns_attributes(elem)
     assert result.get("r") == "http://reusable"
 
 
@@ -635,12 +635,12 @@ def test_extract_xmlns_attributes_clark_notation_default():
 
     elem = stdlib_element("root")
     elem.set(f"{{{XMLNS_NAMESPACE}}}", "http://default")
-    result = _extract_xmlns_attributes(elem)
+    result = extract_xmlns_attributes(elem)
     assert result.get(None) == "http://default"
 
 
 # ===========================================================================
-# _namespaces — _denormalize_clark_notation attr with None prefix (lines 219-220)
+# _namespaces — denormalize_clark_notation attr with None prefix (lines 219-220)
 # ===========================================================================
 
 
@@ -648,12 +648,12 @@ def test_denormalize_clark_notation_attr_unresolved_prefix():
     """Exercise lines 219-220: Clark attr with no matching prefix."""
     ns: dict[str | None, str] = {"r": "http://other"}
     data = {"@{http://unknown}attr": "val"}
-    result = _denormalize_clark_notation(data, ns)
+    result = denormalize_clark_notation(data, ns)
     assert "@{http://unknown}attr" in result
 
 
 # ===========================================================================
-# _namespaces — _format_tag with xmlns skip (line 201)
+# _namespaces — format_tag with xmlns skip (line 201)
 # ===========================================================================
 
 
@@ -661,7 +661,7 @@ def test_denormalize_clark_notation_skips_xmlns_prefix():
     """Exercise line 201: xmlns prefix filtered from candidates."""
     ns: dict[str | None, str] = {"xmlns": "http://ns", "r": "http://ns"}
     data = {"{http://ns}Tag": "val"}
-    result = _denormalize_clark_notation(data, ns)
+    result = denormalize_clark_notation(data, ns)
     assert "r:Tag" in result
 
 
@@ -702,7 +702,7 @@ def test_conversion_runtime_proxy_build_element():
     """Exercise lines 39, 73-74: proxy for _build_element_from_mapping."""
     from ddi_l.schema_loader._conversion_runtime import _create_proxy
 
-    proxy = _create_proxy("_build_element_from_mapping")
+    proxy = _create_proxy("build_element_from_mapping")
     elem = proxy("root", "hello")
     assert elem.tag == "root"
     assert elem.text == "hello"

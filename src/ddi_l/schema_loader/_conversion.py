@@ -10,17 +10,17 @@ from typing import TYPE_CHECKING, Any
 from .._etree import Element, create_element
 from ..constants import DEFAULT_NSMAP, XML_NS
 from ..xml_utils import coerce_element as _coerce_xml_input
-from ._compat import _resolve_qname_converter
+from ._compat import resolve_qname_converter
 from ._constants import XMLNS_NAMESPACE, SchemaInput
 from ._namespaces import (
-    _denormalize_clark_notation as _denormalize_clark_notation_py,
+    denormalize_clark_notation as _denormalize_clark_notation_py,
 )
 from ._namespaces import (
-    _gather_namespaces,
-    _local_name,
+    gather_namespaces,
+    tag_local_name,
 )
 from ._namespaces import (
-    _normalize_prefixed_qnames as _normalize_prefixed_qnames_py,
+    normalize_prefixed_qnames as _normalize_prefixed_qnames_py,
 )
 from ._versions import (
     detect_version_from_element,
@@ -48,7 +48,7 @@ def _xmlschema_converter() -> _XMLSchemaConverterType | None:
     return converter
 
 
-def _coerce_element(document: SchemaInput) -> Element:
+def coerce_to_element(document: SchemaInput) -> Element:
     """Return an `Element` for ``document``."""
     try:
         return _coerce_xml_input(document)
@@ -59,7 +59,7 @@ def _coerce_element(document: SchemaInput) -> Element:
         ) from exc
 
 
-def _element_to_dict(
+def element_to_dict(
     element: Element, *, process_namespaces: bool = True
 ) -> dict[str, Any] | str:
     """Convert ``element`` into a nested mapping representation."""
@@ -79,7 +79,7 @@ def _element_to_dict(
     children = list(element)
     for child in children:
         key = _normalize(child.tag)
-        value = _element_to_dict(child, process_namespaces=process_namespaces)
+        value = element_to_dict(child, process_namespaces=process_namespaces)
         if key in result:
             if not isinstance(result[key], list):
                 result[key] = [result[key]]
@@ -95,17 +95,17 @@ def _element_to_dict(
     return element.text or ""
 
 
-def _normalize_prefixed_qnames(data: Any, namespaces: Mapping[str | None, str]) -> Any:
+def normalize_prefixed_qnames(data: Any, namespaces: Mapping[str | None, str]) -> Any:
     """Delegate to the Python implementation for prefixed QName normalization."""
     return _normalize_prefixed_qnames_py(data, namespaces)
 
 
-def _denormalize_clark_notation(data: Any, namespaces: Mapping[str | None, str]) -> Any:
+def denormalize_clark_notation(data: Any, namespaces: Mapping[str | None, str]) -> Any:
     """Delegate to the Python implementation for converting from Clark notation."""
     return _denormalize_clark_notation_py(data, namespaces)
 
 
-def _normalize_result_namespaces(
+def normalize_result_namespaces(
     data: Any,
     element: Element,
     schema: Any,
@@ -115,9 +115,9 @@ def _normalize_result_namespaces(
     if not process_namespaces:
         return data
 
-    namespaces = _gather_namespaces(element, schema)
-    normalized = _normalize_prefixed_qnames(data, namespaces)
-    aligned = _align_mapping_with_element(normalized, element)
+    namespaces = gather_namespaces(element, schema)
+    normalized = normalize_prefixed_qnames(data, namespaces)
+    aligned = align_mapping_with_element(normalized, element)
     cleaned = _remove_namespace_declarations(aligned)
     boolean_normalized = _normalize_boolean_attributes(cleaned)
     collapsed = _collapse_text_nodes(boolean_normalized)
@@ -188,7 +188,7 @@ def _attribute_lookup(element: Element) -> dict[str, str]:
     nsmap = getattr(element, "nsmap", {}) or {}
     for attr_name in element.attrib:
         lookup[attr_name] = attr_name
-        local = _local_name(attr_name)
+        local = tag_local_name(attr_name)
         lookup.setdefault(local, attr_name)
         if attr_name.startswith("{"):
             namespace = attr_name[1:].split("}", 1)[0]
@@ -253,17 +253,17 @@ def _has_payload(data: Any) -> bool:
     return bool(data)
 
 
-def _align_mapping_with_element(data: Any, element: Element | None) -> Any:
+def align_mapping_with_element(data: Any, element: Element | None) -> Any:
     """Align mapping keys with the namespaces and ordering of ``element``."""
     if element is None:
         if isinstance(data, dict):
-            return {k: _align_mapping_with_element(v, None) for k, v in data.items()}
+            return {k: align_mapping_with_element(v, None) for k, v in data.items()}
         if isinstance(data, list):
-            return [_align_mapping_with_element(item, None) for item in data]
+            return [align_mapping_with_element(item, None) for item in data]
         return data
 
     if isinstance(data, list):
-        return [_align_mapping_with_element(item, element) for item in data]
+        return [align_mapping_with_element(item, element) for item in data]
 
     if not isinstance(data, dict):
         return data
@@ -272,7 +272,7 @@ def _align_mapping_with_element(data: Any, element: Element | None) -> Any:
     attr_lookup = _attribute_lookup(element)
     child_map: dict[str, deque[Element]] = {}
     for child in list(element):
-        local = _local_name(child.tag)
+        local = tag_local_name(child.tag)
         child_map.setdefault(local, deque()).append(child)
 
     for key, value in data.items():
@@ -284,36 +284,36 @@ def _align_mapping_with_element(data: Any, element: Element | None) -> Any:
             if attr_name is not None and attr_name in element.attrib:
                 result[f"@{attr_name}"] = element.attrib[attr_name]
             else:
-                result[key] = _align_mapping_with_element(value, element)
+                result[key] = align_mapping_with_element(value, element)
             continue
 
         if key == "#text":
             result[key] = (
                 element.text
                 if element.text is not None
-                else _align_mapping_with_element(value, element)
+                else align_mapping_with_element(value, element)
             )
             continue
 
         if key.startswith("#"):
-            result[key] = _align_mapping_with_element(value, element)
+            result[key] = align_mapping_with_element(value, element)
             continue
 
-        local = _local_name(key)
+        local = tag_local_name(key)
         candidates = child_map.get(local)
         if not candidates:
-            result[key] = _align_mapping_with_element(value, element)
+            result[key] = align_mapping_with_element(value, element)
             continue
 
         if isinstance(value, list):
             for item in value:
                 child_element = candidates.popleft() if candidates else None
-                remapped = _align_mapping_with_element(item, child_element)
+                remapped = align_mapping_with_element(item, child_element)
                 child_tag = child_element.tag if child_element is not None else key
                 _append_child(result, child_tag, remapped)
         else:
             child_element = candidates.popleft() if candidates else None
-            remapped = _align_mapping_with_element(value, child_element)
+            remapped = align_mapping_with_element(value, child_element)
             child_tag = child_element.tag if child_element is not None else key
             _append_child(result, child_tag, remapped)
 
@@ -411,7 +411,7 @@ def _root_namespace_of(normalized: Any) -> str | None:
     return namespace or None
 
 
-def _collect_declared_namespaces(data: Any) -> dict[str | None, str]:
+def collect_declared_namespaces(data: Any) -> dict[str | None, str]:
     """Gather namespace declarations embedded within mapping structures."""
     collected: dict[str | None, str] = {}
 
@@ -431,12 +431,12 @@ def _collect_declared_namespaces(data: Any) -> dict[str | None, str]:
                     else:
                         collected[None] = str(value)
             if isinstance(value, (dict, list)):
-                nested = _collect_declared_namespaces(value)
+                nested = collect_declared_namespaces(value)
                 for prefix, uri in nested.items():
                     collected.setdefault(prefix, uri)
     elif isinstance(data, list):
         for item in data:
-            nested = _collect_declared_namespaces(item)
+            nested = collect_declared_namespaces(item)
             for prefix, uri in nested.items():
                 collected.setdefault(prefix, uri)
 
@@ -471,7 +471,7 @@ def _schema_namespace_defaults(schema: Any) -> dict[str | None, str]:
     return defaults
 
 
-def _normalize_input_mapping(
+def normalize_input_mapping(
     data: Mapping[str, Any],
     schema: Any,
     *,
@@ -482,12 +482,12 @@ def _normalize_input_mapping(
         return data
 
     namespaces = _schema_namespace_defaults(schema)
-    declared = _collect_declared_namespaces(data)
+    declared = collect_declared_namespaces(data)
     namespaces.update(declared)
-    return _normalize_prefixed_qnames(data, namespaces)
+    return normalize_prefixed_qnames(data, namespaces)
 
 
-def _prepare_nsmap(
+def prepare_nsmap(
     nsmap: Mapping[str | None, str] | None,
 ) -> dict[str | None, str] | None:
     """Normalize namespace declarations for use with `create_element`."""
@@ -507,7 +507,7 @@ def _prepare_nsmap(
     return prepared or None
 
 
-def _build_element_from_mapping(
+def build_element_from_mapping(
     tag: str,
     content: Any,
     *,
@@ -529,7 +529,7 @@ def _build_element_from_mapping(
         return namespace_sentinel
 
     element_nsmap = (
-        prepared_nsmap if prepared_nsmap is not None else _prepare_nsmap(nsmap)
+        prepared_nsmap if prepared_nsmap is not None else prepare_nsmap(nsmap)
     )
 
     nsmap_dict = dict(element_nsmap) if element_nsmap is not None else None
@@ -566,7 +566,7 @@ def _build_element_from_mapping(
         child_nsmap = nsmap
         if isinstance(value, list):
             for item in value:
-                child = _build_element_from_mapping(
+                child = build_element_from_mapping(
                     key,
                     item,
                     process_namespaces=process_namespaces,
@@ -576,7 +576,7 @@ def _build_element_from_mapping(
                 children.append(child)
             continue
 
-        child = _build_element_from_mapping(
+        child = build_element_from_mapping(
             key,
             value,
             process_namespaces=process_namespaces,
@@ -599,7 +599,7 @@ def _build_element_from_mapping(
     return element
 
 
-def _dict_to_element(
+def dict_to_element(
     data: Mapping[str, Any],
     *,
     process_namespaces: bool,
@@ -610,8 +610,8 @@ def _dict_to_element(
 
     tag, content = next(iter(data.items()))
 
-    prepared_nsmap = _prepare_nsmap(nsmap)
-    element = _build_element_from_mapping(
+    prepared_nsmap = prepare_nsmap(nsmap)
+    element = build_element_from_mapping(
         tag,
         content,
         process_namespaces=process_namespaces,
@@ -636,19 +636,19 @@ def from_dict(
 
     target_version = normalize_version(version or detect_version_from_mapping(data))
     schema = _get_schema(version=target_version)
-    normalized = _normalize_input_mapping(
+    normalized = normalize_input_mapping(
         data, schema, process_namespaces=process_namespaces
     )
 
     namespace_map: Mapping[str | None, str] | None = None
     if process_namespaces:
-        namespace_map = _collect_declared_namespaces(data)
+        namespace_map = collect_declared_namespaces(data)
         namespace_map = _seed_canonical_namespaces(namespace_map, normalized)
 
     xmlschema_module = _xmlschema_module()
 
     if xmlschema_module is None:
-        return _dict_to_element(
+        return dict_to_element(
             normalized,
             process_namespaces=process_namespaces,
             nsmap=namespace_map,
@@ -679,7 +679,7 @@ def from_dict(
     if hasattr(schema, "fromdict"):
         return schema.fromdict(normalized)
 
-    return _dict_to_element(
+    return dict_to_element(
         normalized,
         process_namespaces=process_namespaces,
         nsmap=namespace_map,
@@ -703,8 +703,8 @@ def to_dict(
         or converter_cls is None
         or not hasattr(schema, "to_dict")
     ):
-        result = _element_to_dict(element, process_namespaces=process_namespaces)
-        return _normalize_result_namespaces(
+        result = element_to_dict(element, process_namespaces=process_namespaces)
+        return normalize_result_namespaces(
             result,
             element,
             schema,
@@ -715,12 +715,12 @@ def to_dict(
         map_qnames=process_namespaces,
         attr_prefix="@",
         text_key="#text",
-        qname_converter=_resolve_qname_converter(),
+        qname_converter=resolve_qname_converter(),
     )
 
     def _fallback_result() -> tuple[Any, Any]:
-        fallback_raw = _element_to_dict(element, process_namespaces=process_namespaces)
-        normalized = _normalize_result_namespaces(
+        fallback_raw = element_to_dict(element, process_namespaces=process_namespaces)
+        normalized = normalize_result_namespaces(
             fallback_raw,
             element,
             schema,
@@ -795,7 +795,7 @@ def to_dict(
             extra={"errors": errors_list},
         )
 
-    result = _normalize_result_namespaces(
+    result = normalize_result_namespaces(
         payload,
         element,
         schema,
@@ -823,16 +823,16 @@ def to_dict(
 
 
 __all__ = [
-    "_align_mapping_with_element",
-    "_coerce_element",
-    "_collect_declared_namespaces",
-    "_denormalize_clark_notation",
-    "_dict_to_element",
-    "_element_to_dict",
-    "_normalize_input_mapping",
-    "_normalize_prefixed_qnames",
-    "_normalize_result_namespaces",
-    "_prepare_nsmap",
+    "align_mapping_with_element",
+    "coerce_to_element",
+    "collect_declared_namespaces",
+    "denormalize_clark_notation",
+    "dict_to_element",
+    "element_to_dict",
     "from_dict",
+    "normalize_input_mapping",
+    "normalize_prefixed_qnames",
+    "normalize_result_namespaces",
+    "prepare_nsmap",
     "to_dict",
 ]

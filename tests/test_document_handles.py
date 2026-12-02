@@ -207,7 +207,7 @@ def _document_with_dangling_reference() -> ddi.Document:
     doc = _study()
     question = doc.add_question(text="Removed later?")
     doc.add_variable(name="age", question=question)
-    doc.remove(question.identifier)
+    doc.remove(question.identifier, references="keep")
     return doc
 
 

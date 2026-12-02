@@ -26,6 +26,7 @@ from codegen.xsd_introspect import (
     collect_element_layout,
     collect_fixed_attributes_by_element,
     collect_fragment_items,
+    collect_fragment_references,
     collect_label_slot_tags,
     collect_substitution_heads,
     introspect_schemas,
@@ -614,6 +615,34 @@ def _generate_fragment_items() -> str:
     return "\n".join(lines)
 
 
+def _generate_fragment_references() -> str:
+    """Emit the table of references that stand in for nested fragment items."""
+    references = collect_fragment_references()
+    lines = [
+        '"""The reference that stands in for an item moved to a fragment of its own.',
+        "",
+        "Generated from the XSDs. Wherever an item a ``ddi:Fragment`` may carry",
+        "sits inside another item, the schema offers, in the same choice, a",
+        "reference to it: ``d:QuestionItem`` or ``d:QuestionItemReference`` in a",
+        "``d:QuestionScheme``. Splitting a document into one item per fragment",
+        "(``to_fragment()``) writes that reference where the item was. Keyed by",
+        "the tag of the item; ``r:Note`` and ``ddi:DDIInstance`` have none.",
+        "",
+        "Regenerate with: python -m codegen.generate_model_bases",
+        '"""',
+        "",
+        "from __future__ import annotations",
+        "",
+        "from typing import Final",
+        "",
+        "FRAGMENT_REFERENCES: Final[dict[str, str]] = {",
+    ]
+    for item, reference in references.items():
+        lines.append(f'    "{item}": "{reference}",')
+    lines.extend(["}", ""])
+    return "\n".join(lines)
+
+
 def _generate_child_order() -> str:
     """Emit the per-type child rank table the models order output by."""
     ranks_by_type, type_by_element = collect_child_ranks()
@@ -686,6 +715,13 @@ def generate_all(
     fragment_items_path.write_text(_generate_fragment_items(), encoding="utf-8")
     written["fragment_items"] = fragment_items_path
     print(f"  Generated {fragment_items_path.name}")
+
+    fragment_references_path = OUTPUT_DIR / "fragment_references.py"
+    fragment_references_path.write_text(
+        _generate_fragment_references(), encoding="utf-8"
+    )
+    written["fragment_references"] = fragment_references_path
+    print(f"  Generated {fragment_references_path.name}")
 
     element_layout_path = OUTPUT_DIR / "element_layout.py"
     element_layout_path.write_text(_generate_element_layout(), encoding="utf-8")

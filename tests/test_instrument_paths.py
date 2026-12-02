@@ -17,7 +17,7 @@ pytest.importorskip("yaml", reason="requires the 'spec' extra")
 pytest.importorskip("jsonschema", reason="requires the 'spec' extra")
 
 from ddi_l import read_ddi
-from ddi_l.colectica_lint import _Context
+from ddi_l.colectica_lint import LintContext
 from ddi_l.spec import conform, spec_from_data
 from ddi_l.spec._instrument import GateTerm, InstrumentIndex, Node
 from tests.helpers.instrument_documents import chained_gates, instrument_documents
@@ -31,7 +31,7 @@ DOCUMENTS = st.booleans().flatmap(lambda cycles: instrument_documents(cycles=cyc
 
 def _indexes(data: bytes) -> tuple[InstrumentIndex, InstrumentIndex]:
     document = read_ddi(data)
-    context = _Context(document)
+    context = LintContext(document)
     (instrument,) = context.items_of_type("Instrument")
     return (
         InstrumentIndex(context, instrument),

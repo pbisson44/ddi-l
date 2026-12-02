@@ -425,6 +425,88 @@ de données et plus), voir
 [Charger du DDI depuis des tableurs](spreadsheet-import.fr.md) :
 `load_tables(...).to_fragment()` donne le même genre de fragment.
 
+## Convertir une étude en fragments {#convertir-une-etude-en-fragments}
+
+Une étude créée avec `ddi.new_study()`, ou un `DDIInstance` venu d'un autre
+outil, imbrique ses éléments : l'étude contient sa collecte de données, qui
+contient son schéma de questions, qui contient ses questions.
+`to_fragment()` écrit les mêmes éléments comme Colectica les échange : chaque
+élément dans son propre `<Fragment>`.
+
+```python
+import ddi_l as ddi
+
+survey = ddi.new_study(
+    title="Enquête auprès des ménages", agency="example.org", lang="fr"
+)
+age_question = survey.add_question(
+    text="Quel âge avez-vous ?", label="Question sur l'âge", lang="fr"
+)
+survey.add_variable(name="age", question=age_question, label="Âge en années")
+
+study_fragment = survey.to_fragment()
+print([f[0].tag.rsplit("}", 1)[1] for f in study_fragment.iter_fragments()])
+# ['StudyUnit', 'DataCollection', 'QuestionScheme', 'QuestionItem',
+#  'LogicalProduct', 'VariableScheme', 'Variable']
+study_fragment.save("menages-fragment.xml")
+```
+
+Ce que fait la conversion :
+
+- **Chaque élément reçoit un fragment.** Chaque élément que le schéma DDI 3.3
+  permet de placer dans un `<Fragment>` (études, groupes, collectes de
+  données, produits logiques, chaque schéma, question, variable, liste de
+  codes, concept...) passe dans son propre fragment, une seule fois, dans
+  l'ordre du document : un élément précède ceux qu'il contenait.
+- **Une référence prend sa place.** Là où un élément en contenait un autre,
+  il contient la référence que le schéma propose au même endroit : un
+  `d:QuestionItemReference` dans le schéma de questions, un
+  `r:DataCollectionReference` dans l'étude. La table qui dit quelle
+  référence remplace quel élément est générée à partir du XSD : le résultat
+  est valide partout où l'original l'était.
+- **L'identité est conservée.** Chaque élément garde son Agency, son ID et sa
+  Version : toutes les références entre éléments se résolvent encore.
+- **Le `DDIInstance` est laissé de côté.** C'est un conteneur, pas un
+  élément : son propre identifiant et son titre, ses informations de
+  traduction et ses notes n'ont pas de place dans un `FragmentInstance`.
+  L'étude garde son propre titre.
+- **Le `TopLevelReference` désigne l'étude,** ou le `g:Group` qui contient
+  plusieurs études (`add_study()`). Passez à `top_level=` un élément, une
+  référence ou une liste pour en désigner d'autres, ou `top_level=[]` pour
+  aucun.
+- **Les attributs de Colectica sont ajoutés** là où ils manquent, comme le
+  fait `DDIFragment.from_items()` : `isUniversallyUnique`, un `versionDate`
+  et un `r:URN`. Passez `colectica=False` pour laisser les éléments tels
+  quels, et `version_date=` pour une sortie qui ne change pas d'une
+  exécution à l'autre.
+
+Le document source n'est pas modifié. `to_fragment()` fonctionne aussi sur un
+document ouvert avec `ddi.read_ddi()` (DDI 3.3 seulement : DDI 3.1 et 3.2
+lèvent `DDIModelError`), et sur un fragment, qu'il découpe davantage si un
+`<Fragment>` contient un élément qui en contient d'autres, en gardant ses
+notes et son `TopLevelReference`. Un export Colectica compte déjà un élément
+par fragment : il revient octet pour octet.
+
+La conversion refuse, avec `DDIModelError`, un élément sans Agency, ID ou
+Version, puisque rien ne pourrait y faire référence ; et, avec
+`DuplicateIdentifierError`, deux éléments différents qui ont les mêmes
+Agency, ID et Version. Le même élément écrit deux fois devient un seul
+fragment.
+
+En ligne de commande et par l'API HTTP :
+
+```bash
+ddi to-fragment menages.xml -o menages-fragment.xml
+curl --data-binary @menages.xml http://localhost:8000/v1/convert/fragment > menages-fragment.xml
+```
+
+!!! warning "Importation non vérifiée"
+    Le résultat est valide selon le schéma DDI 3.3 et se relit avec
+    `ddi.open_fragment()`, et un export de Colectica se convertit en lui-même
+    octet pour octet. On n'a pas vérifié si Colectica Designer ou Repository
+    importe une étude convertie de cette façon. Essayez d'abord sur un
+    référentiel de test.
+
 ## Mise en forme
 
 Un fichier lu est réécrit avec ses parties inchangées telles qu'elles ont

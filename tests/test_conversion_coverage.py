@@ -7,40 +7,40 @@ from ddi_l.constants import INSTANCE_NS, REUSABLE_NS
 from ddi_l.models.base import qn
 from ddi_l.schema_loader._constants import XMLNS_NAMESPACE
 from ddi_l.schema_loader._conversion import (
-    _align_mapping_with_element,
     _append_child,
-    _build_element_from_mapping,
     _collapse_single_item_lists,
     _collapse_text_nodes,
-    _collect_declared_namespaces,
-    _dict_to_element,
     _element_has_content,
-    _element_to_dict,
     _has_payload,
     _normalize_boolean_attributes,
-    _prepare_nsmap,
     _prune_schema_defaults_from_element,
     _remove_namespace_declarations,
     _schema_namespace_defaults,
+    align_mapping_with_element,
+    build_element_from_mapping,
+    collect_declared_namespaces,
+    dict_to_element,
+    element_to_dict,
     from_dict,
+    prepare_nsmap,
     to_dict,
 )
 
 # ---------------------------------------------------------------------------
-# _element_to_dict
+# element_to_dict
 # ---------------------------------------------------------------------------
 
 
 def test_element_to_dict_simple():
     elem = create_element("root")
     elem.text = "hello"
-    result = _element_to_dict(elem)
+    result = element_to_dict(elem)
     assert result == "hello"
 
 
 def test_element_to_dict_empty():
     elem = create_element("root")
-    result = _element_to_dict(elem)
+    result = element_to_dict(elem)
     assert result == ""
 
 
@@ -49,7 +49,7 @@ def test_element_to_dict_with_children():
     child = create_element("child")
     child.text = "value"
     root.append(child)
-    result = _element_to_dict(root)
+    result = element_to_dict(root)
     assert isinstance(result, dict)
     assert result["child"] == "value"
 
@@ -62,7 +62,7 @@ def test_element_to_dict_duplicate_children():
     c2.text = "b"
     root.append(c1)
     root.append(c2)
-    result = _element_to_dict(root)
+    result = element_to_dict(root)
     assert isinstance(result["item"], list)  # type: ignore[index]
     assert len(result["item"]) == 2  # type: ignore[index]
 
@@ -73,7 +73,7 @@ def test_element_to_dict_with_attributes():
     child = create_element("child")
     child.text = "value"
     root.append(child)
-    result = _element_to_dict(root)
+    result = element_to_dict(root)
     assert result["@id"] == "123"  # type: ignore[index]
 
 
@@ -83,7 +83,7 @@ def test_element_to_dict_with_text_and_children():
     child = create_element("child")
     child.text = "value"
     root.append(child)
-    result = _element_to_dict(root)
+    result = element_to_dict(root)
     assert result["#text"] == "text"  # type: ignore[index]
     assert result["child"] == "value"  # type: ignore[index]
 
@@ -91,7 +91,7 @@ def test_element_to_dict_with_text_and_children():
 def test_element_to_dict_no_namespace_processing():
     root = create_element("root")
     root.text = "hello"
-    result = _element_to_dict(root, process_namespaces=False)
+    result = element_to_dict(root, process_namespaces=False)
     assert result == "hello"
 
 
@@ -258,94 +258,94 @@ def test_has_payload_none():
 
 
 # ---------------------------------------------------------------------------
-# _prepare_nsmap
+# prepare_nsmap
 # ---------------------------------------------------------------------------
 
 
 def test_prepare_nsmap_none():
-    assert _prepare_nsmap(None) is None
+    assert prepare_nsmap(None) is None
 
 
 def test_prepare_nsmap_empty():
-    assert _prepare_nsmap({}) is None
+    assert prepare_nsmap({}) is None
 
 
 def test_prepare_nsmap_filters_xmlns():
-    result = _prepare_nsmap({"xmlns": "http://ns", "r": "http://r"})
+    result = prepare_nsmap({"xmlns": "http://ns", "r": "http://r"})
     assert "xmlns" not in result  # type: ignore[operator]
     assert result["r"] == "http://r"  # type: ignore[index]
 
 
 def test_prepare_nsmap_empty_string_prefix():
-    result = _prepare_nsmap({"": "http://default", "r": "http://r"})
+    result = prepare_nsmap({"": "http://default", "r": "http://r"})
     assert result.get(None) == "http://default"  # type: ignore[union-attr]
 
 
 def test_prepare_nsmap_none_prefix():
-    result = _prepare_nsmap({None: "http://default"})
+    result = prepare_nsmap({None: "http://default"})
     assert result.get(None) == "http://default"  # type: ignore[union-attr]
 
 
 def test_prepare_nsmap_empty_uri():
-    result = _prepare_nsmap({"r": ""})
+    result = prepare_nsmap({"r": ""})
     assert result is None
 
 
 # ---------------------------------------------------------------------------
-# _collect_declared_namespaces
+# collect_declared_namespaces
 # ---------------------------------------------------------------------------
 
 
 def test_collect_declared_namespaces_xmlns():
     data = {"@xmlns": "http://default"}
-    result = _collect_declared_namespaces(data)
+    result = collect_declared_namespaces(data)
     assert result[None] == "http://default"
 
 
 def test_collect_declared_namespaces_prefixed():
     data = {"@xmlns:r": "http://r"}
-    result = _collect_declared_namespaces(data)
+    result = collect_declared_namespaces(data)
     assert result["r"] == "http://r"
 
 
 def test_collect_declared_namespaces_clark():
     data = {f"@{{{XMLNS_NAMESPACE}}}r": "http://r"}
-    result = _collect_declared_namespaces(data)
+    result = collect_declared_namespaces(data)
     assert result["r"] == "http://r"
 
 
 def test_collect_declared_namespaces_clark_default():
     data = {f"@{{{XMLNS_NAMESPACE}}}": "http://default"}
-    result = _collect_declared_namespaces(data)
+    result = collect_declared_namespaces(data)
     assert result[None] == "http://default"
 
 
 def test_collect_declared_namespaces_nested():
     data = {"child": {"@xmlns:l": "http://l"}}
-    result = _collect_declared_namespaces(data)
+    result = collect_declared_namespaces(data)
     assert result["l"] == "http://l"
 
 
 def test_collect_declared_namespaces_list():
     data = [{"@xmlns:a": "http://a"}, {"@xmlns:b": "http://b"}]
-    result = _collect_declared_namespaces(data)
+    result = collect_declared_namespaces(data)
     assert "a" in result
     assert "b" in result
 
 
 # ---------------------------------------------------------------------------
-# _build_element_from_mapping
+# build_element_from_mapping
 # ---------------------------------------------------------------------------
 
 
 def test_build_element_scalar():
-    elem = _build_element_from_mapping("root", "hello", process_namespaces=False)
+    elem = build_element_from_mapping("root", "hello", process_namespaces=False)
     assert elem.tag == "root"
     assert elem.text == "hello"
 
 
 def test_build_element_dict():
-    elem = _build_element_from_mapping(
+    elem = build_element_from_mapping(
         "root",
         {"child": "value", "#text": "text", "@id": "1"},
         process_namespaces=False,
@@ -357,7 +357,7 @@ def test_build_element_dict():
 
 
 def test_build_element_list_children():
-    elem = _build_element_from_mapping(
+    elem = build_element_from_mapping(
         "root",
         {"item": ["a", "b"]},
         process_namespaces=False,
@@ -367,7 +367,7 @@ def test_build_element_list_children():
 
 
 def test_build_element_clark_attribute():
-    elem = _build_element_from_mapping(
+    elem = build_element_from_mapping(
         "root",
         {"@{http://ns}attr": "val"},
         process_namespaces=True,
@@ -376,19 +376,19 @@ def test_build_element_clark_attribute():
 
 
 # ---------------------------------------------------------------------------
-# _dict_to_element
+# dict_to_element
 # ---------------------------------------------------------------------------
 
 
 def test_dict_to_element_simple():
-    elem = _dict_to_element({"root": "hello"}, process_namespaces=False)
+    elem = dict_to_element({"root": "hello"}, process_namespaces=False)
     assert elem.tag == "root"
     assert elem.text == "hello"
 
 
 def test_dict_to_element_multi_key_error():
     with pytest.raises(ValueError, match="single XML element"):
-        _dict_to_element({"a": "1", "b": "2"}, process_namespaces=False)
+        dict_to_element({"a": "1", "b": "2"}, process_namespaces=False)
 
 
 # ---------------------------------------------------------------------------
@@ -452,22 +452,22 @@ def test_append_child_existing_list():
 
 
 # ---------------------------------------------------------------------------
-# _align_mapping_with_element
+# align_mapping_with_element
 # ---------------------------------------------------------------------------
 
 
 def test_align_mapping_none_element():
     data = {"child": "value"}
-    result = _align_mapping_with_element(data, None)
+    result = align_mapping_with_element(data, None)
     assert result == {"child": "value"}
 
 
 def test_align_mapping_scalar():
-    assert _align_mapping_with_element("hello", None) == "hello"
+    assert align_mapping_with_element("hello", None) == "hello"
 
 
 def test_align_mapping_list_with_none():
-    result = _align_mapping_with_element(["a", "b"], None)
+    result = align_mapping_with_element(["a", "b"], None)
     assert result == ["a", "b"]
 
 

@@ -32,18 +32,18 @@ def _make_doc_with_citation(
 
 
 # ---------------------------------------------------------------------------
-# _LintRule.run — line 135 (finding with mismatched rule_id)
+# LintRule.run — line 135 (finding with mismatched rule_id)
 # ---------------------------------------------------------------------------
 
 
 def test_lint_rule_run_rewrites_rule_id():
     """Exercise line 135: finding.rule_id != self.rule_id."""
-    from ddi_l.lint import LintFinding, _LintRule
+    from ddi_l.lint import LintFinding, LintRule
 
     def _fake_rule(document):
         yield LintFinding(rule_id="wrong.id", message="test", severity="warning")
 
-    rule = _LintRule(rule_id="correct.id", callback=_fake_rule, target="document")
+    rule = LintRule(rule_id="correct.id", callback=_fake_rule, target="document")
     doc = _make_doc()
     findings = list(rule.run(doc))
     assert len(findings) == 1
@@ -134,10 +134,10 @@ def test_configure_lint_required_languages():
 
 def test_register_rule_duplicate():
     """Exercise line 245: registering duplicate rule raises ValueError."""
-    from ddi_l.lint import _REGISTRY
+    from ddi_l.lint import RULE_REGISTRY
 
     # Pick an existing rule
-    existing_id = next(iter(_REGISTRY))
+    existing_id = next(iter(RULE_REGISTRY))
     from ddi_l.lint import register_rule
 
     with pytest.raises(ValueError, match="already registered"):

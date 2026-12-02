@@ -131,7 +131,11 @@ ou un conteneur préconfiguré avec tout installé.
 
 - Pour les publics d'INS, passez plus de temps sur la validation par lot
   et les codes de sortie.
-- Durée : 40 min.
+- La section 8 (vos propres règles et profils) convient aux équipes qui ont
+  des règles maison. Faites écrire aux apprenants une règle qu'ils
+  utiliseraient vraiment, puis exécutez-la avec `--plugin`. Soulignez que
+  `default=False` la garde hors de `ddi lint` sans option.
+- Durée : 55 min.
 
 ### Module 8 : Du CSV/Excel au DDI
 
@@ -201,7 +205,12 @@ ou un conteneur préconfiguré avec tout installé.
   (stocke l'URN).
 - Erreur courante : essayer de faire un `find()` par nom au lieu de par
   identifiant.
-- Durée : 50 min.
+- Parcourez au tableau les quatre choix de suppression de la section 6 :
+  garder l'élément (`remove_references`), supprimer les deux
+  (`references="remove"`), laisser les références pendantes (`"keep"`), ou
+  supprimer d'abord ce qui l'utilise. Le cas du code et de sa catégorie
+  montre que le schéma peut refuser le deuxième.
+- Durée : 60 min.
 
 ### Module 14 : Champs personnalisés
 

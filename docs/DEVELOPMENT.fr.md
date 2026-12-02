@@ -58,7 +58,7 @@ Exécutez-les avant d'ouvrir une pull request :
 uv run ruff format --check .   # Formatage
 uv run ruff check .            # Linting (inclut les docstrings Google)
 uv run mypy src tests          # Vérification de types (bloquante en CI)
-uv run pytest                  # Tests (cible : 90 % de couverture)
+uv run pytest                  # Tests, scénarios Gherkin, 93 % de couverture (lignes+branches)
 uvx pip-audit --strict         # Scan de vulnérabilités
 git diff --exit-code           # Un run de tests ne doit modifier aucun fichier suivi
 ```
@@ -74,10 +74,16 @@ délibérément, dans un commit dédié.
 Le Makefile fournit également :
 
 ```bash
+make qa                        # Les contrôles ci-dessus, puis les métriques de qualité
 make release-check             # Construit les distributions et vérifie l'empaquetage
 make docs-build                # Construit la documentation en mode strict
 make docs-serve                # Serveur de prévisualisation
 ```
+
+[Assurance qualité](quality.fr.md) explique à quoi sert chaque contrôle, les
+conventions de nommage que `tests/test_naming_conventions.py` fait respecter,
+comment écrire un scénario Gherkin (`tests/features/`), et les métriques de
+qualité avec leurs seuils.
 
 `make release-check` est le contrôle déterminant avant une publication. Il
 construit les deux distributions, vérifie la présence des XSD intégrés et des
@@ -99,13 +105,14 @@ uv run mutmut show <nom-du-mutant>      # le diff d'un survivant
 uv run mutmut run <nom-du-mutant>       # revérifier après avoir ajouté un test
 ```
 
-**Portée.** `[tool.mutmut]` dans `pyproject.toml` liste dix-sept modules qui
+**Portée.** `[tool.mutmut]` dans `pyproject.toml` liste dix-huit modules qui
 contiennent de vrais embranchements : le lint, la base de faits que ses
 règles partagent et ce que le lint incrémental garde, les règles Colectica,
 la lecture et l'édition des conditions, le langage de spécification avec son
 évaluateur et son encodage pour le solveur, la conformité avec son index du
 questionnaire, ce qu'un répondant atteint dans un flux, la validation, les
-entrées-sorties et la conversion. Pas les modèles générés, dont presque tous
+entrées-sorties, la conversion, et le découpage d'un document en un élément
+par fragment. Pas les modèles générés, dont presque tous
 les mutants sont équivalents.
 
 **La barrière.** `tests/mutation_baseline.txt` liste les survivants connus.
@@ -147,7 +154,10 @@ raisons des entrées toujours présentes, et relisez le diff de la liste.
   `UP`, `B`, `SIM`, `RUF` et `D` (docstrings Google).
 - **Types** : `mypy` sur `src/` et `tests/`, bloquant en CI.
 - **Docstrings** : Style Google avec sections `Args:`, `Returns:`, `Raises:`.
-- **Tests** : `pytest` avec `pytest-cov`. Cible de couverture : 90 %.
+- **Tests** : `pytest` avec `pytest-cov`, `hypothesis` et `pytest-bdd`.
+  Seuil de couverture : 93 % des lignes et des branches ensemble.
+- **Noms** : publics, internes au paquet ou privés au module, tels que les
+  définit l'[assurance qualité](quality.fr.md#conventions-de-nommage).
 - **Imports** : L'intégration isort de Ruff gère l'ordre.
 
 ## Pipeline de génération de code à partir des XSD
@@ -476,7 +486,7 @@ sous l'empreinte de son contenu (`ddi_l/_incremental.py`) : un appel suivant
 ne relit que ce qui a changé. Un lecteur passé à `per_element` ou à
 `per_chunk` ne doit dépendre que de l'élément. Une règle de `_PER_ITEM`
 (`ddi_l/colectica_lint.py`) doit signaler un élément à partir de cet élément
-seul, par `_Context.finding`. `tests/test_incremental.py` vérifie, après des
+seul, par `LintContext.finding`. `tests/test_incremental.py` vérifie, après des
 modifications au hasard, que chaque passe signale ce que signale une passe
 qui relit tout.
 

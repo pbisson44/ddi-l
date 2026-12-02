@@ -46,14 +46,14 @@ avec un instructeur.
 | 4 | [Variables et questions](module-04-variables.fr.md) | 30 min | 40 min | Module 3 |
 | 5 | [Concepts et univers](module-05-concepts-universes.fr.md) | 30 min | 40 min | Module 4 |
 | 6 | [Ouvrir et modifier des fichiers](module-06-open-modify.fr.md) | 30 min | 40 min | Module 5 |
-| 7 | [Valider depuis la ligne de commande](module-07-cli-validation.fr.md) | 30 min | 40 min | Module 6 |
+| 7 | [Valider depuis la ligne de commande](module-07-cli-validation.fr.md) | 45 min | 55 min | Module 6 |
 | **Niveau 2 : Compétences pratiques** | | | | |
 | 8 | [Du CSV/Excel au DDI](module-08-csv-to-ddi.fr.md) | 45 min | 60 min | Module 7 |
 | 9 | [Listes de codes](module-09-code-lists.fr.md) | 40 min | 50 min | Module 8 |
 | 10 | [Flux de questionnaire](module-10-questionnaire-flows.fr.md) | 50 min | 60 min | Module 9 |
 | 11 | [Traçabilité des données](module-11-data-lineage.fr.md) | 60 min | 75 min | Module 10 |
 | 12 | [Couplage de données](module-12-data-linkage.fr.md) | 60 min | 75 min | Module 11 |
-| 13 | [Propriétés, recherche et validation](module-13-properties-find-validate.fr.md) | 40 min | 50 min | Module 12 |
+| 13 | [Propriétés, recherche et validation](module-13-properties-find-validate.fr.md) | 50 min | 60 min | Module 12 |
 | 14 | [Champs personnalisés](module-14-custom-fields.fr.md) | 45 min | 55 min | Module 13 |
 | 15 | [Mise à jour et versionnage](module-15-update-and-version.fr.md) | 65 min | 75 min | Module 14 |
 | **Niveau 3 : Pratique appliquée** | | | | |
@@ -124,12 +124,12 @@ installation.
 | Format | Modules | Avec instructeur | En autonomie |
 | -------- | --------- | -------------- | -------------- |
 | Atelier d'une demi-journée | 1-5 | 3 h 20 min | 2 h 20 min |
-| Atelier d'une journée | 1-9 | 6 h 30 min | 4 h 45 min |
-| Formation intensive de trois jours | 1-17 | 16 h (environ 5 h 20 min par jour) | 12 h 20 min à 12 h 50 min |
-| Auto-formation | Un module par séance | Sans objet | 12 h 20 min à 12 h 50 min en 17 séances : 3 à 4 semaines à raison d'une séance par jour ouvrable |
+| Atelier d'une journée | 1-9 | 6 h 45 min | 5 h |
+| Formation intensive de trois jours | 1-17 | 16 h 25 min (environ 5 h 30 min par jour) | 12 h 45 min à 13 h 15 min |
+| Auto-formation | Un module par séance | Sans objet | 12 h 45 min à 13 h 15 min en 17 séances : 3 à 4 semaines à raison d'une séance par jour ouvrable |
 
 Pour terminer le niveau 1 en atelier, ajoutez les modules 6 et 7 à la
-demi-journée (1 h 20 min de plus, 4 h 40 min au total) : c'est alors une
+demi-journée (1 h 35 min de plus, 4 h 55 min au total) : c'est alors une
 courte journée plutôt qu'une demi-journée.
 
 ## Ressources complémentaires

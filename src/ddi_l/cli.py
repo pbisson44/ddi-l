@@ -23,11 +23,14 @@ from ._schema_versions import (
     get_schema_release,
     iter_schema_versions,
 )
-from .exceptions import DDIReadError, DDIWriteError
+from .exceptions import DDIModelError, DDIReadError, DDIWriteError
 from .server.config import DEFAULT_MAX_BODY_BYTES, DEFAULT_MAX_CONCURRENT_JOBS
 
 if TYPE_CHECKING:
     from .lint import LintFinding
+
+
+__all__ = ["build_parser", "main"]
 
 
 class _LazyModule:
@@ -47,49 +50,49 @@ operations: Any = _LazyModule("ddi_l.operations")
 schema_loader: Any = _LazyModule("ddi_l.schema_loader")
 
 
-def read(*args: Any, **kwargs: Any) -> Any:
+def _read(*args: Any, **kwargs: Any) -> Any:
     """Forward to `ddi_l.io.read_ddi`."""
     from .io import read_ddi
 
     return read_ddi(*args, **kwargs)
 
 
-def write(*args: Any, **kwargs: Any) -> Any:
+def _write(*args: Any, **kwargs: Any) -> Any:
     """Forward to `ddi_l.io.write_ddi`."""
     from .io import write_ddi
 
     return write_ddi(*args, **kwargs)
 
 
-def lint_configuration(**kwargs: Any) -> Any:
+def _lint_configuration(**kwargs: Any) -> Any:
     """Forward to `ddi_l.lint.lint_configuration`."""
-    from .lint import lint_configuration as _lint_configuration
+    from .lint import lint_configuration
 
-    return _lint_configuration(**kwargs)
+    return lint_configuration(**kwargs)
 
 
-def iter_registered_profiles() -> Any:
+def _iter_registered_profiles() -> Any:
     """Forward to `ddi_l.lint.iter_registered_profiles`."""
-    from .lint import iter_registered_profiles as _iter_profiles
+    from .lint import iter_registered_profiles
 
-    return _iter_profiles()
+    return iter_registered_profiles()
 
 
-def iter_registered_rules() -> Any:
+def _iter_registered_rules() -> Any:
     """Forward to `ddi_l.lint.iter_registered_rules`."""
-    from .lint import iter_registered_rules as _iter_rules
+    from .lint import iter_registered_rules
 
-    return _iter_rules()
+    return iter_registered_rules()
 
 
-def run_profile(*args: Any, **kwargs: Any) -> Any:
+def _run_profile(*args: Any, **kwargs: Any) -> Any:
     """Forward to `ddi_l.lint.run_profile`."""
-    from .lint import run_profile as _run_profile
+    from .lint import run_profile
 
-    return _run_profile(*args, **kwargs)
+    return run_profile(*args, **kwargs)
 
 
-def run_lint_rules(*args: Any, **kwargs: Any) -> Any:
+def _run_lint_rules(*args: Any, **kwargs: Any) -> Any:
     """Forward to `ddi_l.lint.run_lint`."""
     from .lint import run_lint
 
@@ -337,7 +340,7 @@ def _run_lint_discovery(args: argparse.Namespace) -> None:
                 "id": rule_id,
                 **({"description": description} if description else {}),
             }
-            for rule_id, description in iter_registered_rules()
+            for rule_id, description in _iter_registered_rules()
         ]
     else:
         items = [
@@ -346,7 +349,7 @@ def _run_lint_discovery(args: argparse.Namespace) -> None:
                 "rules": rules,
                 "description": ", ".join(rules),
             }
-            for profile, rules in iter_registered_profiles()
+            for profile, rules in _iter_registered_profiles()
         ]
 
     if list_format == "table":
@@ -371,6 +374,7 @@ def _cli_exception_types() -> tuple[type[BaseException], ...]:
     """Exceptions reported as one-line errors rather than tracebacks."""
     return (
         FileNotFoundError,
+        DDIModelError,
         DDIReadError,
         DDIWriteError,
         schema_loader.SchemaValidationError,
@@ -600,7 +604,7 @@ def _run_to_json(args: argparse.Namespace) -> int:
                 if issues:
                     statuses.append((label, 1))
                     continue
-            document = read(prepared, version=args.version)
+            document = _read(prepared, version=args.version)
             data = schema_loader.to_dict(document.root, process_namespaces=True)
             destination = _resolve_destination_for_source(
                 args.output,
@@ -711,7 +715,7 @@ def _run_from_json(args: argparse.Namespace) -> int:
             )
             if getattr(args, "with_labels", False):
                 buffer = io.BytesIO()
-                write(
+                _write(
                     document,
                     destination=buffer,
                     pretty_print=not args.no_pretty_print,
@@ -731,7 +735,7 @@ def _run_from_json(args: argparse.Namespace) -> int:
                     destination=destination,
                 )
             else:
-                write(
+                _write(
                     document,
                     destination=destination,
                     pretty_print=not args.no_pretty_print,
@@ -806,7 +810,7 @@ def _run_explain_condition(args: argparse.Namespace) -> int:
     from .colectica_logic import explain_condition
 
     try:
-        document = read(Path(args.input))
+        document = _read(Path(args.input))
         explanation = explain_condition(document, args.identifier)
     except KeyError as error:
         print(f"ddi explain-condition: {error.args[0]}", file=sys.stderr)
@@ -897,7 +901,7 @@ def _run_roundtrip(args: argparse.Namespace) -> int:
                 if issues:
                     statuses.append((label, 1))
                     continue
-            document = read(prepared, version=args.version)
+            document = _read(prepared, version=args.version)
             fallback_suffix = "" if label == "<stdin>" else Path(label).suffix
             destination = _resolve_destination_for_source(
                 args.output,
@@ -905,7 +909,7 @@ def _run_roundtrip(args: argparse.Namespace) -> int:
                 multiple_inputs=multiple_inputs,
                 fallback_suffix=fallback_suffix or ".xml",
             )
-            write(
+            _write(
                 document,
                 destination=destination,
                 pretty_print=not args.no_pretty_print,
@@ -914,6 +918,55 @@ def _run_roundtrip(args: argparse.Namespace) -> int:
                 version=args.version,
                 layout=args.layout,
             )
+            if destination is sys.stdout.buffer:
+                sys.stdout.flush()
+            statuses.append((label, 0))
+        except _cli_exception_types() as error:
+            statuses.append(
+                (
+                    label,
+                    _handle_cli_error(error, label=label if multiple_inputs else None),
+                )
+            )
+
+    return _finalize_statuses(statuses)
+
+
+def _run_to_fragment(args: argparse.Namespace) -> int:
+    """Write each DDI 3.3 document as a FragmentInstance, one item per fragment."""
+    include_context = not getattr(args, "redact_context", False)
+    sources = _iter_sources(getattr(args, "inputs", None))
+    multiple_inputs = len(sources) > 1
+    statuses: list[tuple[str, int]] = []
+
+    for label, source in sources:
+        try:
+            prepared = _prepare_cli_source(source, validate=args.validate)
+            if args.validate:
+                issues, prepared = _maybe_validate(
+                    prepared,
+                    label=label,
+                    output=args.output,
+                    multiple_inputs=multiple_inputs,
+                    with_labels=False,
+                    include_context=include_context,
+                    version=args.version,
+                )
+                if issues:
+                    statuses.append((label, 1))
+                    continue
+            document = _read(prepared, version=args.version)
+            fragment = document.to_fragment(
+                colectica=not args.no_colectica_attributes,
+                version_date=args.version_date,
+            )
+            destination = _resolve_destination_for_source(
+                args.output,
+                source_label=label,
+                multiple_inputs=multiple_inputs,
+                fallback_suffix=".xml",
+            )
+            _write(fragment, destination=destination, layout="colectica")
             if destination is sys.stdout.buffer:
                 sys.stdout.flush()
             statuses.append((label, 0))
@@ -966,9 +1019,9 @@ def _run_tables_import(args: argparse.Namespace) -> int:
         fallback_suffix=".xml",
     )
     if args.study:
-        write(tables.to_study(args.study), destination=destination)
+        _write(tables.to_study(args.study), destination=destination)
     else:
-        write(tables.to_fragment(), destination=destination, layout="colectica")
+        _write(tables.to_fragment(), destination=destination, layout="colectica")
     if destination is sys.stdout.buffer:
         sys.stdout.flush()
     print(
@@ -1086,7 +1139,7 @@ def _run_conform(args: argparse.Namespace) -> int:
         print(f"ddi conform: {error}", file=sys.stderr)
         return 2
     try:
-        document = read(_load_source(args.document))
+        document = _read(_load_source(args.document))
     except _cli_exception_types() as error:
         _handle_cli_error(error)
         return 2
@@ -1178,8 +1231,60 @@ def _write_findings_table(
     Path(destination).write_text(text, encoding="utf-8")  # type: ignore[arg-type]
 
 
+def _load_lint_plugin(spec: str) -> None:
+    """Import ``spec``, a Python file or module, for the rules it registers.
+
+    A file is loaded once per process under a name made from its path, so
+    naming it twice does not register its rules twice.
+
+    Raises:
+        FileNotFoundError: If ``spec`` names a ``.py`` file that is not there.
+    """
+    import hashlib
+    import importlib.util
+
+    path = Path(spec)
+    if not (spec.endswith(".py") or path.is_file()):
+        importlib.import_module(spec)
+        return
+    resolved = path.resolve()
+    if not resolved.is_file():
+        raise FileNotFoundError(f"No such file: {spec}")
+    digest = hashlib.sha256(str(resolved).encode("utf-8")).hexdigest()[:16]
+    name = f"_ddi_l_lint_plugin_{digest}"
+    if name in sys.modules:
+        return
+    module_spec = importlib.util.spec_from_file_location(name, resolved)
+    if module_spec is None or module_spec.loader is None:
+        raise ImportError(f"Cannot load {spec} as Python.")
+    module = importlib.util.module_from_spec(module_spec)
+    sys.modules[name] = module
+    try:
+        module_spec.loader.exec_module(module)
+    except BaseException:
+        del sys.modules[name]
+        raise
+
+
+def _load_lint_plugins(args: argparse.Namespace) -> bool:
+    """Load each ``--plugin``; report the first that fails and return False."""
+    for plugin in getattr(args, "plugin", None) or ():
+        try:
+            _load_lint_plugin(plugin)
+        except Exception as error:
+            print(
+                f"ddi lint: cannot load plugin {plugin}: "
+                f"{type(error).__name__}: {error}",
+                file=sys.stderr,
+            )
+            return False
+    return True
+
+
 def _run_lint(args: argparse.Namespace) -> int:
     """Run lint rules against document(s) and emit findings as JSON."""
+    if not _load_lint_plugins(args):
+        return 2
     if getattr(args, "list_rules", False) or getattr(args, "list_profiles", False):
         _run_lint_discovery(args)
         return 0
@@ -1213,7 +1318,7 @@ def _run_lint(args: argparse.Namespace) -> int:
 
     # The options apply to this command's calls, not to the process.
     try:
-        configuration = lint_configuration(**lint_configuration_updates)
+        configuration = _lint_configuration(**lint_configuration_updates)
     except (TypeError, ValueError) as error:
         print(f"ddi lint: {error}", file=sys.stderr)
         return 2
@@ -1228,13 +1333,13 @@ def _run_lint(args: argparse.Namespace) -> int:
 
     for label, source in sources:
         try:
-            document = read(source, version=args.version)
+            document = _read(source, version=args.version)
 
             lint_findings = []
             schema_issues: Sequence[schema_loader.SchemaValidationIssue] = []
 
             if args.profile is not None:
-                profile_result = run_profile(
+                profile_result = _run_profile(
                     document,
                     args.profile,
                     include_schema=args.validate,
@@ -1257,7 +1362,7 @@ def _run_lint(args: argparse.Namespace) -> int:
                     )
                 lint_findings = [
                     finding
-                    for finding in run_lint_rules(
+                    for finding in _run_lint_rules(
                         document, rules=selected_rules, configuration=configuration
                     )
                     if finding.rule_id not in ignored_rules
@@ -1653,6 +1758,69 @@ def build_parser() -> argparse.ArgumentParser:
     )
     roundtrip_parser.set_defaults(func=_run_roundtrip)
 
+    to_fragment_parser = subparsers.add_parser(
+        "to-fragment",
+        help=(
+            "Convert a DDI 3.3 document to a FragmentInstance, one item per "
+            "fragment, as Colectica exchanges them."
+        ),
+        description=(
+            "Write each item (the study, its data collection and logical "
+            "product, each scheme, question and variable...) in a <Fragment> "
+            "of its own, with a reference wherever an item held another. "
+            "Identifiers and versions are kept; the DDIInstance around the "
+            "study is left out. A FragmentInstance is accepted too: any item "
+            "it holds inline is split out."
+        ),
+        parents=[backend_options],
+    )
+    to_fragment_parser.add_argument(
+        "inputs",
+        nargs="*",
+        default=["-"],
+        help="Path(s) to the XML document(s) or '-' for stdin.",
+    )
+    to_fragment_parser.add_argument(
+        "-o",
+        "--output",
+        default="-",
+        help="Destination path or '-' for stdout; use a directory for multiple inputs.",
+    )
+    to_fragment_parser.add_argument(
+        "--validate",
+        action="store_true",
+        help="Validate each document against the schema before converting it.",
+    )
+    to_fragment_parser.add_argument(
+        "--version-date",
+        default=None,
+        help=(
+            "The versionDate for items that have none, e.g. "
+            "2026-01-31T00:00:00.0000000Z (default: now). Fix it for "
+            "reproducible output."
+        ),
+    )
+    to_fragment_parser.add_argument(
+        "--no-colectica-attributes",
+        action="store_true",
+        help=(
+            "Do not add the isUniversallyUnique, versionDate and r:URN "
+            "Colectica writes on every item."
+        ),
+    )
+    to_fragment_parser.add_argument(
+        "--ddi-version",
+        dest="version",
+        choices=SUPPORTED_SCHEMA_VERSIONS,
+        help=version_help,
+    )
+    to_fragment_parser.add_argument(
+        "--redact-context",
+        action="store_true",
+        help="Omit contextual snippets when validation issues are reported.",
+    )
+    to_fragment_parser.set_defaults(func=_run_to_fragment)
+
     tables_parser = subparsers.add_parser(
         "tables",
         help="Load DDI from spreadsheets (CSV files or an .xlsx workbook).",
@@ -1866,6 +2034,16 @@ def build_parser() -> argparse.ArgumentParser:
         dest="version",
         choices=SUPPORTED_SCHEMA_VERSIONS,
         help=version_help,
+    )
+    lint_parser.add_argument(
+        "--plugin",
+        action="append",
+        metavar="FILE_OR_MODULE",
+        help=(
+            "Python file (my_rules.py) or importable module to load first, for "
+            "the lint rules and profiles it registers; repeat for several. It "
+            "runs as Python code: load only files you trust."
+        ),
     )
     lint_group = lint_parser.add_mutually_exclusive_group()
     lint_group.add_argument(

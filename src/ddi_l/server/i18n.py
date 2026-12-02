@@ -192,6 +192,27 @@ _FR: Final[dict[str, str]] = {
         "contenu."
     ),
     "The reconstructed document.": "Le document reconstruit.",
+    "Convert a DDI 3.3 document to one item per fragment": (
+        "Convertir un document DDI 3.3 en un élément par fragment"
+    ),
+    "A FragmentInstance in Colectica's layout: each item in a fragment of its "
+    "own, with a reference wherever an item held another.": (
+        "Un FragmentInstance dans la mise en page de Colectica : chaque élément "
+        "dans son propre fragment, avec une référence là où un élément en "
+        "contenait un autre."
+    ),
+    "The `versionDate` for items that have none, such as "
+    "`2026-01-31T00:00:00.0000000Z`. Left out, the time of the request: fix it "
+    "for output that does not change between calls.": (
+        "Le `versionDate` des éléments qui n'en ont pas, par exemple "
+        "`2026-01-31T00:00:00.0000000Z`. Absent, l'heure de la requête : "
+        "fixez-le pour une sortie qui ne change pas d'un appel à l'autre."
+    ),
+    "Add the `isUniversallyUnique`, `versionDate` and `r:URN` Colectica writes "
+    "on every item, where an item has none.": (
+        "Ajouter les `isUniversallyUnique`, `versionDate` et `r:URN` que "
+        "Colectica écrit sur chaque élément, là où un élément n'en a pas."
+    ),
     "Re-serialize a DDI document": "Re-sérialiser un document DDI",
     "The document as this library re-serializes it. Diff it against what you "
     "sent -- anything that changed did not survive a parse.": (

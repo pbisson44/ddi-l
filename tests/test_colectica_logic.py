@@ -747,7 +747,7 @@ def test_explain_condition_cli_on_a_loop(
 
 def test_two_copies_of_one_version_resolve_to_the_first():
     """Every index takes the first copy in the document, as `_Context` does."""
-    from ddi_l.colectica_logic import _Lookup
+    from ddi_l.colectica_logic import Lookup
 
     root = fromstring(
         b'<FragmentInstance xmlns="ddi:instance:3_3" xmlns:r="ddi:reusable:3_3">'
@@ -759,6 +759,6 @@ def test_two_copies_of_one_version_resolve_to_the_first():
         b"</r:Note></Fragment></FragmentInstance>"
     )
 
-    item = _Lookup(root).items[("a.org", "n")]
+    item = Lookup(root).items[("a.org", "n")]
 
     assert item.findtext(qn("ddi:reusable:3_3", "Relationship")) == "first"

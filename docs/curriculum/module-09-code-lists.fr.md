@@ -106,13 +106,24 @@ doc.add_item(Category, name="Other Housing")
 print(f"Categories: {len(doc.items(Category))}")  # -> Categories: 10
 ```
 
-!!! note "Catégories et codes"
-    `doc.add_item(Category, ...)` ajoute la catégorie à l'étude. Elle ne la
-    place pas encore dans une liste de codes précise. Dans ce module, vous
-    construisez les listes de codes et leurs catégories côte à côte.
-    Le [module 14](module-14-custom-fields.fr.md) montre comment placer chaque
-    catégorie dans sa liste sous forme de **code** (une valeur comme `1` qui
-    pointe vers la catégorie).
+`doc.add_item(Category, ...)` ajoute la catégorie à l'étude. Elle ne la
+place pas encore dans une liste de codes précise. Pour cela, donnez à chaque
+catégorie un **code** : la valeur enregistrée dans les données (comme `m` ou
+`1`) qui pointe vers la catégorie. `add_code()` en ajoute un à une liste de
+codes, avec l'agence et la version de la liste et un nouvel identifiant :
+
+```python
+male, female, other = doc.items(Category)[:3]
+cl_gender.add_code("m", male)
+cl_gender.add_code("f", female)
+cl_gender.add_code("o", other)
+
+print([code.value for code in cl_gender.codes])  # -> ['m', 'f', 'o']
+```
+
+Une valeur ne peut figurer qu'une fois dans une liste : ajouter `"m"` deux
+fois lève `ValueError`. Le [module 14](module-14-custom-fields.fr.md) construit
+les codes à la main avec `CodeItem`, pour montrer ce que `add_code()` remplit.
 
 ## 5. La méthode add_item()
 

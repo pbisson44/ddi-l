@@ -16,10 +16,12 @@ from litestar.openapi.plugins import (
 )
 
 from .. import __version__
+from ._routes import ROUTE_HANDLERS
 from .config import ServerConfig
 from .openapi import document_request_bodies
 from .render import LocalizedJsonRenderPlugin, LocalizedSwaggerRenderPlugin
-from .routes import ROUTE_HANDLERS
+
+__all__ = ["create_app"]
 
 
 async def _preload_default_schema() -> None:

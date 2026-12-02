@@ -6,6 +6,7 @@ import builtins
 import dataclasses
 import functools
 import re
+from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -14,6 +15,7 @@ from typing import (
     TYPE_CHECKING,
     Any,
     TypeVar,
+    cast,
 )
 from uuid import uuid4
 
@@ -57,7 +59,7 @@ from ._etree import (
     tostring,
 )
 from ._lossless import Source
-from .colectica_logic import _version_rank
+from .colectica_logic import version_rank
 from .constants import (
     COMPARATIVE_NS,
     DDI_PROFILE_NS,
@@ -78,6 +80,7 @@ from .exceptions import (
     DDIReferenceWarning,
     DDIValidationError,
     DuplicateIdentifierError,
+    ItemInUseError,
     build_error_location,
 )
 from .models.base import (
@@ -230,9 +233,7 @@ def _get_item_registry() -> dict[type[MaintainableBase], _ItemSlot]:
     return _build_item_registry()
 
 
-def _written_as_read(
-    wrapper: DDIDocument | DDIFragment, *, whole: bool
-) -> bytes | None:
+def written_as_read(wrapper: DDIDocument | DDIFragment, *, whole: bool) -> bytes | None:
     """``wrapper`` with its unchanged parts as read, or ``None``.
 
     ``None`` without a source, and for a ``DDIInstance`` whose file binds a
@@ -301,7 +302,7 @@ def _create_international_string(
     return container
 
 
-def citation_title(citation: Element | None) -> str | None:
+def _citation_title(citation: Element | None) -> str | None:
     """Return the title text of ``citation``, or ``None`` when it has none.
 
     DDI 3.3 nests the text one level down: ``r:Title`` holds one
@@ -560,7 +561,7 @@ class DDIDocument(MaintainableManagementMixin, NamespaceManagementMixin):
             str: UTF-8 encoded XML representation of the document.
         """
         if pretty_print:
-            written = _written_as_read(self, whole=False)
+            written = written_as_read(self, whole=False)
             if written is not None:
                 return written.decode("utf-8")
         clone = clone_element(self._root)
@@ -747,14 +748,27 @@ class DDIDocument(MaintainableManagementMixin, NamespaceManagementMixin):
         self,
         rules: Sequence[str] | None = None,
         *,
+        profile: str | None = None,
         configuration: LintConfiguration | None = None,
     ):
         """Run lint checks against the document using the shared registry.
 
         ``rules`` and ``configuration`` are as for `ddi_l.lint.run_lint`.
+        ``profile`` runs a registered profile's rules instead (see
+        `ddi_l.lint.register_profile`); pass ``rules`` or ``profile``, not both.
+
+        Raises:
+            KeyError: If ``profile`` or a rule is not registered.
+            ValueError: If both ``rules`` and ``profile`` are given.
         """
         from . import lint as lint_module
 
+        if profile is not None:
+            if rules is not None:
+                raise ValueError("lint() takes rules or a profile, not both.")
+            return lint_module.run_profile(
+                self, profile, include_schema=False, configuration=configuration
+            ).lint_findings
         return lint_module.run_lint(self, rules=rules, configuration=configuration)
 
     def _invalidate_index(self) -> None:
@@ -833,6 +847,58 @@ class DDIDocument(MaintainableManagementMixin, NamespaceManagementMixin):
             Element: The underlying XML element managed by this wrapper.
         """
         return self._root
+
+    def to_fragment(
+        self,
+        *,
+        top_level: _TopLevel | Iterable[_TopLevel] | None = None,
+        colectica: bool = True,
+        version_date: str | None = None,
+    ) -> DDIFragment:
+        """The document as a ``FragmentInstance``: one item per ``<Fragment>``.
+
+        Every item a ``ddi:Fragment`` may carry (the study, its data
+        collection and logical product, each scheme, each question and
+        variable...) gets a fragment of its own, and where an item held
+        another it holds the reference the schema offers in its place
+        (``d:QuestionItemReference`` in the question scheme). Identifiers and
+        versions are kept, so references between items still resolve.
+
+        The ``DDIInstance`` itself is not an item: its own identification,
+        citation and notes are left out, and the items it holds (studies,
+        groups, resource packages) become the top-level items. This document
+        is not changed.
+
+        Args:
+            top_level: The item(s) the ``TopLevelReference`` names. By
+                default, every item the ``DDIInstance`` holds. Pass an empty
+                list for none.
+            colectica: Give each item what Colectica writes on every item
+                (``isUniversallyUnique``, ``versionDate``, ``r:URN``) where it
+                is missing, as `DDIFragment.from_items` does.
+            version_date: ``versionDate`` for items that have none (default:
+                now, in Colectica's format).
+
+        Returns:
+            DDIFragment: A new fragment. Write it with `DDIFragment.save`.
+
+        Raises:
+            DDIModelError: If the document is not DDI 3.3, or an item has no
+                Agency, ID or Version.
+            DuplicateIdentifierError: If two different items share an Agency,
+                ID and Version.
+        """
+        from ._fragmenting import instance_items
+
+        _require_3_3(self._version, "document")
+        items = instance_items(self._root)
+        return _split_into_fragment(
+            ([item] for item in items),
+            default_top_level=items,
+            top_level=top_level,
+            colectica=colectica,
+            version_date=version_date,
+        )
 
     def validate(
         self, *, raise_error: bool = False
@@ -963,7 +1029,7 @@ class DDIFragment:
             str: The XML text of the fragment.
         """
         if pretty_print:
-            written = _written_as_read(self, whole=True)
+            written = written_as_read(self, whole=True)
             if written is not None:
                 return written.decode("utf-8-sig")
             return self.to_colectica_bytes(bom=False).decode("utf-8")
@@ -1158,7 +1224,7 @@ class DDIFragment:
         version_tag = qn(self._reusable_ns, "Version")
         _, payload = max(
             matches,
-            key=lambda pair: _version_rank(pair[1].findtext(version_tag) or ""),
+            key=lambda pair: version_rank(pair[1].findtext(version_tag) or ""),
         )
         MaintainableBase.maintainable_types()
         model = MaintainableBase.for_tag(payload.tag)
@@ -1187,7 +1253,7 @@ class DDIFragment:
             The element written.
         """
         self._require_typed_models()
-        element = _fragment_payload(item)
+        element = fragment_payload(item)
         if item.identifier is not None:
             matches = self._matching_payloads(
                 item.identifier, item.version, item.agency
@@ -1239,18 +1305,148 @@ class DDIFragment:
         version: str | None = None,
         *,
         agency: str | None = None,
+        references: str = "refuse",
     ) -> int:
         """Remove matching items, and any ``<Fragment>`` left empty.
 
+        ``identifier`` may be a URN (``urn:ddi:agency:id:version``), whose
+        agency and version then narrow the match too. Other items, or the
+        ``TopLevelReference``, may still refer to what is removed;
+        ``references`` says what happens to those references, as for
+        `Document.remove`: ``"refuse"`` (default) raises `ItemInUseError`,
+        ``"remove"`` takes them out (unless the schema then fails, in which
+        case nothing changes and `ItemInUseError` says so), ``"keep"`` leaves
+        them pointing at nothing.
+
         Returns:
             The number of items removed.
+
+        Raises:
+            ItemInUseError: See ``references``.
+            ValueError: If ``references`` is not one of the three.
         """
+        from ._references import REFERENCE_MODES
+
+        if references not in REFERENCE_MODES:
+            raise ValueError(
+                f"references takes 'refuse', 'remove' or 'keep'; got {references!r}."
+            )
+        identifier, version, agency = _narrowed(identifier, version, agency)
         matches = self._matching_payloads(identifier, version, agency)
+        hits = self._payload_hits([payload for _, payload in matches])
+        if hits and references == "refuse":
+            raise ItemInUseError(
+                _in_use_message(matches[0][1], [h.holder for h in hits]),
+                referrers=self._holder_models(hits),
+            )
+        if hits and references == "remove":
+            self._take_out_payload_references(matches[0][1], hits)
         for fragment, payload in matches:
             fragment.remove(payload)
             if not len(fragment):
                 self._root.remove(fragment)
         return len(matches)
+
+    def referrers(
+        self,
+        identifier: str,
+        version: str | None = None,
+        *,
+        agency: str | None = None,
+    ) -> list[Any]:
+        """The items that refer to the item, or to an item it holds inline.
+
+        Each comes back as its typed model, as `get` returns items; an item
+        with no model comes back as its XML element. A ``TopLevelReference``
+        naming the item is not an item and is not listed (`remove` counts it).
+        ``identifier`` may be a URN, as for `remove`.
+        """
+        identifier, version, agency = _narrowed(identifier, version, agency)
+        matches = self._matching_payloads(identifier, version, agency)
+        hits = self._payload_hits([payload for _, payload in matches])
+        return self._holder_models(
+            [h for h in hits if h.holder != "the TopLevelReference"]
+        )
+
+    def remove_references(
+        self,
+        identifier: str,
+        version: str | None = None,
+        *,
+        agency: str | None = None,
+    ) -> int:
+        """Take out the references other items hold to the item, and keep it.
+
+        As `Document.remove_references`. The ``TopLevelReference`` is left
+        alone: the item it names is still in the fragment. ``identifier`` may
+        be a URN, as for `remove`.
+
+        Returns:
+            The number of references taken out.
+
+        Raises:
+            ItemInUseError: If the schema requires one of the references;
+                nothing is changed.
+        """
+        identifier, version, agency = _narrowed(identifier, version, agency)
+        matches = self._matching_payloads(identifier, version, agency)
+        hits = [
+            h
+            for h in self._payload_hits([payload for _, payload in matches])
+            if h.holder != "the TopLevelReference"
+        ]
+        if hits:
+            self._take_out_payload_references(matches[0][1], hits, removing=False)
+        return len(hits)
+
+    def _payload_hits(self, removed: list[Element]) -> list[Any]:
+        """References elsewhere in the fragment to ``removed`` or what it holds."""
+        from ._references import child_hit, element_hits
+
+        if not removed:
+            return []
+        targets = [t for payload in removed for t in _element_identities(payload)]
+        gone = {id(payload) for payload in removed}
+        hits = [
+            hit
+            for payload in self.iter_fragment_payloads()
+            if id(payload) not in gone
+            for hit in element_hits(payload, payload, targets)
+        ]
+        for top in self._root.findall(qn(self._instance_ns, "TopLevelReference")):
+            hit = child_hit("the TopLevelReference", self._root, top, targets)
+            if hit is not None:
+                hits.append(hit)
+        return hits
+
+    def _holder_models(self, hits: list[Any]) -> list[Any]:
+        """The referring payloads, as typed models where one exists."""
+        MaintainableBase.maintainable_types()
+        models = []
+        for holder in _unique(
+            h.holder for h in hits if h.holder != "the TopLevelReference"
+        ):
+            model = MaintainableBase.for_tag(holder.tag)
+            models.append(model.from_xml(holder) if model is not None else holder)
+        return models
+
+    def _take_out_payload_references(
+        self, removed: Element, hits: list[Any], *, removing: bool = True
+    ) -> None:
+        """Take the references out, or change nothing if the schema needs one."""
+        before = Counter(issue.message for issue in self.validate())
+        for hit in hits:
+            hit.take_out()
+        added = Counter(issue.message for issue in self.validate()) - before
+        if added:
+            for hit in reversed(hits):
+                hit.put_back()
+            raise ItemInUseError(
+                _schema_needs_message(
+                    removed, [h.holder for h in hits], next(iter(added)), removing
+                ),
+                referrers=self._holder_models(hits),
+            )
 
     # ---- Editing a questionnaire ------------------------------------------
 
@@ -1508,13 +1704,23 @@ class DDIFragment:
 
         Returns:
             The fragment. Write it with `save`.
+
+        Raises:
+            TypeError: If ``items`` is a document rather than items (use
+                `Document.to_fragment` for a whole document), a single item
+                rather than a list of them, or holds something that is not
+                an item.
         """
         from .colectica import apply_colectica_conventions
 
-        elements = [
-            _fragment_payload(item) if isinstance(item, MaintainableBase) else item
-            for item in items
-        ]
+        if isinstance(items, (Document, DDIDocument, DDIFragment)):
+            raise TypeError(_not_an_item(items))
+        if isinstance(items, MaintainableBase):
+            raise TypeError(
+                "from_items() takes a list of items; got one "
+                f"{type(items).__name__}. Pass [item]."
+            )
+        elements = [_fragment_item(item) for item in items]
         if top_level is None and elements:
             top_level = _reference_to(elements[0])
         fragment = cls.create(top_level=top_level)
@@ -1585,6 +1791,55 @@ class DDIFragment:
             Element: The underlying XML element managed by this fragment.
         """
         return self._root
+
+    def to_fragment(
+        self,
+        *,
+        top_level: _TopLevel | Iterable[_TopLevel] | None = None,
+        colectica: bool = True,
+        version_date: str | None = None,
+    ) -> DDIFragment:
+        """This fragment with every nested item moved to a fragment of its own.
+
+        A ``<Fragment>`` may carry an item that holds others inline (a whole
+        ``StudyUnit``, say). This splits them as `DDIDocument.to_fragment`
+        does; notes stay with the item they travelled with. On a fragment
+        that already has one item per fragment it changes nothing but what
+        ``colectica`` adds. This fragment is not changed.
+
+        Args:
+            top_level: The item(s) the ``TopLevelReference`` names. By
+                default, the ones this fragment names. Pass an empty list for
+                none.
+            colectica: Give each item what Colectica writes on every item
+                (``isUniversallyUnique``, ``versionDate``, ``r:URN``) where it
+                is missing, as `DDIFragment.from_items` does.
+            version_date: ``versionDate`` for items that have none (default:
+                now, in Colectica's format).
+
+        Returns:
+            DDIFragment: A new fragment.
+
+        Raises:
+            DDIModelError: If the fragment is not DDI 3.3, a ``<Fragment>``
+                holds no item, or an item has no Agency, ID or Version.
+            DuplicateIdentifierError: If two different items share an Agency,
+                ID and Version.
+        """
+        _require_3_3(self._version, "fragment")
+        existing = [
+            Reference.from_xml(element)
+            for element in self._root.findall(
+                qn(self._instance_ns, "TopLevelReference")
+            )
+        ]
+        return _split_into_fragment(
+            (list(fragment) for fragment in self.iter_fragments()),
+            default_top_level=existing,
+            top_level=top_level,
+            colectica=colectica,
+            version_date=version_date,
+        )
 
     def validate(
         self, *, raise_error: bool = False
@@ -2054,10 +2309,10 @@ class Document:
         """
         study = self._get_study()
         for citation in study.citations:
-            title = citation_title(citation)
+            title = _citation_title(citation)
             if title:
                 return title
-        title = citation_title(self._inner._root.find(qn(REUSABLE_NS, "Citation")))
+        title = _citation_title(self._inner._root.find(qn(REUSABLE_NS, "Citation")))
         if title:
             return title
         for abstract in study.abstracts:
@@ -2153,6 +2408,7 @@ class Document:
         lang: str = "en",
         label: str | None = None,
         label_lang: str | None = None,
+        concept: Concept | Reference | None = None,
         identifier: str | None = None,
     ) -> QuestionItem:
         """Add a question to the document.
@@ -2163,6 +2419,9 @@ class Document:
             label: Optional human-readable label. Supplying one keeps the
                 document clean under the ``ddi.maintainable.labels`` lint rule.
             label_lang: Language tag for ``label``; defaults to ``lang``.
+            concept: Optional concept the question measures, linked via
+                reference (``r:ConceptReference``). For more than one, append
+                to the question's ``concept_references``.
             identifier: Optional identifier; auto-generated if omitted.
 
         Returns:
@@ -2185,6 +2444,9 @@ class Document:
                     is_plain_text=True,
                 )
             ],
+            concept_references=(
+                [self._to_reference(concept, "Concept")] if concept is not None else []
+            ),
         )
         dc.questions.append(qi)
         return qi
@@ -2198,6 +2460,7 @@ class Document:
         label_lang: str | None = None,
         question: QuestionItem | Reference | None = None,
         concept: Concept | Reference | None = None,
+        universe: Universe | Reference | None = None,
         identifier: str | None = None,
     ) -> Variable:
         """Add a variable to the document.
@@ -2210,6 +2473,10 @@ class Document:
             label_lang: Language tag for ``label``; defaults to ``lang``.
             question: Optional question to link via reference.
             concept: Optional concept to link via reference.
+            universe: Optional universe the variable describes, linked via
+                reference (``r:UniverseReference``). For more than one, or for
+                more than one question, append to the variable's
+                ``universe_references`` or ``question_references``.
             identifier: Optional identifier; auto-generated if omitted.
 
         Returns:
@@ -2237,6 +2504,11 @@ class Document:
             labels=self._labels_for(label, lang, label_lang),
             question_references=question_refs,
             concept_references=concept_refs,
+            universe_references=(
+                [self._to_reference(universe, "Universe")]
+                if universe is not None
+                else []
+            ),
         )
         lp.variables.append(var)
         return var
@@ -2289,6 +2561,7 @@ class Document:
         lang: str = "en",
         label: str | None = None,
         label_lang: str | None = None,
+        concept: Concept | Reference | None = None,
         identifier: str | None = None,
     ) -> Universe:
         """Add a universe to the document.
@@ -2299,6 +2572,8 @@ class Document:
             label: Optional human-readable label. Supplying one keeps the
                 document clean under the ``ddi.maintainable.labels`` lint rule.
             label_lang: Language tag for ``label``; defaults to ``lang``.
+            concept: Optional concept that defines the universe, linked via
+                reference (``r:DefiningConceptReference``; at most one).
             identifier: Optional identifier; auto-generated if omitted.
 
         Returns:
@@ -2318,6 +2593,9 @@ class Document:
                 )
             ],
             labels=self._labels_for(label, lang, label_lang),
+            defining_concept_reference=(
+                self._to_reference(concept, "Concept") if concept is not None else None
+            ),
         )
         cc.universes.append(u)
         cc.has_universe_scheme = True
@@ -2693,6 +2971,7 @@ class Document:
         lang: str = "en",
         label: str | None = None,
         label_lang: str | None = None,
+        universe: Universe | Reference | None = None,
     ) -> NCube:
         """Create a multidimensional cube (NCube) in the logical product.
 
@@ -2702,6 +2981,10 @@ class Document:
             cube.add_dimension(year.to_reference())
             cube.add_dimension(region.to_reference())
             cube.add_measure(population.to_reference())
+
+        Pass ``universe=`` for the universe the cube describes
+        (``r:UniverseReference``); for more than one, append to the cube's
+        ``universe_references``.
 
         Returns:
             NCube: the new, document-attached cube.
@@ -2724,6 +3007,11 @@ class Document:
             version=product.version or "1",
             names=names,
             labels=self._labels_for(label, lang, label_lang),
+            universe_references=(
+                [self._to_reference(universe, "Universe")]
+                if universe is not None
+                else []
+            ),
         )
         product.n_cubes.append(cube)
         return cube
@@ -3248,25 +3536,166 @@ class Document:
                 return item
         return None
 
-    def remove(self, identifier: str | None) -> bool:
-        """Remove an item by identifier from any study of the document.
+    def remove(
+        self,
+        item: str | MaintainableBase | None,
+        *,
+        references: str = "refuse",
+    ) -> bool:
+        """Remove an item, by identifier, URN or the item itself.
 
-        References to the removed item elsewhere in the document are left in
-        place; `validate` reports them as dangling.
+        Other items may still refer to it (a variable to the question it
+        removes, a code to its category), or to an item inside it (a scheme's
+        questions). What happens to those references:
+
+        - ``"refuse"`` (default): nothing is removed and `ItemInUseError`
+          names the items that refer to it. `referrers` lists them
+          beforehand.
+        - ``"remove"``: the references are taken out too. If the document
+          then has a schema error it did not have before (the schema requires
+          that reference), nothing is changed and `ItemInUseError` says so.
+        - ``"keep"``: the references stay, pointing at nothing; ``lint()``
+          reports them (``ddi.reference.integrity``) and `save` warns.
 
         Args:
-            identifier: The identifier of the item to remove.
+            item: The item, its identifier, or its URN
+                (``urn:ddi:agency:id:version``; agency and version must then
+                match too).
+            references: ``"refuse"``, ``"remove"`` or ``"keep"``.
 
         Returns:
-            bool: True if an item was removed, False if not found.
+            bool: True if an item was removed, False if none matches.
+
+        Raises:
+            ItemInUseError: See ``references``.
+            ValueError: If ``references`` is not one of the three, or ``item``
+                is an empty string or a malformed URN.
         """
-        if identifier is None:
+        from ._references import REFERENCE_MODES
+
+        if references not in REFERENCE_MODES:
+            raise ValueError(
+                f"references takes 'refuse', 'remove' or 'keep'; got {references!r}."
+            )
+        slot = self._slot_of(item)
+        if slot is None:
             return False
-        for container, item in self._iter_item_slots():
-            if item.identifier == identifier:
-                container.remove(item)
-                return True
-        return False
+        container, found = slot
+        hits = self._reference_hits(found)
+        if hits and references == "refuse":
+            raise ItemInUseError(
+                _in_use_message(found, [hit.holder for hit in hits]),
+                referrers=_unique([hit.holder for hit in hits]),
+            )
+        if hits and references == "remove":
+            self._take_out_references(found, hits)
+        container.remove(found)
+        return True
+
+    def referrers(self, item: str | MaintainableBase) -> list[Any]:
+        """The items that refer to ``item``, or to an item inside it.
+
+        Each is the innermost item holding the reference: the variable, not
+        its variable scheme. Use it before `remove` to see what refers to an
+        item.
+
+        Args:
+            item: The item, its identifier, or its URN.
+
+        Returns:
+            list: The referring items, in document order, each once; empty
+            when nothing refers to it or no item matches.
+        """
+        slot = self._slot_of(item)
+        if slot is None:
+            return []
+        return _unique([hit.holder for hit in self._reference_hits(slot[1])])
+
+    def remove_references(self, item: str | MaintainableBase) -> int:
+        """Take out the references other items hold to ``item``, and keep it.
+
+        The opposite of ``remove(item, references="keep")``: the item stays,
+        and the items that referred to it (or to an item inside it) no longer
+        do. Use it to unlink an item before linking another in its place, or
+        to remove the item later without `ItemInUseError`.
+
+        If the schema requires one of those references (every code needs its
+        category), nothing is changed and `ItemInUseError` says which.
+
+        Args:
+            item: The item, its identifier, or its URN.
+
+        Returns:
+            int: The number of references taken out; 0 when nothing refers
+            to the item or no item matches.
+
+        Raises:
+            ItemInUseError: If the schema requires one of the references.
+            ValueError: If ``item`` is an empty string or a malformed URN.
+        """
+        slot = self._slot_of(item)
+        if slot is None:
+            return 0
+        hits = self._reference_hits(slot[1])
+        if hits:
+            self._take_out_references(slot[1], hits, removing=False)
+        return len(hits)
+
+    def _slot_of(self, item: str | MaintainableBase | None) -> tuple[list, Any] | None:
+        """``(container, item)`` for the item named by ``item``, if any."""
+        from ._references import Identity
+
+        if item is None:
+            return None
+        if not isinstance(item, str):
+            return next(
+                ((c, found) for c, found in self._iter_item_slots() if found is item),
+                None,
+            )
+        wanted = Identity.parse(item)
+        for container, found in self._iter_item_slots():
+            if found.identifier == wanted.identifier and wanted.covers(
+                getattr(found, "agency", None),
+                found.identifier,
+                getattr(found, "version", None),
+            ):
+                return container, found
+        return None
+
+    def _reference_hits(self, removed: Any) -> list[Any]:
+        """The references, held anywhere else, to ``removed`` or what it holds."""
+        from ._references import identity_of, model_hits, nested_items
+
+        inside = [removed, *nested_items(removed)]
+        gone = {id(node) for node in inside}
+        targets = [i for i in (identity_of(node) for node in inside) if i]
+        holders = _unique(
+            [*self._studies(), *(found for _, found in self._iter_item_slots())]
+        )
+        return [
+            hit
+            for holder in holders
+            if id(holder) not in gone
+            for hit in model_hits(holder, targets)
+        ]
+
+    def _take_out_references(
+        self, removed: Any, hits: list[Any], *, removing: bool = True
+    ) -> None:
+        """Take the references out, or change nothing if the schema needs one."""
+        before = Counter(issue.message for issue in self.validate())
+        for hit in hits:
+            hit.take_out()
+        added = Counter(issue.message for issue in self.validate()) - before
+        if added:
+            for hit in reversed(hits):
+                hit.put_back()
+            raise ItemInUseError(
+                _schema_needs_message(
+                    removed, [hit.holder for hit in hits], next(iter(added)), removing
+                ),
+                referrers=_unique([hit.holder for hit in hits]),
+            )
 
     # ------------------------------------------------------------------
     # Persistence & validation
@@ -3301,17 +3730,65 @@ class Document:
         text = self._serialize(pretty_print=pretty_print)
         return text[1:] if text.startswith("\ufeff") else text
 
+    def to_fragment(
+        self,
+        *,
+        top_level: _TopLevel | Iterable[_TopLevel] | None = None,
+        colectica: bool = True,
+        version_date: str | None = None,
+    ) -> DDIFragment:
+        """The study as a ``FragmentInstance``, one item per ``<Fragment>``.
+
+        The form Colectica Designer and Repository exchange: the study, its
+        data collection and logical product, each scheme, and each question
+        and variable get a fragment of their own, and an item that held
+        another holds a reference to it instead. Identifiers and versions are
+        kept. The ``DDIInstance`` around the study (its own identifier and
+        title) is left out. See `DDIDocument.to_fragment`.
+
+        Args:
+            top_level: The item(s) the ``TopLevelReference`` names. By
+                default, what the ``DDIInstance`` holds: the study, or the
+                ``g:Group`` that holds several (`add_study`). Pass an empty
+                list for none.
+            colectica: Give each item what Colectica writes on every item
+                (``isUniversallyUnique``, ``versionDate``, ``r:URN``) where it
+                is missing.
+            version_date: ``versionDate`` for items that have none (default:
+                now, in Colectica's format).
+
+        Returns:
+            DDIFragment: A new fragment; this document is not changed.
+
+        Raises:
+            DDIModelError: If an item has no Agency, ID or Version.
+            DuplicateIdentifierError: If two different items share an Agency,
+                ID and Version.
+
+        Example:
+            >>> import ddi_l as ddi
+            >>> doc = ddi.new_study(title="My Survey", agency="example.org")
+            >>> q = doc.add_question(text="How old are you?", label="Age")
+            >>> _ = doc.add_variable(name="age", question=q, label="Age")
+            >>> fragment = doc.to_fragment()
+            >>> fragment.save("my-survey-fragment.xml")  # doctest: +SKIP
+        """
+        self._flush()
+        return self._inner.to_fragment(
+            top_level=top_level, colectica=colectica, version_date=version_date
+        )
+
     def _serialize(self, *, pretty_print: bool) -> str:
         """Render the already-flushed XML tree as a string."""
         if pretty_print:
-            written = _written_as_read(self._inner, whole=True)
+            written = written_as_read(self._inner, whole=True)
             if written is not None:
                 return written.decode("utf-8")
-        # ``_finalize_document`` normalizes the declaration and trailing newline
+        # ``finalize_document`` normalizes the declaration and trailing newline
         # so the output does not depend on which XML backend is installed.
-        from .io import _finalize_document
+        from .io import finalize_document
 
-        return _finalize_document(
+        return finalize_document(
             self._inner.to_xml(pretty_print=pretty_print),
             pretty_print=pretty_print,
             xml_declaration=True,
@@ -3331,21 +3808,32 @@ class Document:
         self,
         rules: Sequence[str] | None = None,
         *,
+        profile: str | None = None,
         configuration: LintConfiguration | None = None,
     ) -> list[LintFinding]:
         """Run the lint rules against the document.
 
         Args:
             rules: Rule identifiers to run; ``None`` runs the default set.
+            profile: A registered profile whose rules run instead, such as
+                ``"colectica-questionnaire"`` or one of your own (see
+                `ddi_l.lint.register_profile`). Pass ``rules`` or
+                ``profile``, not both.
             configuration: The configuration for this call, from
                 `ddi_l.lint.lint_configuration`; ``None`` keeps the process
                 default.
 
         Returns:
             list[LintFinding]: Findings; empty when the document is clean.
+
+        Raises:
+            KeyError: If ``profile`` or a rule is not registered.
+            ValueError: If both ``rules`` and ``profile`` are given.
         """
         self._flush()
-        return self._inner.lint(rules=rules, configuration=configuration)
+        return self._inner.lint(
+            rules=rules, profile=profile, configuration=configuration
+        )
 
     @property
     def study_unit(self) -> StudyUnit:
@@ -3413,6 +3901,7 @@ class StudyCursor:
         lang: str = "en",
         label: str | None = None,
         label_lang: str | None = None,
+        concept: Concept | Reference | None = None,
         identifier: str | None = None,
     ) -> QuestionItem:
         """Add a question to this study (see `Document.add_question`)."""
@@ -3422,6 +3911,7 @@ class StudyCursor:
                 lang=lang,
                 label=label,
                 label_lang=label_lang,
+                concept=concept,
                 identifier=identifier,
             )
 
@@ -3434,6 +3924,7 @@ class StudyCursor:
         label_lang: str | None = None,
         question: QuestionItem | Reference | None = None,
         concept: Concept | Reference | None = None,
+        universe: Universe | Reference | None = None,
         identifier: str | None = None,
     ) -> Variable:
         """Add a variable to this study (see `Document.add_variable`)."""
@@ -3445,6 +3936,7 @@ class StudyCursor:
                 label_lang=label_lang,
                 question=question,
                 concept=concept,
+                universe=universe,
                 identifier=identifier,
             )
 
@@ -3474,6 +3966,7 @@ class StudyCursor:
         lang: str = "en",
         label: str | None = None,
         label_lang: str | None = None,
+        concept: Concept | Reference | None = None,
         identifier: str | None = None,
     ) -> Universe:
         """Add a universe to this study (see `Document.add_universe`)."""
@@ -3483,6 +3976,7 @@ class StudyCursor:
                 lang=lang,
                 label=label,
                 label_lang=label_lang,
+                concept=concept,
                 identifier=identifier,
             )
 
@@ -3536,6 +4030,7 @@ class StudyCursor:
         lang: str = "en",
         label: str | None = None,
         label_lang: str | None = None,
+        universe: Universe | Reference | None = None,
     ) -> NCube:
         """Add an NCube to this study (see `Document.add_ncube`)."""
         with self._document._use_study(self._study):
@@ -3545,6 +4040,7 @@ class StudyCursor:
                 lang=lang,
                 label=label,
                 label_lang=label_lang,
+                universe=universe,
             )
 
     def add_data_relationship(
@@ -3703,7 +4199,199 @@ def open_fragment(
     return DDIFragment.from_xml(Path(path), validate=validate)
 
 
-def _fragment_payload(item: MaintainableBase) -> Element:
+_TopLevel = Reference | MaintainableBase
+
+
+def _require_3_3(version: str, what: str) -> None:
+    if version != "3.3":
+        raise DDIModelError(
+            f"Only DDI 3.3 converts to one item per fragment (the version "
+            f"Colectica exchanges); this {what} is DDI {version}."
+        )
+
+
+def _split_into_fragment(
+    contents: Iterable[Sequence[Element]],
+    *,
+    default_top_level: Sequence[Element | Reference],
+    top_level: _TopLevel | Iterable[_TopLevel] | None,
+    colectica: bool,
+    version_date: str | None,
+) -> DDIFragment:
+    """Build the fragment `DDIDocument.to_fragment` and its siblings return."""
+    from ._fragmenting import split_fragments
+    from .colectica import apply_colectica_conventions
+
+    fragments = split_fragments(contents)
+    fragment = DDIFragment.create()
+    if colectica:
+        apply_colectica_conventions(
+            [content[0] for content in fragments],
+            reusable_ns=fragment._reusable_ns,
+            version_date=version_date,
+        )
+    if top_level is None:
+        chosen: list[Reference] = [
+            choice if isinstance(choice, Reference) else _reference_to(choice)
+            for choice in default_top_level
+        ]
+    elif isinstance(top_level, (Reference, MaintainableBase)):
+        chosen = [_as_reference(fragment, top_level)]
+    else:
+        chosen = [_as_reference(fragment, choice) for choice in top_level]
+    for index, reference in enumerate(chosen):
+        element = reference.to_xml("TopLevelReference", namespace=fragment._instance_ns)
+        if colectica:
+            _drop_restated_urn(element, fragment._reusable_ns)
+        fragment._root.insert(index, element)
+    for content in fragments:
+        fragment.add_fragment(content)
+    return fragment
+
+
+def _as_reference(fragment: DDIFragment, choice: object) -> Reference:
+    if not isinstance(choice, (Reference, MaintainableBase)):
+        raise TypeError(
+            "top_level takes a Reference, an item, or a list of them; "
+            f"got {type(choice).__name__}."
+        )
+    reference = fragment._normalize_reference(choice)
+    assert reference is not None
+    return reference
+
+
+def _not_an_item(value: object) -> str:
+    """Why ``value`` cannot go in `DDIFragment.from_items`, and what to do instead."""
+    kind = type(value).__name__
+    if isinstance(value, Document):
+        return (
+            "from_items() takes items (a QuestionItem, a Variable, a StudyUnit...), "
+            "not a Document. For the whole document, one item per fragment, use "
+            "doc.to_fragment(); to choose items, pass them, such as "
+            "[doc.study_unit] or [*doc.questions, *doc.variables]."
+        )
+    if isinstance(value, (DDIDocument, DDIFragment)):
+        return (
+            "from_items() takes items (a QuestionItem, a Variable, a StudyUnit...), "
+            f"not a {kind}. For the whole document, one item per fragment, use "
+            "its to_fragment()."
+        )
+    return (
+        "from_items() takes items (a QuestionItem, a Variable, a StudyUnit...) "
+        f"or their XML elements, not {kind}."
+    )
+
+
+def _fragment_item(item: object) -> Element:
+    """``item`` as a fragment's payload, or a TypeError saying what went wrong."""
+    if isinstance(item, MaintainableBase):
+        return fragment_payload(item)
+    if isinstance(item, Element):
+        return item
+    raise TypeError(_not_an_item(item))
+
+
+def _narrowed(
+    identifier: str, version: str | None, agency: str | None
+) -> tuple[str, str | None, str | None]:
+    """``identifier`` as an ID, with a URN's agency and version filled in."""
+    from ._references import Identity
+
+    if not identifier.strip().lower().startswith("urn:ddi:"):
+        return identifier, version, agency
+    parsed = Identity.parse(identifier)
+    return parsed.identifier, version or parsed.version, agency or parsed.agency
+
+
+def _element_identities(payload: Element) -> list[Any]:
+    """The identity of ``payload`` and of every identified element inside it."""
+    from ._references import Identity
+
+    found = []
+    for element in payload.iter():
+        if not isinstance(element.tag, str):
+            continue
+        if element.find(qn(REUSABLE_NS, "TypeOfObject")) is not None:
+            continue  # a reference, not an item
+        identifier = element.findtext(qn(REUSABLE_NS, "ID"))
+        if identifier:
+            found.append(
+                Identity(
+                    identifier=identifier.strip(),
+                    agency=element.findtext(qn(REUSABLE_NS, "Agency")),
+                    version=element.findtext(qn(REUSABLE_NS, "Version")),
+                )
+            )
+    return found
+
+
+def _payload_label(payload: Element) -> str:
+    """A fragment's item as an error message names it."""
+    kind = payload.tag.rpartition("}")[2]
+    return f"{kind} (id {payload.findtext(qn(REUSABLE_NS, 'ID'))})"
+
+
+def _unique(values: Iterable[Any]) -> list[Any]:
+    """``values`` in order, each object once."""
+    seen: set[int] = set()
+    out = []
+    for value in values:
+        if id(value) not in seen:
+            seen.add(id(value))
+            out.append(value)
+    return out
+
+
+def _describe(item: object) -> str:
+    """``Variable 'age' (id 1234...)``: an item as an error message names it."""
+    if isinstance(item, str):
+        return item
+    if isinstance(item, Element) or hasattr(item, "tag"):
+        return _payload_label(cast(Element, item))
+    kind = type(item).__name__
+    texts = getattr(item, "names", None) or getattr(item, "labels", None) or []
+    name = getattr(texts[0], "text", None) if texts else None
+    if name is None and kind == "CodeItem":
+        name = getattr(item, "value", None)
+    identifier = getattr(item, "identifier", None)
+    label = f" {name!r}" if name else ""
+    return f"{kind}{label} (id {identifier})"
+
+
+def _in_use_message(item: object, holders: list[object]) -> str:
+    """Why ``item`` cannot be removed while ``holders`` refer to it."""
+    unique = _unique(holders)
+    shown = ", ".join(_describe(holder) for holder in unique[:5])
+    more = f" and {len(unique) - 5} more" if len(unique) > 5 else ""
+    plural = "item" if len(unique) == 1 else "items"
+    return (
+        f"{_describe(item)} is still referred to by {len(unique)} {plural}: "
+        f"{shown}{more}. Pass references='remove' to take those references "
+        "out as well, or references='keep' to leave them pointing at nothing."
+    )
+
+
+def _schema_needs_message(
+    item: object, holders: list[object], issue: str, removing: bool
+) -> str:
+    """Why the references to ``item`` cannot be taken out: the schema needs one."""
+    if removing:
+        return (
+            _in_use_message(item, holders)
+            + " The schema requires at least one of those references, so "
+            "nothing was removed: " + issue
+        )
+    unique = _unique(holders)
+    shown = ", ".join(_describe(holder) for holder in unique[:5])
+    more = f" and {len(unique) - 5} more" if len(unique) > 5 else ""
+    return (
+        f"The references to {_describe(item)} from {shown}{more} cannot be "
+        "taken out: the schema requires at least one of them, so nothing was "
+        "changed: " + issue
+    )
+
+
+def fragment_payload(item: MaintainableBase) -> Element:
     """``item`` as a fragment's payload.
 
     A study checks, when written, that each item it references is inside it.
@@ -3770,6 +4458,7 @@ __all__ = [
     "Document",
     "MaintainableIdentifier",
     "MaintainableT",
+    "StudyCursor",
     "new_study",
     "open_ddi",
     "open_fragment",

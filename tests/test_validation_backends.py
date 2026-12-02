@@ -172,7 +172,7 @@ def test_validation_backend_selector_rejects_unknown(
             return None
 
     with monkeypatch.context() as patch, _backend("python"):
-        patch.setattr(runtime, "_coerce_element", lambda _document: _DummyElement())
+        patch.setattr(runtime, "coerce_to_element", lambda _document: _DummyElement())
         patch.setattr(runtime, "detect_version_from_element", lambda _root: "3.3")
         loader.validate(object(), raise_error=False)
 

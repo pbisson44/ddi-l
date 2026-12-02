@@ -229,6 +229,32 @@ file (`> build/artifacts/minimal.json`) or pipe it into other programs. Combine
 the converter with `jq` or similar tools to extract specific sections when
 preparing review packages.
 
+## Hand a study to Colectica with `ddi to-fragment`
+
+Colectica Designer and Repository exchange DDI 3.3 as a `FragmentInstance`,
+one item per `<Fragment>`. `ddi to-fragment` writes a `DDIInstance` that way:
+the study, its data collection and logical product, each scheme, question and
+variable in a fragment of its own, with a reference wherever an item held
+another. Identifiers and versions are kept; the `DDIInstance` around the study
+is left out.
+
+```bash
+ddi to-fragment household.xml -o household-fragment.xml
+ddi validate household-fragment.xml
+```
+
+- `--validate` checks the source against the schema first, and writes nothing
+  if it is invalid.
+- `--version-date 2026-01-31T00:00:00.0000000Z` fixes the `versionDate` given
+  to items that have none, for output that does not change between runs.
+- `--no-colectica-attributes` leaves out the `isUniversallyUnique`,
+  `versionDate` and `r:URN` Colectica writes on every item.
+- Several inputs and `-o <folder>` convert a batch, one file each.
+
+Only DDI 3.3 converts; a DDI 3.1 or 3.2 file is reported in one line and the
+command exits `1`. See
+[Convert a study into fragments](colectica.en.md#convert-a-study-into-fragments).
+
 ## Wire the CLI into CI pipelines
 
 Treat validation and conversion as regression tests by running them in your

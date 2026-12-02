@@ -18,9 +18,15 @@ be read again later; this repository leans on comments that explain why.
 
 ## Checks
 
-- [ ] `uv run pytest` passes
+- [ ] `uv run pytest` passes (coverage gate: 93% of lines and branches)
+- [ ] New behaviour has tests: unit tests, and a Gherkin scenario in
+      `tests/features/` if users would notice it
+- [ ] Names are in the right tier: public names in `__all__`, module-private
+      names start with `_` (`tests/test_naming_conventions.py`)
+- [ ] `uv run python scripts/quality_metrics.py --check` passes, and any
+      threshold this PR improved is tightened in `pyproject.toml`
 - [ ] `uv run ruff format --check . && uv run ruff check .` passes
-- [ ] `uv run mypy src` passes
+- [ ] `uv run mypy src tests` passes
 - [ ] Docs updated (both `.en.md` and `.fr.md` if a page changed)
 - [ ] `uv run make release-check` passes (only if packaging, schemas, or
       distribution contents changed)

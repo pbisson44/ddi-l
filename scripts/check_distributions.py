@@ -37,6 +37,8 @@ REQUIRED_SDIST_PATHS = (
     # software it describes. poetry-core ships only the package by default, so
     # these come from the [tool.poetry] include list in pyproject.toml.
     "tests/test_packaged_examples.py",
+    # The Gherkin scenarios tests/test_features.py binds at import.
+    "tests/features/authoring.feature",
     "scripts/check_distributions.py",
     # tests/test_roundtrip_fidelity.py imports this at module scope.
     "codegen/coverage_audit.py",

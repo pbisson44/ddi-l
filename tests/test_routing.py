@@ -20,7 +20,7 @@ from tests.helpers.examples import examples
 pytest.importorskip("z3", reason="requires the 'logic' extra")
 
 from ddi_l import read_ddi
-from ddi_l.colectica_lint import _Context
+from ddi_l.colectica_lint import LintContext
 from ddi_l.spec._instrument import GateTerm
 from ddi_l.spec._routing import Routing
 from ddi_l.spec.expression import identifiers
@@ -54,7 +54,7 @@ _ANSWERS = (
 
 
 def _routing(data: bytes) -> tuple[Routing, LegacyInstrumentIndex]:
-    context = _Context(read_ddi(data))
+    context = LintContext(read_ddi(data))
     (instrument,) = context.items_of_type("Instrument")
     return Routing(context, instrument), LegacyInstrumentIndex(context, instrument)
 
@@ -235,7 +235,7 @@ def _neutral(parameter: str, operator: int, value: str, codes: str = "") -> str:
 def _read(data: bytes) -> tuple[Routing, dict[str, list[str]]]:
     from ddi_l.spec.expression import format_expression
 
-    context = _Context(read_ddi(data))
+    context = LintContext(read_ddi(data))
     (instrument,) = context.items_of_type("Instrument")
     routing = Routing(context, instrument)
     names = {

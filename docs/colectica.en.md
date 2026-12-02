@@ -398,6 +398,78 @@ questionnaire, variables, data files and more), see
 [Load DDI from spreadsheets](spreadsheet-import.en.md):
 `load_tables(...).to_fragment()` gives the same kind of fragment.
 
+## Convert a study into fragments
+
+A study built with `ddi.new_study()`, or a `DDIInstance` from another tool,
+nests its items: the study holds its data collection, which holds its question
+scheme, which holds its questions. `to_fragment()` writes the same items the
+way Colectica exchanges them: each item in a `<Fragment>` of its own.
+
+```python
+import ddi_l as ddi
+
+survey = ddi.new_study(title="Household Survey", agency="example.org")
+age_question = survey.add_question(text="How old are you?", label="Age question")
+survey.add_variable(name="age", question=age_question, label="Age in years")
+
+study_fragment = survey.to_fragment()
+print([f[0].tag.rsplit("}", 1)[1] for f in study_fragment.iter_fragments()])
+# ['StudyUnit', 'DataCollection', 'QuestionScheme', 'QuestionItem',
+#  'LogicalProduct', 'VariableScheme', 'Variable']
+study_fragment.save("household-fragment.xml")
+```
+
+What the conversion does:
+
+- **Every item gets a fragment.** Every element the DDI 3.3 schema lets a
+  `<Fragment>` carry (studies, groups, data collections, logical products,
+  every scheme, question, variable, code list, concept...) moves to a
+  fragment of its own, once, in document order: an item comes before the
+  items it held.
+- **A reference takes its place.** Where an item held another, it holds the
+  reference the schema offers in the same place: a `d:QuestionItemReference`
+  in the question scheme, an `r:DataCollectionReference` in the study. The
+  table of which reference replaces which item is generated from the XSD, so
+  the result validates wherever the original did.
+- **Identity is kept.** Each item keeps its Agency, ID and Version, so every
+  reference between items still resolves.
+- **The `DDIInstance` is left out.** It is a container, not an item: its own
+  identifier and title, its translation information and its notes have no
+  place in a `FragmentInstance`. The study keeps its own title.
+- **The `TopLevelReference` names the study,** or the `g:Group` that holds
+  several studies (`add_study()`). Pass `top_level=` an item, a reference or
+  a list of them to name others, or `top_level=[]` for none.
+- **Colectica's attributes are added** where missing, as
+  `DDIFragment.from_items()` adds them: `isUniversallyUnique`, a
+  `versionDate` and an `r:URN`. Pass `colectica=False` to leave the items as
+  they are, and `version_date=` for output that does not change between runs.
+
+The source document is not changed. `to_fragment()` also works on a document
+opened with `ddi.read_ddi()` (DDI 3.3 only: DDI 3.1 and 3.2 raise
+`DDIModelError`), and on a fragment, which it splits further if a
+`<Fragment>` holds an item with others inline, keeping its notes and its
+`TopLevelReference`. A Colectica export is already one item per fragment, so
+it comes back byte for byte.
+
+It refuses, with `DDIModelError`, an item without an Agency, ID or Version,
+since nothing could refer to it; and, with `DuplicateIdentifierError`, two
+different items with the same Agency, ID and Version. The same item written
+twice becomes one fragment.
+
+From the command line and the HTTP API:
+
+```bash
+ddi to-fragment household.xml -o household-fragment.xml
+curl --data-binary @household.xml http://localhost:8000/v1/convert/fragment > household-fragment.xml
+```
+
+!!! warning "Import not verified"
+    The result validates against the DDI 3.3 schema and reads back with
+    `ddi.open_fragment()`, and an export from Colectica converts to itself
+    byte for byte. Whether Colectica Designer or Repository imports a study
+    converted this way has not been checked. Try it on a test repository
+    first.
+
 ## Layout
 
 A file you read is written back with its unchanged parts as they were read,

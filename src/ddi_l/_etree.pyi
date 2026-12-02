@@ -45,7 +45,7 @@ NATIVE: bool
 BACKEND: str
 PARSER_ERRORS: tuple[type[BaseException], ...]
 HARDENED_ITERPARSE: dict[str, bool]
-_LXML_NEEDS_STDLIB_SERIALIZATION: bool
+LXML_NEEDS_STDLIB_SERIALIZATION: bool
 
 XMLNS: str
 
@@ -63,7 +63,7 @@ def parse_indexed(data: bytes) -> tuple[Element, Any]: ...
 def adopt(element: Any) -> Element: ...
 def refuse_doctype(element: Element) -> None: ...
 def doctype_refused() -> AbstractContextManager[None]: ...
-def _serialize_with_stdlib(
+def serialize_with_stdlib(
     element: Element,
     *,
     pretty_print: bool,

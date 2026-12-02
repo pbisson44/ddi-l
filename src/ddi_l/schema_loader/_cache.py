@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import xmlschema
 
-from ._constants import _SCHEMA_PACKAGE, SCHEMA_VERSION, get_schema_release
+from ._constants import SCHEMA_PACKAGE, SCHEMA_VERSION, get_schema_release
 
 _SCHEMA_CACHE: dict[str, object] = {}
 # Loading a schema takes seconds; the lock stops concurrent first requests
@@ -17,17 +17,17 @@ _SCHEMA_CACHE: dict[str, object] = {}
 _SCHEMA_LOCK = threading.Lock()
 
 
-def _schema_resource(version: str) -> Traversable:
+def locate_schema_resource(version: str) -> Traversable:
     """Return the packaged schema resource for ``version``."""
     release = get_schema_release(version)
-    resource = resources.files(_SCHEMA_PACKAGE)
+    resource = resources.files(SCHEMA_PACKAGE)
     for part in release["schema_resource"]:
         resource = resource / part
     return resource
 
 
 def _load_schema(version: str) -> object:
-    resource = _schema_resource(version)
+    resource = locate_schema_resource(version)
     if not resource.is_file():
         raise FileNotFoundError(
             f"The DDI {version} schema is missing from the ddi-l install "

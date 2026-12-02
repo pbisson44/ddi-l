@@ -26,7 +26,7 @@ from . import _incremental
 from ._etree import Element, create_element
 from .colectica import apply_colectica_conventions, colectica_timestamp
 from .colectica_logic import AnyCondition, serialize_condition
-from .colectica_logic import _version_rank as _rank
+from .colectica_logic import version_rank as _rank
 from .exceptions import DDIModelError
 from .models.base import MaintainableBase, clone_element, qn
 
@@ -678,7 +678,7 @@ def insert_construct(
 
     See `DDIFragment.insert_construct`.
     """
-    from .document import _fragment_payload
+    from .document import fragment_payload
 
     if sum(option is not None for option in (index, before, after)) > 1:
         raise ValueError("Pass at most one of index, before and after.")
@@ -709,7 +709,7 @@ def insert_construct(
                     f"A new {type(construct).__name__} needs an agency, identifier "
                     f"and version to be placed; it has no {', '.join(missing)}."
                 ) from None
-            new_element = target = _fragment_payload(construct)
+            new_element = target = fragment_payload(construct)
     else:
         target = items.find(construct)
     _require_construct(items, target)
