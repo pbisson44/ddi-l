@@ -483,7 +483,7 @@ def test_to_dict_retains_raw_payload_when_normalization_drops_data(monkeypatch):
     monkeypatch.setattr(schema_loader, "get_schema", _SchemaFactory(FakeSchema()))
     monkeypatch.setattr(
         schema_loader._conversion,
-        "_normalize_result_namespaces",
+        "normalize_result_namespaces",
         _always_empty_normalize,
     )
 
@@ -574,7 +574,7 @@ def test_missing_packaged_schema_raises(monkeypatch):
     from ddi_l.schema_loader import _cache
 
     missing = resources.files("ddi_l") / "no-such-schema.xsd"
-    monkeypatch.setattr(_cache, "_schema_resource", lambda version: missing)
+    monkeypatch.setattr(_cache, "locate_schema_resource", lambda version: missing)
     schema_loader.clear_schema_cache()
     try:
         with pytest.raises(FileNotFoundError, match="schema"):

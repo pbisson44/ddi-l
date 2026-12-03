@@ -9,6 +9,14 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
+__all__ = [
+    "DEFAULT_MAX_BODY_BYTES",
+    "DEFAULT_MAX_CONCURRENT_JOBS",
+    "DEFAULT_MAX_SCHEMA_ISSUES",
+    "DEFAULT_REQUEST_TIMEOUT_SECONDS",
+    "ServerConfig",
+]
+
 # 32 MiB: room for large real instances, small enough that one request
 # cannot exhaust a worker's memory.
 DEFAULT_MAX_BODY_BYTES = 32 * 1024 * 1024

@@ -21,7 +21,7 @@ def test_validate_refreshes_known_type_cache(monkeypatch) -> None:
         TAG = temporary_tag
 
     try:
-        assert _validation._local_name(temporary_tag) not in baseline
+        assert _validation.tag_local_name(temporary_tag) not in baseline
 
         xml = """
         <FragmentInstance xmlns="ddi:instance:3_3" xmlns:r="ddi:reusable:3_3">
@@ -59,7 +59,7 @@ def test_validate_refreshes_known_type_cache(monkeypatch) -> None:
         assert second_warnings == []
 
         refreshed = _validation._resolve_known_type_names()
-        assert _validation._local_name(temporary_tag) in refreshed
+        assert _validation.tag_local_name(temporary_tag) in refreshed
     finally:
         MaintainableRegistry._tag_to_class.clear()
         MaintainableRegistry._tag_to_class.update(original_registry)

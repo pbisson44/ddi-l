@@ -43,6 +43,7 @@ __all__ = [
     "tables_import",
     "tables_spec",
     "tables_template",
+    "to_fragment_source",
     "to_json_payload",
     "to_jsonld_payload",
     "validate_source",
@@ -340,6 +341,38 @@ def roundtrip_source(
             "DDIInstance."
         )
     return write(document, None, layout=layout)
+
+
+def to_fragment_source(
+    data: bytes,
+    *,
+    version: str | None = None,
+    colectica: bool = True,
+    version_date: str | None = None,
+) -> bytes:
+    """Convert a DDI 3.3 document to a ``FragmentInstance``, one item per fragment.
+
+    What `ddi to-fragment` and ``POST /v1/convert/fragment`` run: see
+    `ddi_l.document.DDIDocument.to_fragment`. A ``FragmentInstance`` is
+    accepted too, and comes back with any item it held inline split out.
+
+    Args:
+        data: The XML document as bytes.
+        version: DDI schema version, or ``None`` to detect it.
+        colectica: Add what Colectica writes on every item where it is
+            missing (``isUniversallyUnique``, ``versionDate``, ``r:URN``).
+        version_date: ``versionDate`` for items that have none (default: now).
+
+    Returns:
+        The fragment, in Colectica's layout: UTF-8 with a byte-order mark.
+
+    Raises:
+        DDIModelError: The document is not DDI 3.3, or an item cannot be
+            referenced (no Agency, ID or Version).
+    """
+    document = read(data, version=version)
+    fragment = document.to_fragment(colectica=colectica, version_date=version_date)
+    return fragment.to_colectica_bytes()
 
 
 def tables_import(

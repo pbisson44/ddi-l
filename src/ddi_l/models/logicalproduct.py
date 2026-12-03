@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from typing import ClassVar, Generic, TypeVar
-from uuid import uuid5
+from uuid import uuid4, uuid5
 
 from .._etree import Element, create_element
 from ..constants import IDENTIFIER_NAMESPACE, LOGICAL_PRODUCT_NS, REUSABLE_NS
@@ -515,6 +515,13 @@ class VariableRepresentation:
         return element
 
 
+def _whole_number(value: object, name: str) -> int:
+    """``value`` as a count of characters or digits: a whole number, not negative."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(f"{name} takes a whole number of 0 or more; got {value!r}.")
+    return value
+
+
 @dataclass
 class CodeItem:
     """Representation of a ``l:Code`` entry within a code list."""
@@ -628,6 +635,58 @@ class CodeList(CodeListFields):
 
     TAG: ClassVar[str] = qn(LOGICAL_PRODUCT_NS, "CodeList")
     NSMAP: ClassVar[NamespaceBindings] = build_namespace_map("l")
+
+    def add_code(
+        self,
+        value: str,
+        category: MaintainableBase | Reference,
+        *,
+        identifier: str | None = None,
+    ) -> CodeItem:
+        """Add a code to this list, and return it.
+
+        The code takes the list's agency and version and a new identifier,
+        and refers to ``category`` (the answer it stands for)::
+
+            male = doc.add_item(Category, name="Male", label="Homme", label_lang="fr")
+            gender.add_code("m", male)
+
+        Args:
+            value: The code as stored in the data (``"m"``, ``"1"``).
+            category: The `Category` it stands for (as `Document.add_item`
+                returns it), or a `Reference` to one. DDI 3.3 requires it:
+                a code without ``r:CategoryReference`` fails the schema.
+            identifier: Optional identifier; a new UUID if omitted.
+
+        Raises:
+            ValueError: If ``value`` is empty, or the list already has a code
+                with that value.
+            TypeError: If ``category`` is missing, or neither a `Category`
+                nor a `Reference`.
+        """
+        text = value.strip() if isinstance(value, str) else ""
+        if not text:
+            raise ValueError("A code needs a value, such as 'm' or '1'.")
+        if any(code.value == text for code in self.codes):
+            raise ValueError(f"This code list already has a code {text!r}.")
+        if isinstance(category, Reference):
+            reference = category
+        elif isinstance(category, Category):
+            reference = category.to_reference()
+        else:
+            raise TypeError(
+                "category takes a Category, or a Reference to one; "
+                f"got {type(category).__name__}."
+            )
+        code = CodeItem(
+            agency=self.agency,
+            identifier=identifier or str(uuid4()),
+            version=self.version,
+            value=text,
+            category=reference,
+        )
+        self.codes.append(code)
+        return code
 
     @classmethod
     def from_xml(cls, element: Element) -> CodeList:
@@ -753,6 +812,7 @@ class Variable(VariableFields):
         high_inclusive: bool | None = None,
         missing_values: list[str] | None = None,
         blank_is_missing_value: bool | None = None,
+        decimal_positions: int | None = None,
     ) -> Variable:
         """Mark this variable as numeric (``"Integer"``, ``"Decimal"``, ...).
 
@@ -760,7 +820,12 @@ class Variable(VariableFields):
         ``low_inclusive``/``high_inclusive`` to say whether each bound is
         included (defaults to the DDI default of inclusive). ``missing_values``
         lists sentinel values that denote missing data, and
-        ``blank_is_missing_value`` marks blanks as missing. Returns ``self``.
+        ``blank_is_missing_value`` marks blanks as missing.
+        ``decimal_positions`` is the number of digits after the decimal point
+        (``decimalPositions``: 2 for a price such as 12.50). Returns ``self``.
+
+        Raises:
+            ValueError: If ``decimal_positions`` is negative.
         """
         number_range = None
         if (
@@ -778,6 +843,10 @@ class Variable(VariableFields):
         other_attributes: dict[str, str] = {}
         if missing_values:
             other_attributes["missingValue"] = " ".join(missing_values)
+        if decimal_positions is not None:
+            other_attributes["decimalPositions"] = str(
+                _whole_number(decimal_positions, "decimal_positions")
+            )
         self.variable_representation = VariableRepresentation(
             numeric_representation=NumericRepresentation(
                 numeric_type_code=numeric_type,
@@ -802,10 +871,34 @@ class Variable(VariableFields):
         )
         return self
 
-    def set_text(self) -> Variable:
-        """Mark this variable as free text. Returns ``self``."""
+    def set_text(
+        self, *, max_length: int | None = None, min_length: int | None = None
+    ) -> Variable:
+        """Mark this variable as free text. Returns ``self``.
+
+        ``max_length`` and ``min_length`` bound the answer, in characters
+        (``maxLength``, ``minLength``): ``max_length=20`` for a name of at
+        most 20 characters.
+
+        Raises:
+            ValueError: If a length is negative, or ``min_length`` is greater
+                than ``max_length``.
+        """
+        attributes: dict[str, str] = {}
+        if min_length is not None:
+            attributes["minLength"] = str(_whole_number(min_length, "min_length"))
+        if max_length is not None:
+            attributes["maxLength"] = str(_whole_number(max_length, "max_length"))
+        if (
+            min_length is not None
+            and max_length is not None
+            and min_length > max_length
+        ):
+            raise ValueError(
+                f"min_length ({min_length}) is greater than max_length ({max_length})."
+            )
         self.variable_representation = VariableRepresentation(
-            text_representation=TextRepresentation()
+            text_representation=TextRepresentation(other_attributes=attributes)
         )
         return self
 

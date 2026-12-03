@@ -370,7 +370,7 @@ def _parse_field_value(
     return clone_element(matches[0]) if matches else None
 
 
-def _emit_typed_or_raw(item: object) -> Element:
+def emit_typed_or_raw(item: object) -> Element:
     """Emit an item that may be a typed object (with to_xml) or a raw Element."""
     if hasattr(item, "to_xml"):
         return item.to_xml()
@@ -418,7 +418,7 @@ def _emit_field_value(
 
     for item in items:  # type: ignore[attr-defined]
         if is_typed:
-            parent.append(_emit_typed_or_raw(item))
+            parent.append(emit_typed_or_raw(item))
         elif kind == "reference":
             parent.append(item.to_xml(local_name, namespace=ns))
         elif kind == "code_value":
@@ -442,7 +442,7 @@ def _emit_field_value(
             else:
                 # A typed value (an InParameter in ``in_parameters``) is
                 # accepted beside raw elements.
-                parent.append(_emit_typed_or_raw(item))
+                parent.append(emit_typed_or_raw(item))
 
 
 def _convert_text(text: str | None, kind: str) -> object:
@@ -466,11 +466,11 @@ def _convert_text(text: str | None, kind: str) -> object:
     return text.strip() if text else ""
 
 
-def _parse_xs_boolean(text: str) -> bool:
+def parse_xs_boolean(text: str) -> bool:
     return text.strip().lower() in ("true", "1")
 
 
-_BOOLEAN_TOKENS = {"true": True, "1": True, "false": False, "0": False}
+BOOLEAN_TOKENS = {"true": True, "1": True, "false": False, "0": False}
 
 
 def _same_meaning(lexical: str, written: str, kind: str) -> bool:
@@ -487,8 +487,8 @@ def _same_meaning(lexical: str, written: str, kind: str) -> bool:
     if kind == "bool":
         # xs:boolean literals are case-sensitive: "True" is not one, and must
         # not be restored over a valid "true".
-        if left in _BOOLEAN_TOKENS and right in _BOOLEAN_TOKENS:
-            return _BOOLEAN_TOKENS[left] == _BOOLEAN_TOKENS[right]
+        if left in BOOLEAN_TOKENS and right in BOOLEAN_TOKENS:
+            return BOOLEAN_TOKENS[left] == BOOLEAN_TOKENS[right]
         return False
     if kind in ("int", "float"):
         try:
@@ -695,7 +695,7 @@ class InternationalString:
         def flag(name: str) -> bool | None:
             raw = node.get(name)
             # xs:boolean: "1" is as true as "true".
-            return None if raw is None else _parse_xs_boolean(raw)
+            return None if raw is None else parse_xs_boolean(raw)
 
         return cls(
             text=text,
@@ -720,7 +720,7 @@ class InternationalString:
                 continue
             # Keep the spelling read ("1") while it means the same value.
             spelling = self._attributes.get(name)
-            if spelling is None or _parse_xs_boolean(spelling) != value:
+            if spelling is None or parse_xs_boolean(spelling) != value:
                 spelling = "true" if value else "false"
             element.set(name, spelling)
         if self.translation_source_language:
@@ -2503,9 +2503,9 @@ class MaintainableBase:
     def _emit_version_metadata(self, element: Element) -> None:
         """Emit inherited version/identification metadata elements."""
         for uid in self.user_ids:
-            element.append(_emit_typed_or_raw(uid))
+            element.append(emit_typed_or_raw(uid))
         for uap in self.user_attribute_pairs:
-            element.append(_emit_typed_or_raw(uap))
+            element.append(emit_typed_or_raw(uap))
         if self.version_responsibility:
             vr_el = create_element(qn(REUSABLE_NS, "VersionResponsibility"))
             vr_el.text = self.version_responsibility
@@ -2513,7 +2513,7 @@ class MaintainableBase:
         for vrr in self.version_responsibility_references:
             element.append(clone_element(vrr))
         for vrat in self.version_rationales:
-            element.append(_emit_typed_or_raw(vrat))
+            element.append(emit_typed_or_raw(vrat))
         if self.based_on_object is not None:
             element.append(clone_element(self.based_on_object))
         for rom in self.related_other_material_references:
@@ -2743,10 +2743,10 @@ class MaintainableBase:
                 element.append(intl_container(desc_tag, self.descriptions))
         elif tag == qn(REUSABLE_NS, "UserID"):
             for uid in self.user_ids:
-                element.append(_emit_typed_or_raw(uid))
+                element.append(emit_typed_or_raw(uid))
         elif tag == qn(REUSABLE_NS, "UserAttributePair"):
             for uap in self.user_attribute_pairs:
-                element.append(_emit_typed_or_raw(uap))
+                element.append(emit_typed_or_raw(uap))
         elif tag == qn(REUSABLE_NS, "VersionResponsibility"):
             if self.version_responsibility:
                 el = create_element(tag)
@@ -2754,25 +2754,25 @@ class MaintainableBase:
                 element.append(el)
         elif tag == qn(REUSABLE_NS, "VersionResponsibilityReference"):
             for vrr in self.version_responsibility_references:
-                element.append(_emit_typed_or_raw(vrr))
+                element.append(emit_typed_or_raw(vrr))
         elif tag == qn(REUSABLE_NS, "VersionRationale"):
             for vrat in self.version_rationales:
-                element.append(_emit_typed_or_raw(vrat))
+                element.append(emit_typed_or_raw(vrat))
         elif tag == qn(REUSABLE_NS, "BasedOnObject"):
             if self.based_on_object is not None:
-                element.append(_emit_typed_or_raw(self.based_on_object))
+                element.append(emit_typed_or_raw(self.based_on_object))
         elif tag == qn(REUSABLE_NS, "RelatedOtherMaterialReference"):
             for rom in self.related_other_material_references:
-                element.append(_emit_typed_or_raw(rom))
+                element.append(emit_typed_or_raw(rom))
         elif tag == qn(REUSABLE_NS, "Note"):
             for note in self.notes:
-                element.append(_emit_typed_or_raw(note))
+                element.append(emit_typed_or_raw(note))
         elif tag == qn(REUSABLE_NS, "Software"):
             for sw in self.software_elements:
-                element.append(_emit_typed_or_raw(sw))
+                element.append(emit_typed_or_raw(sw))
         elif tag == qn(REUSABLE_NS, "MetadataQuality"):
             for mq in self.metadata_quality_elements:
-                element.append(_emit_typed_or_raw(mq))
+                element.append(emit_typed_or_raw(mq))
 
     def to_xml(self) -> Element:
         """Serialize this maintainable to XML.

@@ -119,6 +119,7 @@ nav = [
     ] },
     { "Related Python packages" = "ddi-l-friendly-packages.md" },
     { "Development guide" = "DEVELOPMENT.md" },
+    { "Quality assurance" = "quality.md" },
   ] },
 ]
 

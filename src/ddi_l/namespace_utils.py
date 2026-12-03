@@ -257,6 +257,7 @@ def _apply_namespace_attributes(
 
 
 __all__ = [
+    "SupportsNsMap",
     "apply_namespace_map",
     "build_namespace_map",
     "extract_namespace_declarations",

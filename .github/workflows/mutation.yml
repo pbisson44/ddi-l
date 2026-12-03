@@ -55,7 +55,13 @@ jobs:
         run: uv run python scripts/check_mutation.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save the results
         if: always()
-        run: uv run mutmut results > mutmut-results.txt
+        # Every mutant's status, so the mutation score can be computed.
+        run: uv run mutmut results --all true > mutmut-results.txt
+      - name: Mutation score
+        if: always() && inputs.mutants == ''
+        run: |
+          uv run python scripts/quality_metrics.py \
+            --mutation-results mutmut-results.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7

@@ -54,7 +54,7 @@ __all__ = [
 COLECTICA_XML_DECLARATION = '<?xml version="1.0" encoding="utf-8"?>\n'
 # The declaration as Colectica Designer writes it, byte-order mark first.
 COLECTICA_DECLARATION = "\ufeff" + COLECTICA_XML_DECLARATION
-_INDENT = "  "
+INDENT_UNIT = "  "
 
 
 def colectica_timestamp(moment: datetime | None = None) -> str:
@@ -92,7 +92,9 @@ def to_colectica_bytes(root: Element, *, bom: bool = True) -> bytes:
             "The Colectica layout is defined for a FragmentInstance; got "
             f"{root.tag!r}. Use write_ddi() for a DDIInstance."
         )
-    writer = _Writer(instance_ns=instance_ns, reusable_ns=reusable_ns, version=version)
+    writer = ColecticaWriter(
+        instance_ns=instance_ns, reusable_ns=reusable_ns, version=version
+    )
     parts: list[str] = [
         COLECTICA_DECLARATION if bom else COLECTICA_XML_DECLARATION,
         f'<ddi:FragmentInstance xmlns:r="{reusable_ns}" xmlns:ddi="{instance_ns}">',
@@ -112,7 +114,7 @@ def to_colectica_bytes(root: Element, *, bom: bool = True) -> bytes:
     return "".join(parts).encode("utf-8")
 
 
-class _Writer:
+class ColecticaWriter:
     def __init__(self, *, instance_ns: str, reusable_ns: str, version: str) -> None:
         self._instance_ns = instance_ns
         self._reusable_ns = reusable_ns
@@ -212,13 +214,13 @@ class _Writer:
         name, open_tag, new_default = self.open_tag(element, default_ns)
         child_default = new_default or default_ns
         if not inline:
-            out.append(_INDENT * depth)
+            out.append(INDENT_UNIT * depth)
 
         children = [child for child in element if isinstance(child.tag, str)]
         text = element.text or ""
         if not children:
             if text:
-                out.append(f"<{open_tag}>{_escape_text(text)}</{name}>")
+                out.append(f"<{open_tag}>{escape_text(text)}</{name}>")
             else:
                 out.append(self.empty(name, open_tag, element))
             return
@@ -229,7 +231,7 @@ class _Writer:
         # written text: the space in <b>Kind</b> <i>of pet</i> is text.
         mixed = inline or is_mixed_content(element, children)
         if mixed:
-            out.append(_escape_text(text))
+            out.append(escape_text(text))
             for child in children:
                 self.write(
                     child,
@@ -238,13 +240,13 @@ class _Writer:
                     out=out,
                     inline=True,
                 )
-                out.append(_escape_text(child.tail or ""))
+                out.append(escape_text(child.tail or ""))
             out.append(f"</{name}>")
             return
         for child in children:
             out.append("\n")
             self.write(child, depth=depth + 1, default_ns=child_default, out=out)
-        out.append(f"\n{_INDENT * depth}</{name}>")
+        out.append(f"\n{INDENT_UNIT * depth}</{name}>")
 
 
 def _unknown_prefix(namespace: str, declared: dict[str, str]) -> str:
@@ -263,13 +265,13 @@ def _unknown_prefix(namespace: str, declared: dict[str, str]) -> str:
     return f"ns{index}"
 
 
-def _escape_text(value: str) -> str:
+def escape_text(value: str) -> str:
     return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def _escape_attribute(value: str) -> str:
     return (
-        _escape_text(value)
+        escape_text(value)
         .replace('"', "&quot;")
         .replace("\t", "&#x9;")
         .replace("\n", "&#xA;")

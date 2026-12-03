@@ -13,18 +13,20 @@ description: >-
       `set_property()`, `get_property()`, `properties` and `remove_property()`.
     - **O2.** Find an item by its identifier with `doc.find()`, and predict
       what `doc.find()` returns when no item has that identifier.
-    - **O3.** Remove an item with `doc.remove()`, and fix the broken reference
-      that `doc.lint()` reports when another item still points at it.
+    - **O3.** Remove an item with `doc.remove()`, or only the references to it
+      with `doc.remove_references()`, and choose what happens to the
+      references other items still hold to it.
     - **O4.** Fix a document that fails validation: read each issue's message
       and context, correct the cause, and run `doc.validate()` again until it
       returns an empty list.
 
 **Prerequisites:** [Module 12](module-12-data-linkage.en.md).
 
-**Time:** 40 min self-paced / 50 min instructor-led.
+**Time:** 50 min self-paced / 60 min instructor-led.
 
 **New in this module:** `set_property()`, `get_property()`, `properties`,
-`remove_property()`, `doc.find()`, `doc.remove()`, `issue.message`,
+`remove_property()`, `doc.find()`, `doc.remove()`, `doc.referrers()`,
+`doc.remove_references()`, `ItemInUseError`, `issue.message`,
 `issue.context`.
 
 ---
@@ -126,31 +128,105 @@ print(doc.find("not-an-identifier"))  # -> None
 
 ## 6. Remove items
 
-Use `doc.remove(identifier)` to delete an item from the document.
-It returns `True` if the item was found and removed, and `False` if no item
-has that identifier.
+Use `doc.remove()` to delete an item from the document. Give it the item
+itself, its identifier, or its URN. It returns `True` if the item was found
+and removed, and `False` if no item matches.
 
 ```python
 print(f"Questions before: {len(doc.questions)}")  # -> 3
 
 # Remove the name question
-doc.remove(q_name.identifier)
+doc.remove(q_name)
 
 print(f"Questions after: {len(doc.questions)}")  # -> 2
+print(doc.remove(q_name))  # -> False
+```
+
+The second call finds nothing to remove, so it returns `False`.
+
+A **URN** (`urn:ddi:agency:identifier:version`) names a version too. If the
+version does not match, nothing matches, and nothing is removed:
+
+```python
+old_income = f"urn:ddi:{q_income.agency}:{q_income.identifier}:9"
+print(doc.remove(old_income))  # -> False
 ```
 
 Be careful: removing is permanent.
 There is no undo.
 
-### Removing leaves references behind
+### When other items still use it
 
-`doc.remove()` removes the item and nothing else. If another item refers to
-it, that **reference** (the link from one item to another, Module 4) stays,
-and now points at nothing. The variable `Age` refers to the age question.
-Remove the question and ask `doc.lint()` (Module 3) what it finds:
+If another item refers to the one you remove, through a **reference** (the
+link from one item to another, Module 4), `doc.remove()` refuses. Removing it
+would leave the reference pointing at nothing. The variable `Age` refers to
+the age question:
 
 ```python
-doc.remove(q_age.identifier)
+try:
+    doc.remove(q_age.identifier)
+except ddi.ItemInUseError as error:
+    print([item.names[0].text for item in error.referrers])  # -> ['Age']
+
+print(f"Questions: {len(doc.questions)}")  # -> Questions: 2
+```
+
+Nothing was removed. `doc.referrers()` gives the same list before you try:
+
+```python
+print([item.names[0].text for item in doc.referrers(q_age)])  # -> ['Age']
+```
+
+Then decide what should happen, and say so:
+
+| You want | Call |
+| --- | --- |
+| Keep the item; the other items stop referring to it | `doc.remove_references(item)` |
+| Remove the item and the references to it | `doc.remove(item, references="remove")` |
+| Remove the item and leave the references pointing at nothing | `doc.remove(item, references="keep")` |
+| Remove the items that use it first | `doc.remove(variable)`, then `doc.remove(item)` |
+
+The sections below try each one.
+
+### Keep the item, take out the references
+
+`doc.remove_references()` leaves the item in the document and takes out every
+reference to it. It returns how many it took out. Use it when the item is
+still worth keeping (for a later wave, say) but the items that use it should
+no longer point at it:
+
+```python
+print(doc.remove_references(q_age))  # -> 1
+print(v1.question_references)  # -> []
+print(f"Questions: {len(doc.questions)}")  # -> Questions: 2
+print(doc.referrers(q_age))  # -> []
+```
+
+Nothing refers to the age question now, so `doc.remove(q_age)` would work
+without `references=`.
+
+### Remove the item and the references
+
+`references="remove"` does both in one call:
+
+```python
+q_height = doc.add_question(text="How tall are you?")
+v_height = doc.add_variable(name="Height", question=q_height)
+
+print(doc.remove(q_height, references="remove"))  # -> True
+print(v_height.question_references)  # -> []
+```
+
+### Remove the item, keep the references
+
+`references="keep"` removes the item and leaves the references pointing at
+nothing. Here is what `doc.lint()` (Module 3) then finds:
+
+```python
+q_weight = doc.add_question(text="How much do you weigh?")
+v_weight = doc.add_variable(name="Weight", question=q_weight)
+
+doc.remove(q_weight, references="keep")
 
 for finding in doc.lint():
     if finding.severity == "error":
@@ -160,20 +236,71 @@ for finding in doc.lint():
 The rule `ddi.reference.integrity` means "this reference cannot be resolved to
 an item in the document". `doc.validate()` does not report it: the schema
 checks the shape of the file, not whether each reference finds its target.
-`doc.save()` warns about it too.
-
-You have two ways to fix it. Drop the reference, so the variable no longer
-names a question. Or remove the variable as well, if it means nothing without
-the question. Here the variable stays and the reference goes:
+`doc.save()` warns about it too. Use `"keep"` only when you will add the item
+back, or fix the reference yourself. Fixing it by hand is what
+`references="remove"` would have done:
 
 ```python
-v1.question_references = [
-    ref for ref in v1.question_references if ref.identifier != q_age.identifier
-]
+v_weight.question_references = []
 
 errors = [finding for finding in doc.lint() if finding.severity == "error"]
 print(f"Lint errors: {len(errors)}")  # -> Lint errors: 0
 ```
+
+### Remove what uses it first
+
+If the variable means nothing without its question, remove the variable,
+then the question. Nothing refers to the question any more, so no
+`references=` is needed:
+
+```python
+q_pets = doc.add_question(text="How many pets do you have?")
+v_pets = doc.add_variable(name="Pets", question=q_pets)
+
+doc.remove(v_pets)
+print(doc.remove(q_pets))  # -> True
+```
+
+### When the schema needs the reference
+
+Most references are optional: a variable may have no question. A few are
+required by the DDI schema. Every code in a code list (Module 9) must name
+its category, so a category that a code uses cannot lose that reference:
+
+```python
+from ddi_l.models.logicalproduct import Category
+
+yes = doc.add_item(Category, name="Yes")
+answers = doc.add_code_list(name="Yes/No")
+answers.add_code("1", yes)
+
+try:
+    doc.remove(yes, references="remove")
+except ddi.ItemInUseError as error:
+    print("The schema requires" in str(error))  # -> True
+```
+
+Nothing was changed: the category and its code are still there.
+`doc.remove_references(yes)` refuses the same way. Remove or change what
+needs the reference first: here, the code list. Its codes go with it, so
+nothing refers to the category any more:
+
+```python
+doc.remove(answers)
+print(doc.remove(yes))  # -> True
+```
+
+### What counts as "using" an item
+
+- **A reference from another item counts**, wherever it sits: a variable's
+  question, the code list in a variable's representation, a step in a
+  questionnaire's sequence.
+- **A reference to an item inside the one you remove counts too.** Removing
+  a question scheme removes its questions, so a variable that refers to one
+  of them stops the removal.
+- **A reference held by the item you remove does not count.** It leaves with
+  the item. Removing the `Yes/No` code list above was allowed even though its
+  code referred to the category.
 
 ## 7. Read a validation issue
 
@@ -324,33 +451,51 @@ Run `doc.lint()` as well, since validation does not see broken references
 
         The second call finds nothing to remove, so it returns `False`.
 
-4. **(O3)** Remove the age question, which the `Age` variable refers to. Run `doc.lint()` and print the rule of each error. Fix the broken reference by dropping it from the variable, then print the number of lint errors.
+4. **(O3)** Try to remove the age question, which the `Age` variable refers to, and print the names of the items that still refer to it. Then remove the question together with that reference, and print the number of lint errors.
 
     **Expected output:**
 
     ```text
-    ddi.reference.integrity
+    ['Age']
     Lint errors: 0
     ```
 
     ??? success "Answer"
         ```python
-        doc.remove(q_age.identifier)
+        try:
+            doc.remove(q_age.identifier)
+        except ddi.ItemInUseError as error:
+            print([item.names[0].text for item in error.referrers])  # -> ['Age']
 
-        for finding in doc.lint():
-            if finding.severity == "error":
-                print(finding.rule_id)  # -> ddi.reference.integrity
-
-        v_age.question_references = [
-            ref for ref in v_age.question_references if ref.identifier != q_age.identifier
-        ]
+        doc.remove(q_age.identifier, references="remove")
         errors = [finding for finding in doc.lint() if finding.severity == "error"]
         print(f"Lint errors: {len(errors)}")  # -> Lint errors: 0
         ```
 
-        Removing the `Age` variable too (`doc.remove(v_age.identifier)`) is also a correct fix, if the variable means nothing without its question.
+        Removing the `Age` variable first (`doc.remove(v_age.identifier)`) is also a correct fix, if the variable means nothing without its question.
 
-5. **(O4)** The block below puts two mistakes in the income question. Run `doc.validate()` and print the number of issues and the context of the first one. Fix that cause, and validate again. Repeat until there are no issues, then save the document as `household-clean.xml`.
+5. **(O3)** Add the question "How tall are you?" and a variable `Height` for it. Your team keeps the question for a later wave, but the variable must no longer point at it. Take out the reference without removing the question, and print how many references were taken out and the number of questions.
+
+    **Expected output:**
+
+    ```text
+    References taken out: 1
+    Questions: 2
+    ```
+
+    ??? success "Answer"
+        ```python
+        q_height = doc.add_question(text="How tall are you?")
+        v_height = doc.add_variable(name="Height", question=q_height)
+
+        taken_out = doc.remove_references(q_height)
+        print(f"References taken out: {taken_out}")  # -> References taken out: 1
+        print(f"Questions: {len(doc.questions)}")  # -> Questions: 2
+        ```
+
+        `doc.remove(q_height, references="remove")` would also unlink the variable, but it removes the question too.
+
+6. **(O4)** The block below puts two mistakes in the income question. Run `doc.validate()` and print the number of issues and the context of the first one. Fix that cause, and validate again. Repeat until there are no issues, then save the document as `household-clean.xml`.
 
     ```python
     from ddi_l.models.base import InternationalString
@@ -442,7 +587,7 @@ Run `doc.lint()` as well, since validation does not see broken references
         matches, and `doc.find()` returns `None` rather than raising an
         error.
 
-???+ question "Question 4 (O3): You remove a question that a variable refers to. doc.validate() returns an empty list. Is the document ready to share?"
+???+ question "Question 4 (O3): You remove a question that a variable refers to, with references='keep'. doc.validate() returns an empty list. Is the document ready to share?"
     **A.** Yes. An empty list means there is nothing to fix.
 
     **B.** No. `doc.lint()` reports `ddi.reference.integrity`: the variable
@@ -457,7 +602,35 @@ Run `doc.lint()` as well, since validation does not see broken references
         not whether each reference finds its target. Lint does. `doc.save()`
         warns about the broken reference but keeps it.
 
-???+ question "Question 5 (O4): Validation reports this issue. Which fix is right?"
+???+ question "Question 5 (O3): A variable refers to a question you want to keep, but the variable should no longer point at it. Which call?"
+    **A.** `doc.remove(question, references="keep")`
+
+    **B.** `doc.remove_references(question)`
+
+    **C.** `doc.remove(question, references="remove")`
+
+    **D.** `doc.referrers(question)`
+
+    ??? success "Answer"
+        **B.** It takes the references out and keeps the question. A and C
+        remove the question. D only lists the items that refer to it.
+
+???+ question "Question 6 (O3): A code uses the category Yes. Why does doc.remove(yes, references='remove') still raise ItemInUseError?"
+    **A.** `references="remove"` only works on questions.
+
+    **B.** The DDI schema requires every code to name its category, so that
+    reference cannot be taken out; nothing is changed.
+
+    **C.** The category is removed, but the error warns about the code.
+
+    **D.** A category can never be removed.
+
+    ??? success "Answer"
+        **B.** Taking the reference out would make the document fail the
+        schema, so `remove()` changes nothing and says why. Remove or change
+        the code (or its code list) first; then the category can go.
+
+???+ question "Question 7 (O4): Validation reports this issue. Which fix is right?"
     ```text
     attribute {http://www.w3.org/XML/1998/namespace}lang='en_US': value doesn't match any pattern of ['[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*']
     <d:Text> How old are you?
@@ -477,7 +650,7 @@ Run `doc.lint()` as well, since validation does not see broken references
         text holds it. Removing the question (B) loses data to hide the
         problem; C and D do not change the tag.
 
-???+ question "Question 6 (O4): Validation reports this issue on a question's version. Which value passes?"
+???+ question "Question 8 (O4): Validation reports this issue on a question's version. Which value passes?"
     ```text
     value doesn't match any pattern of ['[0-9]+(\\.[0-9]+)*']
     <r:Version> 1.a
@@ -523,7 +696,8 @@ controlled vocabulary.
 
 - [ ] I can add, read and remove custom properties on a DDI item. (O1)
 - [ ] I can find an item by its identifier and say what `doc.find()` returns when nothing matches. (O2)
-- [ ] I can remove an item and fix the broken reference that `doc.lint()` reports. (O3)
+- [ ] I can remove an item, or only the references to it, and choose with `references=` what happens to the references other items hold to it. (O3)
+- [ ] I can say why a reference the schema requires (a code's category) stops a removal, and what to remove first. (O3)
 - [ ] I can read a validation issue, fix its cause, and validate again until the list is empty. (O4)
 
 ---
@@ -531,7 +705,7 @@ controlled vocabulary.
 !!! tip "Instructor notes"
     - Properties are the most flexible part of the API. Emphasize that they are for team-specific metadata that DDI does not have a built-in field for.
     - The `find()` and `remove()` methods work with identifiers, not names. Remind learners to save the identifier when they create an item.
-    - The validate-fix-validate loop is a professional habit. Compare it to spell-checking a document before sending it. Exercise 5 shows why step 4 matters: the second mistake only appears after the first is fixed.
+    - The validate-fix-validate loop is a professional habit. Compare it to spell-checking a document before sending it. Exercise 6 shows why step 4 matters: the second mistake only appears after the first is fixed.
     - Common mistake: learners forget that `properties` is a property (no parentheses), while `get_property()` and `set_property()` are methods (with parentheses).
     - Have learners skip the reference fix in Exercise 4 once and save: the `DDIReferenceWarning` makes the point that removing an item can break another.
     - This module builds on earlier ones. Module 12 already used `set_property()` to tag linkage keys; Module 3 introduced `doc.validate()` and `doc.lint()`, and Module 7 runs them from the command line. For a closing mini-project, have learners build a document with questions and variables (Modules 3 and 4), concepts (Module 5), code lists (Module 9) and properties, then validate, fix and save it.

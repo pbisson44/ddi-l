@@ -55,7 +55,7 @@ Run these before opening a pull request:
 uv run ruff format --check .   # Formatting
 uv run ruff check .            # Linting (includes Google-style docstrings)
 uv run mypy src tests          # Type checking (blocking in CI)
-uv run pytest                  # Tests (target: 90% coverage)
+uv run pytest                  # Tests, Gherkin scenarios, 93% line+branch coverage
 uvx pip-audit --strict         # Dependency vulnerability scan
 git diff --exit-code           # A test run must not modify tracked files
 ```
@@ -70,10 +70,16 @@ keeps CI reproducible, so bump it deliberately, in its own commit.
 The Makefile also provides:
 
 ```bash
+make qa                        # The checks above, then the quality metrics
 make release-check             # Build distributions and verify packaging
 make docs-build                # Build docs with strict mode
 make docs-serve                # Live preview server
 ```
+
+[Quality assurance](quality.en.md) says what each gate is for, the naming
+conventions `tests/test_naming_conventions.py` enforces, how to write a
+Gherkin scenario (`tests/features/`), and the quality metrics with their
+thresholds.
 
 `make release-check` is the gate that matters before a release. It builds both
 distributions, asserts the bundled XSDs and example files are present, asserts
@@ -93,12 +99,12 @@ uv run mutmut show <mutant-name>        # the diff for one survivor
 uv run mutmut run <mutant-name>         # re-check one after adding a test
 ```
 
-**Scope.** `[tool.mutmut]` in `pyproject.toml` lists seventeen modules with real
+**Scope.** `[tool.mutmut]` in `pyproject.toml` lists eighteen modules with real
 branching: lint, the fact base its rules share and what incremental lint
 keeps, the Colectica rules, the condition reader and editor, the spec
 language with its evaluator and solver encoding, conformance with its
-instrument index, the reachability of a flow, validation, I/O and
-conversion. Not the generated models, whose mutants are almost all equivalent.
+instrument index, the reachability of a flow, validation, I/O, conversion,
+and the split of a document into one item per fragment. Not the generated models, whose mutants are almost all equivalent.
 
 **The gate.** `tests/mutation_baseline.txt` lists the known survivors.
 `scripts/check_mutation.py` fails when a mutant survives that the list does
@@ -134,7 +140,10 @@ the entries still there, and read the diff of the baseline.
   `RUF`, and `D` (Google docstrings) rule sets.
 - **Type hints**: `mypy` on `src/` and `tests/`, blocking in CI.
 - **Docstrings**: Google style with `Args:`, `Returns:`, `Raises:` sections.
-- **Tests**: `pytest` with `pytest-cov`. Coverage target is 90%.
+- **Tests**: `pytest` with `pytest-cov`, `hypothesis` and `pytest-bdd`.
+  Coverage gate: 93% of lines and branches together.
+- **Names**: public, package-internal or module-private, as
+  [Quality assurance](quality.en.md#naming-conventions) defines them.
 - **Imports**: Ruff's isort integration handles ordering.
 
 ## XSD-driven codegen pipeline
@@ -440,7 +449,7 @@ under its content digest (`ddi_l/_incremental.py`), so a later call reads
 again only what changed. A reader passed to `per_element` or `per_chunk`
 must depend on the element alone. A rule in `_PER_ITEM`
 (`ddi_l/colectica_lint.py`) must report about an item from that item alone,
-through `_Context.finding`. `tests/test_incremental.py` checks, after random
+through `LintContext.finding`. `tests/test_incremental.py` checks, after random
 edits, that each run reports what a run that reads everything reports.
 
 There is a real difference in how stdlib and lxml resolve prefixes that is

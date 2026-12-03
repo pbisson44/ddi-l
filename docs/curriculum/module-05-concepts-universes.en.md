@@ -18,7 +18,7 @@ description: >-
 
 **Time:** 30 min self-paced / 40 min instructor-led.
 
-**New in this module:** `doc.add_concept()`, `doc.add_universe()`, the `concept=` argument of `doc.add_variable()`, `doc.concepts`, `doc.universes`, `concept_references`, `names[0].text`.
+**New in this module:** `doc.add_concept()`, `doc.add_universe()`, the `concept=` and `universe=` arguments of `doc.add_variable()`, `doc.concepts`, `doc.universes`, `concept_references`, `names[0].text`.
 
 ---
 
@@ -110,6 +110,17 @@ print(age.concept_references[0].identifier == demo.identifier)  # -> True
 ```
 
 A variable added without `concept=` has an empty `concept_references` list.
+
+`universe=` links a variable to the universe it describes the same way, and
+two other helpers take a link too: `doc.add_question(concept=)` for the concept
+a question measures, and `doc.add_universe(concept=)` for the concept that
+defines a universe.
+
+```python
+adults = doc.universes[0]
+height = doc.add_variable(name="Height", concept=demo, universe=adults)
+print(height.universe_references[0].identifier == adults.identifier)  # -> True
+```
 
 ## 6. List concepts and universes
 
@@ -340,7 +351,8 @@ Universes:
 
     ??? success "Answer"
         **B.** Pass the concept with `concept=` when you call
-        `doc.add_variable()`. The other calls do not exist.
+        `doc.add_variable()`. A links the variable to a universe, not to a
+        concept, and the calls in C and D do not exist.
 
 ???+ question "Question 5 (O4): Which loop prints the name of every universe?"
     **A.** `for u in doc.universes: print(u)`

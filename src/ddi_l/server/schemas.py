@@ -533,6 +533,7 @@ ENDPOINTS: dict[str, str] = {
     "lint": "POST /v1/lint",
     "to_json": "POST /v1/convert/json",
     "to_jsonld": "POST /v1/convert/jsonld",
+    "to_fragment": "POST /v1/convert/fragment",
     "to_xml": "POST /v1/convert/xml",
     "roundtrip": "POST /v1/roundtrip",
     "tables": "/v1/tables",

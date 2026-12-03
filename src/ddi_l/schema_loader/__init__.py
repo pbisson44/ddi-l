@@ -34,9 +34,9 @@ from ._validation import (
 from ._validation import (
     SchemaValidationError,
     SchemaValidationIssue,
-    _clear_known_type_name_cache,
     get_available_validation_backends,
     get_validation_backend,
+    reset_known_type_names,
     set_validation_backend,
     validate,
     validation_backend,
@@ -45,12 +45,12 @@ from ._validation import (
 
 def clear_known_type_name_cache() -> None:
     """Reset the cached maintainable type names used during validation."""
-    _clear_known_type_name_cache()
+    reset_known_type_names()
 
 
 def _invalidate_cache_on_register(_cls: type) -> None:
     """Callback to clear the known type name cache when new types are registered."""
-    _clear_known_type_name_cache()
+    reset_known_type_names()
 
 
 _Registry.on_register(_invalidate_cache_on_register)

@@ -1,4 +1,4 @@
-.PHONY: example release-check docs-build docs-serve mutation
+.PHONY: example release-check docs-build docs-serve mutation qa metrics
 
 example:
 	python -m ddi_l.examples.build_and_validate --refresh \
@@ -27,3 +27,16 @@ docs-serve:
 mutation:
 	mutmut run
 	python scripts/check_mutation.py
+
+# Every per-PR gate in one go (docs/quality.en.md, "Before you open a pull
+# request"), ending with the quality metrics checked against their floors.
+qa:
+	python -m ruff format --check .
+	python -m ruff check .
+	python -m mypy src tests
+	python -m pytest -m "not docs" --cov-report=json:coverage.json
+	python scripts/quality_metrics.py --coverage coverage.json --check
+
+# The metrics report alone, from the coverage of the last `make qa`.
+metrics:
+	python scripts/quality_metrics.py --coverage coverage.json

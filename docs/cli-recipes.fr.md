@@ -237,6 +237,35 @@ programmes selon vos besoins. Associez-le à `jq` ou à des outils similaires po
 extraire des sections spécifiques lors de la préparation de paquets de
 relecture.
 
+## Confier une étude à Colectica avec `ddi to-fragment`
+
+Colectica Designer et Repository échangent le DDI 3.3 sous forme de
+`FragmentInstance`, un élément par `<Fragment>`. `ddi to-fragment` écrit un
+`DDIInstance` de cette façon : l'étude, sa collecte de données et son produit
+logique, chaque schéma, question et variable dans son propre fragment, avec une
+référence là où un élément en contenait un autre. Les identifiants et les
+versions sont conservés ; le `DDIInstance` autour de l'étude est laissé de
+côté.
+
+```bash
+ddi to-fragment menages.xml -o menages-fragment.xml
+ddi validate menages-fragment.xml
+```
+
+- `--validate` vérifie d'abord la source selon le schéma, et n'écrit rien si
+  elle n'est pas valide.
+- `--version-date 2026-01-31T00:00:00.0000000Z` fixe le `versionDate` donné
+  aux éléments qui n'en ont pas, pour une sortie qui ne change pas d'une
+  exécution à l'autre.
+- `--no-colectica-attributes` omet les `isUniversallyUnique`, `versionDate`
+  et `r:URN` que Colectica écrit sur chaque élément.
+- Plusieurs fichiers et `-o <dossier>` convertissent un lot, un fichier
+  chacun.
+
+Seul le DDI 3.3 se convertit ; un fichier DDI 3.1 ou 3.2 est signalé en une
+ligne et la commande renvoie `1`. Voir
+[Convertir une étude en fragments](colectica.fr.md#convertir-une-etude-en-fragments).
+
 ## Intégrer le CLI dans une chaîne CI
 
 Considérez la validation et la conversion comme des tests de non-régression en

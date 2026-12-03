@@ -55,6 +55,7 @@ _LAZY_ATTRIBUTES: dict[str, tuple[str, str]] = {
     "DDIReferenceWarning": (".exceptions", "DDIReferenceWarning"),
     "DuplicateIdentifierError": (".exceptions", "DuplicateIdentifierError"),
     "ErrorLocation": (".exceptions", "ErrorLocation"),
+    "ItemInUseError": (".exceptions", "ItemInUseError"),
     "ModelBuildError": (".exceptions", "ModelBuildError"),
     "ModelValidationError": (".exceptions", "ModelValidationError"),
     # I/O
@@ -96,6 +97,7 @@ __all__ = [
     "DuplicateIdentifierError",
     "ErrorLocation",
     "InternationalString",
+    "ItemInUseError",
     "LogicalProduct",
     "MaintainableBase",
     "ModelBuildError",
@@ -180,6 +182,7 @@ if TYPE_CHECKING:
         DDIWriteError,
         DuplicateIdentifierError,
         ErrorLocation,
+        ItemInUseError,
         ModelBuildError,
         ModelValidationError,
     )

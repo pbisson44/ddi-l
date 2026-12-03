@@ -466,19 +466,19 @@ class _ColecticaProfile(_DefaultProfile):
     """Colectica's layout, for new elements in a ``FragmentInstance``."""
 
     def __init__(self, root: Element) -> None:
-        from .colectica import _INDENT, _Writer
+        from .colectica import INDENT_UNIT, ColecticaWriter
         from .constants import get_namespace_set
         from .schema_loader._versions import (
             detect_version_from_element,
             normalize_version,
         )
 
-        super().__init__("\n", _INDENT)
+        super().__init__("\n", INDENT_UNIT)
         version = normalize_version(detect_version_from_element(root))
         namespaces = get_namespace_set(version)
         self._reusable = namespaces["REUSABLE_NS"]
         self._fragment = f"{{{namespaces['INSTANCE_NS']}}}Fragment"
-        self._writer = _Writer(
+        self._writer = ColecticaWriter(
             instance_ns=namespaces["INSTANCE_NS"],
             reusable_ns=self._reusable,
             version=version,
@@ -502,7 +502,7 @@ class _ColecticaProfile(_DefaultProfile):
         return "\n" + self.indent * self._level(depth)
 
     def text(self, value: str) -> str:
-        from .colectica import _escape_text as colectica_text
+        from .colectica import escape_text as colectica_text
 
         return colectica_text(value)
 
@@ -534,7 +534,7 @@ class _ColecticaProfile(_DefaultProfile):
 # ---- Writing ------------------------------------------------------------------
 
 
-class _Writer:
+class ColecticaWriter:
     def __init__(
         self,
         table: _Table,
@@ -739,7 +739,7 @@ def write(
         elements = list(root.iter())
         found = _digests(root)
         digest = lambda element: found[id(element)]  # noqa: E731
-    writer = _Writer(table, profile, digest)
+    writer = ColecticaWriter(table, profile, digest)
     out: list[str | bytes] = []
     hint = 0 if table.element(0).tag == root.tag else None
     writer.write(root, hint, 0, {"xml": XML_NS}, out)

@@ -552,7 +552,7 @@ def _check_which(which: str | None) -> None:
         )
 
 
-def _command_holder(element: Element, which: str | None = None) -> Element | None:
+def find_command_holder(element: Element, which: str | None = None) -> Element | None:
     """The child of ``element`` holding its command (``which`` names it).
 
     Raises:
@@ -588,7 +588,7 @@ def _first_command(element: Element, which: str | None = None) -> Element | None
         if which is not None and which != local:
             raise ValueError(f"which={which!r} names another holder than this {local}.")
         return element.find(command_tag)
-    holder = _command_holder(element, which)
+    holder = find_command_holder(element, which)
     return None if holder is None else holder.find(command_tag)
 
 
@@ -673,7 +673,7 @@ def write_condition(
 # ---- Rendering against a document -------------------------------------------
 
 
-def _parse_urn(urn: str) -> tuple[str, str] | None:
+def parse_urn(urn: str) -> tuple[str, str] | None:
     """``(agency, id)`` from ``urn:ddi:agency:id:version``."""
     parts = urn.split(":")
     if len(parts) >= 5 and parts[0].lower() == "urn" and parts[1].lower() == "ddi":
@@ -681,12 +681,12 @@ def _parse_urn(urn: str) -> tuple[str, str] | None:
     return None
 
 
-def _version_rank(version: str) -> tuple[int, ...]:
+def version_rank(version: str) -> tuple[int, ...]:
     """Sort key for a DDI version string (``"1.10"`` after ``"1.9"``)."""
     return tuple(int(part) if part.isdigit() else -1 for part in version.split("."))
 
 
-class _Lookup:
+class Lookup:
     """Identifiables, their owners and the bindings of one document."""
 
     def __init__(self, root: Element) -> None:
@@ -718,7 +718,7 @@ class _Lookup:
                 identifier = element.findtext(id_tag)
                 if agency and identifier:
                     key = (agency, identifier)
-                    rank = _version_rank(element.findtext(version_tag) or "")
+                    rank = version_rank(element.findtext(version_tag) or "")
                     if key not in ranks or rank > ranks[key]:
                         ranks[key] = rank
                         self.items[key] = element
@@ -734,7 +734,7 @@ class _Lookup:
                     target_key = self._key(target)
                     if source_key and target_key:
                         holder = None if owner is None else self._key(owner)
-                        rank = _version_rank(
+                        rank = version_rank(
                             "" if owner is None else owner.findtext(version_tag) or ""
                         )
                         bindings.append((holder, rank, target_key, source_key))
@@ -797,7 +797,7 @@ class _Lookup:
 
     def code(self, urn: str) -> tuple[str, str | None]:
         """A code's value and its category's label, for a code URN."""
-        key = _parse_urn(urn)
+        key = parse_urn(urn)
         code = None if key is None else self.items.get(key)
         if code is None:
             return urn, None
@@ -840,18 +840,18 @@ def _root_of(doc: Any) -> Element:
     return doc.root if hasattr(doc, "root") else doc
 
 
-def _subject_names(statement: Statement, doc: Any) -> tuple[str | None, str | None]:
+def subject_names(statement: Statement, doc: Any) -> tuple[str | None, str | None]:
     """The bound question's name and the parameter alias for a subject."""
-    lookup = doc if isinstance(doc, _Lookup) else _Lookup(_root_of(doc))
-    key = _parse_urn(statement.subject)
+    lookup = doc if isinstance(doc, Lookup) else Lookup(_root_of(doc))
+    key = parse_urn(statement.subject)
     if key is None:
         return None, None
     return lookup.question_name(key), lookup.alias(key)
 
 
-def _render_statement(statement: Statement, lookup: _Lookup) -> str:
-    question, alias = _subject_names(statement, lookup)
-    key = _parse_urn(statement.subject)
+def _render_statement(statement: Statement, lookup: Lookup) -> str:
+    question, alias = subject_names(statement, lookup)
+    key = parse_urn(statement.subject)
     subject = question or alias or (key[1][:8] if key else statement.subject)
     operator = _OPERATOR_TEXT.get(
         statement.operator, f"<operator {int(statement.operator)}>"
@@ -881,7 +881,7 @@ def render_synopsis(condition: Condition, doc: Any) -> str:
         doc: The fragment or document holding the condition's subjects and
             codes (anything with a ``root``, or a root element).
     """
-    lookup = doc if isinstance(doc, _Lookup) else _Lookup(_root_of(doc))
+    lookup = doc if isinstance(doc, Lookup) else Lookup(_root_of(doc))
     parts: list[str] = []
     groups = [group for group in condition.logic_groups]
     for index, group in enumerate(groups):
@@ -950,7 +950,7 @@ def _find_item(root: Element, identifier: str) -> Element | None:
         if not isinstance(element.tag, str) or element.tag.endswith("Reference"):
             continue
         if element.findtext(id_tag) == identifier:
-            rank = _version_rank(element.findtext(version_tag) or "")
+            rank = version_rank(element.findtext(version_tag) or "")
             if best is None or rank > best_rank:
                 best, best_rank = element, rank
     return best
@@ -959,7 +959,7 @@ def _find_item(root: Element, identifier: str) -> Element | None:
 def _descriptions(item: Element) -> dict[str, str]:
     """The ``r:Description`` of the element holding an item's condition."""
     reusable = _reusable(item)
-    holder = _command_holder(item)
+    holder = find_command_holder(item)
     description = None if holder is None else holder.find(qn(reusable, "Description"))
     if description is None:
         return {}
@@ -972,13 +972,13 @@ def _descriptions(item: Element) -> dict[str, str]:
     return found
 
 
-def _used_inputs(
+def used_input_aliases(
     condition: AnyCondition | None,
     inputs: list[tuple[tuple[str, str] | None, str]],
 ) -> set[tuple[str, str] | None]:
     """The inputs (keys) a condition tests: its subjects, or aliases it names."""
     if isinstance(condition, Condition):
-        return {_parse_urn(statement.subject) for statement in condition.statements}
+        return {parse_urn(statement.subject) for statement in condition.statements}
     if isinstance(condition, NativeCondition):
         return {
             key
@@ -1005,7 +1005,7 @@ def explain_condition(doc: Any, identifier: str) -> ConditionExplanation:
     if item is None:
         raise KeyError(f"No item with ID {identifier!r}.")
     reusable = _reusable(item)
-    lookup = _Lookup(root)
+    lookup = Lookup(root)
     item_type = item.tag.rsplit("}", 1)[-1]
     inputs: list[tuple[tuple[str, str] | None, str]] = []
     for parameter in item.findall(qn(reusable, "InParameter")):
@@ -1035,7 +1035,7 @@ def explain_condition(doc: Any, identifier: str) -> ConditionExplanation:
         language, stored = condition.language, condition.synopsis
         rendered = render_synopsis(condition, lookup)
         for statement in condition.statements:
-            question, subject_alias = _subject_names(statement, lookup)
+            question, subject_alias = subject_names(statement, lookup)
             names = [name for name in (question, subject_alias) if name]
             if (
                 stored is not None
@@ -1051,7 +1051,7 @@ def explain_condition(doc: Any, identifier: str) -> ConditionExplanation:
         rendered = ", ".join(entry.name for entry in condition.fields)
     elif isinstance(condition, NativeCondition):
         language, rendered = condition.language, condition.text
-    used |= _used_inputs(condition, inputs)
+    used |= used_input_aliases(condition, inputs)
     # An ElseIf declares no inputs of its own: it tests the IfThenElse's. A
     # Loop's InitialValue and StepValue may use its inputs too.
     others = [
@@ -1059,7 +1059,7 @@ def explain_condition(doc: Any, identifier: str) -> ConditionExplanation:
         for number, command in enumerate(_else_if_commands(item), 1)
     ]
     for which in ("InitialValue", "StepValue"):
-        holder = _command_holder(item, which)
+        holder = find_command_holder(item, which)
         command = None if holder is None else holder.find(qn(reusable, "Command"))
         if command is not None:
             others.append((which, command))
@@ -1074,7 +1074,7 @@ def explain_condition(doc: Any, identifier: str) -> ConditionExplanation:
             error = error or f"{where}: {failure}"
             continue
         unknown = unknown or isinstance(other, DataLookup)
-        used |= _used_inputs(other, inputs)
+        used |= used_input_aliases(other, inputs)
 
     return ConditionExplanation(
         item_type=item_type,

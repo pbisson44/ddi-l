@@ -18,7 +18,7 @@ description: >-
 
 **Durée :** 30 min en autonomie / 40 min avec instructeur.
 
-**Nouveau dans ce module :** `doc.add_concept()`, `doc.add_universe()`, l'argument `concept=` de `doc.add_variable()`, `doc.concepts`, `doc.universes`, `concept_references`, `names[0].text`.
+**Nouveau dans ce module :** `doc.add_concept()`, `doc.add_universe()`, les arguments `concept=` et `universe=` de `doc.add_variable()`, `doc.concepts`, `doc.universes`, `concept_references`, `names[0].text`.
 
 ---
 
@@ -110,6 +110,17 @@ print(age.concept_references[0].identifier == demo.identifier)  # -> True
 ```
 
 Une variable ajoutée sans `concept=` a une liste `concept_references` vide.
+
+`universe=` lie de la même façon une variable à l'univers qu'elle décrit, et
+deux autres fonctions acceptent aussi un lien : `doc.add_question(concept=)`
+pour le concept que mesure une question, et `doc.add_universe(concept=)` pour
+le concept qui définit un univers.
+
+```python
+adults = doc.universes[0]
+height = doc.add_variable(name="Height", concept=demo, universe=adults)
+print(height.universe_references[0].identifier == adults.identifier)  # -> True
+```
 
 ## 6. Lister les concepts et les univers
 
@@ -340,7 +351,8 @@ Universes:
 
     ??? success "Réponse"
         **B.** Passez le concept avec `concept=` quand vous appelez
-        `doc.add_variable()`. Les autres appels n'existent pas.
+        `doc.add_variable()`. A lie la variable à un univers, pas à un
+        concept, et les appels de C et D n'existent pas.
 
 ???+ question "Question 5 (O4) : Quelle boucle affiche le nom de chaque univers ?"
     **A.** `for u in doc.universes: print(u)`

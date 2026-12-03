@@ -33,31 +33,31 @@ from .colectica_logic import (
     Condition,
     ConditionFormatError,
     DataLookup,
+    Lookup,
     NativeCondition,
     Operator,
     Statement,
     StmtBool,
-    _command_holder,
-    _Lookup,
-    _parse_urn,
-    _subject_names,
-    _used_inputs,
+    find_command_holder,
     parse_command,
+    parse_urn,
     render_synopsis,
+    subject_names,
+    used_input_aliases,
 )
 from .colectica_logic import (
-    _version_rank as _rank,
+    version_rank as _rank,
 )
 from .lint import (
-    _REGISTRY,
     COLECTICA_QUESTIONNAIRE_PROFILE,
+    RULE_REGISTRY,
     LintFinding,
     LintTarget,
-    _element_path,
-    _is_fragment_instance,
-    _language_range_matches,
-    _namespaces,
+    declared_namespaces,
+    element_path,
     get_lint_configuration,
+    is_fragment_instance,
+    language_range_matches,
     register_profile,
     register_rule,
 )
@@ -96,16 +96,16 @@ def _code_only(text: str, *, keep_strings: bool = False) -> str:
     return _STRING_OR_COMMENT.sub(blank, text)
 
 
-def _local(tag: object) -> str:
+def local_name(tag: object) -> str:
     return tag.rsplit("}", 1)[-1] if isinstance(tag, str) else ""
 
 
 def _attribute(item: Element, key: str) -> str | None:
     """The value of the item's ``r:UserAttributePair`` with ``key``, if any."""
     for pair in item:
-        if _local(pair.tag) != "UserAttributePair":
+        if local_name(pair.tag) != "UserAttributePair":
             continue
-        parts = {_local(child.tag): (child.text or "").strip() for child in pair}
+        parts = {local_name(child.tag): (child.text or "").strip() for child in pair}
         if parts.get("AttributeKey") == key:
             return parts.get("AttributeValue")
     return None
@@ -130,7 +130,7 @@ def _language_of(node: Element, inherited: str | None) -> str | None:
     return node.get(XML_LANG) or node.get("audienceLanguage") or inherited
 
 
-def _texts(element: Element) -> Iterator[tuple[Element, str, str]]:
+def element_texts(element: Element) -> Iterator[tuple[Element, str, str]]:
     """Text in a language under ``element``: (node, text, language).
 
     A node's language is its ``xml:lang``, else an ``audienceLanguage``, else
@@ -150,7 +150,7 @@ def _texts(element: Element) -> Iterator[tuple[Element, str, str]]:
 
 
 @dataclass
-class _Context:
+class LintContext:
     """One pass over a document: its items, their latest versions and names."""
 
     document: LintTarget
@@ -178,7 +178,7 @@ class _Context:
     def name(self, element: Element) -> str | None:
         """An item's name: a *Name, its label, or a parameter's alias."""
         for child in element:
-            if _local(child.tag).endswith("Name"):
+            if local_name(child.tag).endswith("Name"):
                 text = next(
                     (
                         (node.text or "").strip()
@@ -191,7 +191,7 @@ class _Context:
                     return _first(text, 60)
         label = element.find(self.r("Label"))
         first_label = (
-            next((text for _, text, _ in _texts(label)), "")
+            next((text for _, text, _ in element_texts(label)), "")
             if label is not None
             else ""
         )
@@ -205,12 +205,12 @@ class _Context:
     def describe(self, element: Element) -> str:
         """``Type shortid (name)``, the way findings name an item."""
         name = self.name(element)
-        text = f"{_local(element.tag)} {self.short_id(element)}".rstrip()
+        text = f"{local_name(element.tag)} {self.short_id(element)}".rstrip()
         return f"{text} ({name})" if name else text
 
-    def lookup(self) -> _Lookup:
+    def lookup(self) -> Lookup:
         root = self.document.root
-        return shared("lookup", root, lambda: _Lookup(root))
+        return shared("lookup", root, lambda: Lookup(root))
 
     def resolve(self, reference: Element) -> Element | None:
         agency = reference.findtext(self.r("Agency"))
@@ -221,7 +221,7 @@ class _Context:
 
     def items_of_type(self, *local_names: str) -> Iterator[Element]:
         for item in self.items:
-            if _local(item.tag) in local_names:
+            if local_name(item.tag) in local_names:
                 yield item
 
     def texts(self) -> Iterator[tuple[Element, Element, str, str]]:
@@ -235,7 +235,7 @@ class _Context:
         return [
             (item, node, text, language)
             for item in self.items
-            for node, text, language in _texts(item)
+            for node, text, language in element_texts(item)
         ]
 
     def finding(
@@ -245,7 +245,7 @@ class _Context:
             rule_id=rule_id,
             message=message,
             severity=severity,
-            location=_element_path(element),
+            location=element_path(element),
         )
         record = recorder()
         if record is not None:
@@ -258,12 +258,12 @@ def _context_items(
 ) -> tuple[str, list[Element], dict[tuple[str, str], Element]]:
     """The reusable namespace, the items to lint, and the latest of each key."""
     root = document.root
-    reusable = _namespaces(root)["REUSABLE_NS"]
+    reusable = declared_namespaces(root)["REUSABLE_NS"]
     agency_tag = qn(reusable, "Agency")
     id_tag = qn(reusable, "ID")
     version_tag = qn(reusable, "Version")
     items: list[Element]
-    if _is_fragment_instance(document):
+    if is_fragment_instance(document):
         items = list(document.iter_fragment_payloads())  # type: ignore[union-attr]
     else:
         # In a DDIInstance, items nest inside schemes and studies: lint the
@@ -302,7 +302,7 @@ def _innermost_items(root: Element) -> list[Element]:
     holds_item: set[int] = set()
     # Reversed document order reaches every element after all it contains.
     for element in reversed(order):
-        if id(element) in holds_item or _local(element.tag) in _ITEM_TYPES:
+        if id(element) in holds_item or local_name(element.tag) in _ITEM_TYPES:
             parent = parent_of.get(id(element))
             if parent is not None:
                 holds_item.add(id(parent))
@@ -310,7 +310,7 @@ def _innermost_items(root: Element) -> list[Element]:
         element
         for element in order
         if element is not root
-        and _local(element.tag) in _ITEM_TYPES
+        and local_name(element.tag) in _ITEM_TYPES
         and id(element) not in holds_item
     ]
 
@@ -334,13 +334,13 @@ class _Command(NamedTuple):
     error: str | None
     branch: str
 
-    def where(self, context: _Context) -> str:
+    def where(self, context: LintContext) -> str:
         """The item, and the branch when the condition is an ``ElseIf``'s."""
         described = context.describe(self.item)
         return f"{described}, {self.branch}" if self.branch else described
 
 
-def _conditions(context: _Context, *local_names: str) -> Iterator[_Command]:
+def _conditions(context: LintContext, *local_names: str) -> Iterator[_Command]:
     """Each condition of the items: their own, then each ``ElseIf``'s in turn.
 
     A ``Loop``'s condition is its ``LoopWhile``; its ``InitialValue`` and
@@ -350,13 +350,13 @@ def _conditions(context: _Context, *local_names: str) -> Iterator[_Command]:
         yield from _item_conditions(context, item)
 
 
-def _item_conditions(context: _Context, item: Element) -> Iterator[_Command]:
+def _item_conditions(context: LintContext, item: Element) -> Iterator[_Command]:
     """`_conditions` of one item."""
     command_tag = context.r("Command")
-    holders = [("", _command_holder(item))]
-    branches = [child for child in item if _local(child.tag) == "ElseIf"]
+    holders = [("", find_command_holder(item))]
+    branches = [child for child in item if local_name(child.tag) == "ElseIf"]
     for number, branch in enumerate(branches, 1):
-        holders.append((f"ElseIf {number}", _command_holder(branch)))
+        holders.append((f"ElseIf {number}", find_command_holder(branch)))
     for label, holder in holders:
         command = None if holder is None else holder.find(command_tag)
         if holder is None or command is None:
@@ -380,13 +380,13 @@ def _parsed(
 
 
 def _description(
-    context: _Context, item: Element, holder: Element | None = None
+    context: LintContext, item: Element, holder: Element | None = None
 ) -> str:
     """The text of a condition's description, else the item's own description.
 
     ``holder`` is the element holding the condition; by default the item's.
     """
-    for element in (holder if holder is not None else _command_holder(item), item):
+    for element in (holder if holder is not None else find_command_holder(item), item):
         if element is None:
             continue
         description = element.find(context.r("Description"))
@@ -396,13 +396,13 @@ def _description(
 
 
 def _inputs(
-    context: _Context, item: Element
+    context: LintContext, item: Element
 ) -> list[tuple[tuple[str, str] | None, str]]:
     return _parameters(context, item, "InParameter")
 
 
 def _parameters(
-    context: _Context, item: Element, kind: str
+    context: LintContext, item: Element, kind: str
 ) -> list[tuple[tuple[str, str] | None, str]]:
     """Each ``kind`` parameter the item declares: its key and its alias."""
     found = []
@@ -425,7 +425,7 @@ def _check_shared_ids(document: LintTarget) -> Iterable[LintFinding]:
     so two items declare the same parameter; a binding to it is ambiguous.
     Versions of one item sharing their children is expected and not reported.
     """
-    context = _Context(document)
+    context = LintContext(document)
     parents: dict[tuple[str, str], dict[tuple[str, str], Element]] = {}
     first: dict[tuple[str, str], Element] = {}
     # What each item declares is read once while the item is unchanged.
@@ -448,13 +448,13 @@ def _check_shared_ids(document: LintTarget) -> Iterable[LintFinding]:
             "colectica.identifiable.shared-id",
             "error",
             node,
-            f"{_local(node.tag)} {key[1][:8]} is declared in {len(owners)} "
+            f"{local_name(node.tag)} {key[1][:8]} is declared in {len(owners)} "
             f"items: {names}.",
         )
 
 
 def _declarations(
-    context: _Context, item: Element
+    context: LintContext, item: Element
 ) -> Iterator[tuple[tuple[str, str], Element]]:
     """Each identifiable declared inside ``item``, with its key."""
     agency_tag, id_tag = context.r("Agency"), context.r("ID")
@@ -470,7 +470,7 @@ def _declarations(
 
 
 def _declared_identifiables(
-    context: _Context, item: Element
+    context: LintContext, item: Element
 ) -> tuple[tuple[str, str], list[tuple[str, str]]]:
     """``item``'s key and the key of each identifiable declared inside it."""
     agency_tag, id_tag = context.r("Agency"), context.r("ID")
@@ -479,7 +479,7 @@ def _declared_identifiables(
 
 
 def _first_declaration(
-    context: _Context, item: Element, key: tuple[str, str]
+    context: LintContext, item: Element, key: tuple[str, str]
 ) -> Element:
     """The first identifiable inside ``item`` with ``key``."""
     return next(node for found, node in _declarations(context, item) if found == key)
@@ -491,10 +491,10 @@ def _check_dangling_bindings(document: LintTarget) -> Iterable[LintFinding]:
     Late-bound references resolve to any version, so only a parameter
     missing at every version is reported.
     """
-    from .lint import _index_identifiable_items
+    from .lint import index_identifiable_items
 
-    context = _Context(document)
-    known = _index_identifiable_items(document).versions
+    context = LintContext(document)
+    known = index_identifiable_items(document).versions
     for item in context.items:
         for binding in item.iter(context.r("Binding")):
             for end in ("Source", "Target"):
@@ -523,7 +523,7 @@ def _check_malformed_conditions(document: LintTarget) -> Iterable[LintFinding]:
 
     ``Neutral`` and ``Blaise5DataLookup`` commands must hold valid JSON.
     """
-    context = _Context(document)
+    context = LintContext(document)
     for entry in _conditions(context, *_CONDITIONAL):
         if entry.error:
             yield context.finding(
@@ -542,7 +542,7 @@ def _check_empty_conditions(document: LintTarget) -> Iterable[LintFinding]:
     longer depends on the answers. The intended logic is often in the
     condition's description, quoted in the message.
     """
-    context = _Context(document)
+    context = LintContext(document)
     for entry in _conditions(context, *_CONDITIONAL):
         condition = entry.condition
         if isinstance(condition, Condition) and condition.is_empty:
@@ -608,7 +608,7 @@ def _check_unsatisfiable_conditions(document: LintTarget) -> Iterable[LintFindin
     value and ``Refused``, or two different ``EqualTo`` values. Such a group
     can never be true.
     """
-    context = _Context(document)
+    context = LintContext(document)
     lookup = None
     for entry in _conditions(context, *_CONDITIONAL):
         condition = entry.condition
@@ -630,8 +630,8 @@ def _check_unsatisfiable_conditions(document: LintTarget) -> Iterable[LintFindin
                     seen.setdefault(statement.subject, kind)
                 if clash is not None:
                     lookup = lookup or context.lookup()
-                    question, alias = _subject_names(clash, lookup)
-                    key = _parse_urn(clash.subject)
+                    question, alias = subject_names(clash, lookup)
+                    key = parse_urn(clash.subject)
                     subject = (
                         question or alias or (key[1][:8] if key else clash.subject)
                     )
@@ -659,7 +659,7 @@ def _check_native_conditions(document: LintTarget) -> Iterable[LintFinding]:
     outside a string or a ``{ comment }``, nor name in ``{{name}}`` anything
     but the item's parameters.
     """
-    context = _Context(document)
+    context = LintContext(document)
     for entry in _conditions(context, *_CONDITIONAL):
         condition = entry.condition
         if not isinstance(condition, NativeCondition):
@@ -669,7 +669,7 @@ def _check_native_conditions(document: LintTarget) -> Iterable[LintFinding]:
         text = condition.text
         code = _code_only(text)
         outputs: set[str] = set()
-        if _local(entry.item.tag) == "ComputationItem":
+        if local_name(entry.item.tag) == "ComputationItem":
             parameters = _parameters(context, entry.item, "OutParameter")
             outputs = {alias for _, alias in parameters}
         problems: list[str] = []
@@ -720,7 +720,7 @@ def _check_unused_inputs(document: LintTarget) -> Iterable[LintFinding]:
     binds onward, to what its branches hold. An item with an empty,
     unreadable or data-lookup condition in any branch is left alone.
     """
-    context = _Context(document)
+    context = LintContext(document)
     entries_by_item = groupby(
         _conditions(context, "IfThenElse"), key=lambda entry: id(entry.item)
     )
@@ -743,7 +743,7 @@ def _check_unused_inputs(document: LintTarget) -> Iterable[LintFinding]:
             continue
         used: set[tuple[str, str] | None] = set()
         for condition in conditions:
-            used |= _used_inputs(condition, inputs)
+            used |= used_input_aliases(condition, inputs)
         used |= _passed_on(context, main.item)
         unused = [alias for key, alias in inputs if key not in used]
         if unused:
@@ -759,7 +759,7 @@ def _check_unused_inputs(document: LintTarget) -> Iterable[LintFinding]:
             )
 
 
-def _passed_on(context: _Context, item: Element) -> set[tuple[str, str] | None]:
+def _passed_on(context: LintContext, item: Element) -> set[tuple[str, str] | None]:
     """Keys of the parameters ``item``'s own bindings take their value from."""
     keys: set[tuple[str, str] | None] = set()
     for binding in item.findall(context.r("Binding")):
@@ -781,7 +781,7 @@ def _check_stale_synopses(document: LintTarget) -> Iterable[LintFinding]:
     longer describes the logic. The message gives the synopsis rendered from
     the logic (see `ddi_l.colectica_logic.render_synopsis`).
     """
-    context = _Context(document)
+    context = LintContext(document)
     lookup = None
     for entry in _conditions(context, *_CONDITIONAL):
         condition = entry.condition
@@ -791,7 +791,7 @@ def _check_stale_synopses(document: LintTarget) -> Iterable[LintFinding]:
         stored = condition.synopsis or ""
         missing: list[str] = []
         for statement in condition.statements:
-            names = [name for name in _subject_names(statement, lookup) if name]
+            names = [name for name in subject_names(statement, lookup) if name]
             if names and not any(
                 re.search(rf"(?<![\w.]){re.escape(name)}(?![\w.])", stored)
                 for name in names
@@ -813,10 +813,10 @@ def _check_stale_synopses(document: LintTarget) -> Iterable[LintFinding]:
             )
 
 
-def _children(context: _Context, sequence: Element) -> list[Element]:
+def _children(context: LintContext, sequence: Element) -> list[Element]:
     found = []
     for reference in sequence:
-        if _local(reference.tag) == "ControlConstructReference":
+        if local_name(reference.tag) == "ControlConstructReference":
             target = context.resolve(reference)
             if target is not None:
                 found.append(target)
@@ -834,7 +834,7 @@ def _check_partial_gates(document: LintTarget) -> Iterable[LintFinding]:
     ``gate_description_patterns``): the gate probably should wrap the whole
     page.
     """
-    context = _Context(document)
+    context = LintContext(document)
     patterns = [
         re.compile(p) for p in get_lint_configuration().gate_description_patterns
     ]
@@ -843,21 +843,22 @@ def _check_partial_gates(document: LintTarget) -> Iterable[LintFinding]:
     for sequence in context.items_of_type("Sequence"):
         children = _children(context, sequence)
         for index, child in enumerate(children):
-            if _local(child.tag) != "IfThenElse" or index == len(children) - 1:
+            if local_name(child.tag) != "IfThenElse" or index == len(children) - 1:
                 continue
             if any(
-                _local(c.tag) in ("ElseConstructReference", "ElseIf") for c in child
+                local_name(c.tag) in ("ElseConstructReference", "ElseIf") for c in child
             ):
                 continue
             then = next(
-                (c for c in child if _local(c.tag) == "ThenConstructReference"), None
+                (c for c in child if local_name(c.tag) == "ThenConstructReference"),
+                None,
             )
             branch = None if then is None else context.resolve(then)
             if branch is None:
                 continue
             inside = (
                 _children(context, branch)
-                if _local(branch.tag) == "Sequence"
+                if local_name(branch.tag) == "Sequence"
                 else [branch]
             )
             if len(inside) != 1:
@@ -886,10 +887,10 @@ def _check_codedomain_without_codelist(document: LintTarget) -> Iterable[LintFin
 
     Grid cell domains included.
     """
-    context = _Context(document)
+    context = LintContext(document)
     for item in context.items:
         for domain in item.iter():
-            if _local(domain.tag) != "CodeDomain":
+            if local_name(domain.tag) != "CodeDomain":
                 continue
             if domain.find(context.r("CodeListReference")) is None:
                 yield context.finding(
@@ -902,7 +903,7 @@ def _check_codedomain_without_codelist(document: LintTarget) -> Iterable[LintFin
 
 def _domains(item: Element) -> Iterator[Element]:
     for node in item.iter():
-        local = _local(node.tag)
+        local = local_name(node.tag)
         if local.endswith("Domain") or local.endswith("DomainReference"):
             yield node
 
@@ -921,7 +922,7 @@ def _check_domain_label_mismatch(document: LintTarget) -> Iterable[LintFinding]:
     if not pattern_text:
         return
     pattern = re.compile(pattern_text)
-    context = _Context(document)
+    context = LintContext(document)
     for item in context.items_of_type("QuestionItem", "QuestionGrid"):
         aliases = " ".join(
             (p.findtext(context.r("Alias")) or "")
@@ -940,7 +941,7 @@ def _check_domain_label_mismatch(document: LintTarget) -> Iterable[LintFinding]:
                     if (node.text or "").strip()
                 )
         for child in item:
-            if _local(child.tag).endswith("Name"):
+            if local_name(child.tag).endswith("Name"):
                 texts.extend(
                     (node, node.text or "")
                     for node in child.iter()
@@ -990,17 +991,18 @@ def _check_domain_type_mismatch(document: LintTarget) -> Iterable[LintFinding]:
     (*Quel*...) without a date word, whose answer is a date; or one opening
     with *When* (*Quand*) whose answer is a code or text.
     """
-    context = _Context(document)
+    context = LintContext(document)
     for item in context.items_of_type("QuestionItem"):
         kinds = {
-            _local(domain.tag).removesuffix("Reference") for domain in _domains(item)
+            local_name(domain.tag).removesuffix("Reference")
+            for domain in _domains(item)
         }
         is_date = bool(kinds & {"DateTimeDomain"})
         is_code_or_text = bool(kinds & {"CodeDomain", "TextDomain"}) and not is_date
         if not (is_date or is_code_or_text):
             continue
-        questions = [c for c in item if _local(c.tag) == "QuestionText"]
-        texts = [entry for question in questions for entry in _texts(question)]
+        questions = [c for c in item if local_name(c.tag) == "QuestionText"]
+        texts = [entry for question in questions for entry in element_texts(question)]
         for node, raw, tag in texts:
             language = tag.split("-")[0].casefold()
             text = raw.strip()
@@ -1033,7 +1035,9 @@ def _check_domain_type_mismatch(document: LintTarget) -> Iterable[LintFinding]:
 
 
 def _languages(elements: Iterable[Element]) -> set[str]:
-    return {language for element in elements for _, _, language in _texts(element)}
+    return {
+        language for element in elements for _, _, language in element_texts(element)
+    }
 
 
 def _check_missing_languages(document: LintTarget) -> Iterable[LintFinding]:
@@ -1046,7 +1050,7 @@ def _check_missing_languages(document: LintTarget) -> Iterable[LintFinding]:
     required = get_lint_configuration().required_languages
     if not required:
         return
-    context = _Context(document)
+    context = LintContext(document)
 
     def check(
         item: Element, elements: list[Element], what: str, severity: str
@@ -1057,14 +1061,14 @@ def _check_missing_languages(document: LintTarget) -> Iterable[LintFinding]:
         absent = [
             language
             for language in required
-            if not any(_language_range_matches(language, tag) for tag in present)
+            if not any(language_range_matches(language, tag) for tag in present)
         ]
         # Text without a letter ("1914", "0-99") reads the same in every
         # language, so a missing translation of it is no defect.
         letters = any(
             re.search(r"[^\W\d_]", text)
             for element in elements
-            for _, text, _ in _texts(element)
+            for _, text, _ in element_texts(element)
         )
         if absent and letters:
             yield context.finding(
@@ -1075,11 +1079,11 @@ def _check_missing_languages(document: LintTarget) -> Iterable[LintFinding]:
             )
 
     for item in context.items:
-        local = _local(item.tag)
+        local = local_name(item.tag)
         children = [child for child in item if isinstance(child.tag, str)]
 
         def named(name: str, among: list[Element] = children) -> list[Element]:
-            return [child for child in among if _local(child.tag) == name]
+            return [child for child in among if local_name(child.tag) == name]
 
         yield from check(item, named("QuestionText"), "the question text", "error")
         if local == "StatementItem":
@@ -1093,7 +1097,7 @@ def _check_missing_languages(document: LintTarget) -> Iterable[LintFinding]:
                     item, [description], "the condition description", "info"
                 )
         for domain in _domains(item):
-            if _local(domain.tag) in ("NumericDomain", "TextDomain"):
+            if local_name(domain.tag) in ("NumericDomain", "TextDomain"):
                 yield from check(
                     item, named("Label", list(domain)), "the domain label", "error"
                 )
@@ -1104,7 +1108,7 @@ def _check_placeholders(document: LintTarget) -> Iterable[LintFinding]:
     patterns = [re.compile(p) for p in get_lint_configuration().placeholder_patterns]
     if not patterns:
         return
-    context = _Context(document)
+    context = LintContext(document)
     for item, node, text, language in context.texts():
         for pattern in patterns:
             for match in pattern.finditer(text):
@@ -1129,7 +1133,7 @@ def _check_ui_chrome(document: LintTarget) -> Iterable[LintFinding]:
     pattern = re.compile(
         "|".join(rf"(?<!\w){re.escape(token)}(?!\w)" for token in tokens), re.IGNORECASE
     )
-    context = _Context(document)
+    context = LintContext(document)
     for item, node, text, language in context.texts():
         found = sorted({match.group(0) for match in pattern.finditer(text)})
         if found:
@@ -1156,7 +1160,7 @@ def _pipe_problem(name: str, prefixes: tuple[str, ...]) -> str | None:
 def _check_malformed_pipes(document: LintTarget) -> Iterable[LintFinding]:
     """Report a ``#{...}`` pipe that is empty, holds white space, or is a prefix."""
     prefixes = get_lint_configuration().pipe_prefixes
-    context = _Context(document)
+    context = LintContext(document)
     for item, node, text, _ in context.texts():
         for match in _PIPE.finditer(text):
             problem = _pipe_problem(match.group(1), prefixes)
@@ -1170,7 +1174,7 @@ def _check_malformed_pipes(document: LintTarget) -> Iterable[LintFinding]:
 
 
 def _names_and_pipes(
-    context: _Context, item: Element
+    context: LintContext, item: Element
 ) -> tuple[set[str], list[tuple[Element, str]]]:
     """The names ``item`` declares, and the names it pipes.
 
@@ -1180,13 +1184,13 @@ def _names_and_pipes(
     for alias in item.iter(context.r("Alias")):
         if (alias.text or "").strip():
             names.add(alias.text.strip())  # type: ignore[union-attr]
-    if _local(item.tag) in _CONDITIONAL:
+    if local_name(item.tag) in _CONDITIONAL:
         for entry in _item_conditions(context, item):
             if isinstance(entry.condition, DataLookup):
                 names.update(field.name for field in entry.condition.fields)
     pipes = [
         (node, match.group(1))
-        for node, text, _ in _texts(item)
+        for node, text, _ in element_texts(item)
         for match in _PIPE.finditer(text)
     ]
     return names, pipes
@@ -1200,7 +1204,7 @@ def _check_undeclared_pipes(document: LintTarget) -> Iterable[LintFinding]:
     FILE``). ``pipe_suffixes`` are stripped first.
     """
     configuration = get_lint_configuration()
-    context = _Context(document)
+    context = LintContext(document)
     # What each item declares and pipes is read once while it is unchanged.
     read = _incremental.per_element(
         document, "names-and-pipes", context.items, partial(_names_and_pipes, context)
@@ -1228,7 +1232,7 @@ def _check_undeclared_pipes(document: LintTarget) -> Iterable[LintFinding]:
 # ---- Data lookups and aliases ------------------------------------------------------
 
 
-def _lookups(context: _Context) -> Iterator[tuple[Element, Element, DataLookup]]:
+def _lookups(context: LintContext) -> Iterator[tuple[Element, Element, DataLookup]]:
     for entry in _conditions(context, *_CONDITIONAL):
         if isinstance(entry.condition, DataLookup):
             yield entry.item, entry.command, entry.condition
@@ -1236,7 +1240,7 @@ def _lookups(context: _Context) -> Iterator[tuple[Element, Element, DataLookup]]
 
 def _check_duplicate_lookup_fields(document: LintTarget) -> Iterable[LintFinding]:
     """Report a name listed twice in one data lookup's fields."""
-    context = _Context(document)
+    context = LintContext(document)
     for item, command, lookup in _lookups(context):
         counts = Counter(entry.name for entry in lookup.fields)
         for name, count in counts.items():
@@ -1258,7 +1262,7 @@ def _check_suspicious_lookup_fields(document: LintTarget) -> Iterable[LintFindin
     A field whose name starts with a digit is more likely a value typed into
     the wrong place than a field.
     """
-    context = _Context(document)
+    context = LintContext(document)
     for item, command, lookup in _lookups(context):
         for entry in lookup.fields:
             reasons = []
@@ -1285,7 +1289,7 @@ def _check_unlisted_lookup_outputs(document: LintTarget) -> Iterable[LintFinding
     field on under another name, so whatever binds it reads the wrong thing.
     A field written without an ``Identifier`` is matched by its name.
     """
-    context = _Context(document)
+    context = LintContext(document)
     for item, _command, lookup in _lookups(context):
         by_id = {
             str(entry.identifier): entry.name
@@ -1317,10 +1321,10 @@ def _check_unlisted_lookup_outputs(document: LintTarget) -> Iterable[LintFinding
             )
 
 
-def _aliases(context: _Context) -> Iterator[tuple[Element, Element, str]]:
+def _aliases(context: LintContext) -> Iterator[tuple[Element, Element, str]]:
     for item in context.items:
         for parameter in item.iter():
-            if _local(parameter.tag) not in ("InParameter", "OutParameter"):
+            if local_name(parameter.tag) not in ("InParameter", "OutParameter"):
                 continue
             alias = (parameter.findtext(context.r("Alias")) or "").strip()
             if alias:
@@ -1334,7 +1338,7 @@ def _check_compounded_escapes(document: LintTarget) -> Iterable[LintFinding]:
     ``_x005F_``, and each further pass doubles it: the alias grows on every
     propagation and becomes an unusable variable name.
     """
-    context = _Context(document)
+    context = LintContext(document)
     for item, parameter, alias in _aliases(context):
         runs = [
             len(match.group(1)) // len("x005F_")
@@ -1345,7 +1349,7 @@ def _check_compounded_escapes(document: LintTarget) -> Iterable[LintFinding]:
                 "colectica.alias.escape-compounded",
                 "error",
                 parameter,
-                f"{_local(parameter.tag)} {context.short_id(parameter)} of "
+                f"{local_name(parameter.tag)} {context.short_id(parameter)} of "
                 f"{context.describe(item)} has an alias escaped {max(runs) + 1} "
                 f"times over ({len(alias)} characters): {_first(alias, 60)!r}.",
             )
@@ -1358,7 +1362,7 @@ def _check_malformed_aliases(document: LintTarget) -> Iterable[LintFinding]:
 
     Compounded escapes are reported by ``colectica.alias.escape-compounded``.
     """
-    context = _Context(document)
+    context = LintContext(document)
     for item, parameter, alias in _aliases(context):
         if _COMPOUNDED_ESCAPE.search(alias):
             continue
@@ -1374,7 +1378,7 @@ def _check_malformed_aliases(document: LintTarget) -> Iterable[LintFinding]:
                 "colectica.alias.malformed",
                 "warning",
                 parameter,
-                f"{_local(parameter.tag)} {context.short_id(parameter)} of "
+                f"{local_name(parameter.tag)} {context.short_id(parameter)} of "
                 f"{context.describe(item)}: the alias {_first(alias, 60)!r} "
                 f"{' and '.join(reasons)}.",
             )
@@ -1393,12 +1397,12 @@ def _check_logic_notes(document: LintTarget) -> Iterable[LintFinding]:
     patterns = [re.compile(p) for p in get_lint_configuration().logic_note_patterns]
     if not patterns:
         return
-    context = _Context(document)
+    context = LintContext(document)
     for item in context.items_of_type("StatementItem"):
         if _attribute(item, "extension:TypeOfStatement") == "Note":
             continue
         for child in item:
-            if _local(child.tag) not in ("ConstructName", "DisplayText"):
+            if local_name(child.tag) not in ("ConstructName", "DisplayText"):
                 continue
             for node in child.iter():
                 text = (node.text or "").strip()
@@ -1428,20 +1432,22 @@ _FLOW_REFERENCES = (
 _LOOPS = ("Loop", "RepeatUntil", "RepeatWhile")
 
 
-def _flow_children(context: _Context, construct: Element) -> list[Element]:
+def _flow_children(context: LintContext, construct: Element) -> list[Element]:
     """The constructs ``construct`` leads to, in document order."""
     return shared(
         "flow-children", construct, lambda: _resolved_children(context, construct)
     )
 
 
-def _resolved_children(context: _Context, construct: Element) -> list[Element]:
+def _resolved_children(context: LintContext, construct: Element) -> list[Element]:
     found = []
     for child in construct:
-        local = _local(child.tag)
+        local = local_name(child.tag)
         if local == "ElseIf":
             references = [
-                node for node in child if _local(node.tag) == "ThenConstructReference"
+                node
+                for node in child
+                if local_name(node.tag) == "ThenConstructReference"
             ]
         else:
             references = [child] if local in _FLOW_REFERENCES else []
@@ -1453,7 +1459,7 @@ def _resolved_children(context: _Context, construct: Element) -> list[Element]:
 
 
 def _reference_key(
-    context: _Context, reference: Element | None
+    context: LintContext, reference: Element | None
 ) -> tuple[str, str] | None:
     if reference is None:
         return None
@@ -1476,11 +1482,11 @@ class _Wiring:
     sources: dict[tuple[str, str], list[tuple[str, str]]] = field(default_factory=dict)
 
     @classmethod
-    def of(cls, context: _Context) -> _Wiring:
+    def of(cls, context: LintContext) -> _Wiring:
         return shared("wiring", context.document.root, lambda: cls._built(context))
 
     @classmethod
-    def _built(cls, context: _Context) -> _Wiring:
+    def _built(cls, context: LintContext) -> _Wiring:
         wiring = cls()
         for item in context.items:
             for kind in ("InParameter", "OutParameter"):
@@ -1507,7 +1513,7 @@ class _Wiring:
         owner = self.owner.get(key)
         if owner is None or key in seen:
             return None
-        if _local(owner.tag) in ("QuestionConstruct", "ComputationItem"):
+        if local_name(owner.tag) in ("QuestionConstruct", "ComputationItem"):
             return owner
         # A container re-exporting the output of one of its children.
         for source in self.bound.get(id(owner), {}).get(key, []):
@@ -1547,7 +1553,7 @@ class _Wiring:
                 continue
             seen.add(current)
             owner = self.owner.get(current)
-            if owner is not None and _local(owner.tag) in (
+            if owner is not None and local_name(owner.tag) in (
                 "QuestionItem",
                 "QuestionGrid",
             ):
@@ -1556,7 +1562,7 @@ class _Wiring:
         return None, None
 
 
-def _flow_roots(context: _Context) -> list[Element]:
+def _flow_roots(context: LintContext) -> list[Element]:
     """Where the flow starts: each instrument, or each construct nothing leads to."""
     instruments = list(context.items_of_type("Instrument"))
     if instruments:
@@ -1567,25 +1573,25 @@ def _flow_roots(context: _Context) -> list[Element]:
     return [
         item
         for item in context.items
-        if _local(item.tag) in ("Sequence", "IfThenElse", *_LOOPS)
+        if local_name(item.tag) in ("Sequence", "IfThenElse", *_LOOPS)
         and id(item) not in reached
     ]
 
 
-def _reads(context: _Context) -> dict[int, list[tuple[tuple[str, str], str]]]:
+def _reads(context: LintContext) -> dict[int, list[tuple[tuple[str, str], str]]]:
     """The inputs each item reads (not those it only passes on), by item."""
     return shared("reads", context.document.root, lambda: _read_inputs(context))
 
 
-def _read_inputs(context: _Context) -> dict[int, list[tuple[tuple[str, str], str]]]:
+def _read_inputs(context: LintContext) -> dict[int, list[tuple[tuple[str, str], str]]]:
     used: dict[int, set[tuple[str, str] | None]] = {}
     for entry in _conditions(context, "IfThenElse", *_LOOPS):
         used.setdefault(id(entry.item), set()).update(
-            _used_inputs(entry.condition, _inputs(context, entry.item))
+            used_input_aliases(entry.condition, _inputs(context, entry.item))
         )
     reads: dict[int, list[tuple[tuple[str, str], str]]] = {}
     for item in context.items:
-        kind = _local(item.tag)
+        kind = local_name(item.tag)
         inputs = [(key, alias) for key, alias in _inputs(context, item) if key]
         if kind == "IfThenElse" or kind in _LOOPS:
             tested = used.get(id(item), set())
@@ -1618,7 +1624,7 @@ def _check_read_before_computed(document: LintTarget) -> Iterable[LintFinding]:
     gives one; if not, it is ``info``, since only the routing view is
     affected.
     """
-    context = _Context(document)
+    context = LintContext(document)
     wiring = _Wiring.of(context)
     reads = _reads(context)
     parents = Counter(
@@ -1641,7 +1647,7 @@ def _check_read_before_computed(document: LintTarget) -> Iterable[LintFinding]:
         yield from found
 
 
-def _routing(context: _Context, root: Element) -> Any | None:
+def _routing(context: LintContext, root: Element) -> Any | None:
     """The flow from ``root`` for the solver (`ddi_l.spec._routing`).
 
     ``None`` without the ``logic`` extra, or when the document has no gate.
@@ -1656,7 +1662,7 @@ def _routing(context: _Context, root: Element) -> Any | None:
 
 
 def _read_before_finding(
-    context: _Context,
+    context: LintContext,
     routing: Any | None,
     element: Element,
     producer: Element,
@@ -1690,7 +1696,7 @@ def _check_unreachable(document: LintTarget) -> Iterable[LintFinding]:
     counts as reached. Needs the ``logic`` extra: without it, a flow with a
     gate gets one ``info`` finding that it was not checked.
     """
-    context = _Context(document)
+    context = LintContext(document)
     gate = next(context.items_of_type("IfThenElse"), None)
     if gate is None:
         return
@@ -1735,7 +1741,7 @@ class _ReadWalk:
 
     def __init__(
         self,
-        context: _Context,
+        context: LintContext,
         wiring: _Wiring,
         reads: dict[int, list[tuple[tuple[str, str], str]]],
         parents: Counter[int],
@@ -1791,7 +1797,7 @@ class _ReadWalk:
         was reached through.
         """
         self.reached.add(id(element))
-        if _local(element.tag) in ("QuestionConstruct", "ComputationItem"):
+        if local_name(element.tag) in ("QuestionConstruct", "ComputationItem"):
             self.producers += 1
         if path:
             for key, alias in self.reads.get(id(element), ()):
@@ -1914,7 +1920,7 @@ class _ReadWalk:
             if isinstance(via, Element)
             else ""
         )
-        verb = "asks" if _local(producer.tag) == "QuestionConstruct" else "computes"
+        verb = "asks" if local_name(producer.tag) == "QuestionConstruct" else "computes"
         yield self.report(
             element,
             producer,
@@ -1924,7 +1930,7 @@ class _ReadWalk:
 
 
 def _read_before_computed_by_path(
-    context: _Context,
+    context: LintContext,
     wiring: _Wiring,
     reads: dict[int, list[tuple[tuple[str, str], str]]],
     parents: Counter[int],
@@ -1954,7 +1960,11 @@ def _read_before_computed_by_path(
                 ),
                 "",
             )
-            verb = "asks" if _local(producer.tag) == "QuestionConstruct" else "computes"
+            verb = (
+                "asks"
+                if local_name(producer.tag) == "QuestionConstruct"
+                else "computes"
+            )
             yield report(
                 element,
                 producer,
@@ -1979,14 +1989,14 @@ def _check_multi_answer_subjects(document: LintTarget) -> Iterable[LintFinding]:
     question with one answer resolves. Ask that answer as a question of its
     own.
     """
-    context = _Context(document)
+    context = LintContext(document)
     wiring = _Wiring.of(context)
     for entry in _conditions(context, "IfThenElse", *_LOOPS):
         if not isinstance(entry.condition, Condition):
             continue
         inputs = _inputs(context, entry.item)
         for key in sorted(
-            (key for key in _used_inputs(entry.condition, inputs) if key), key=str
+            (key for key in used_input_aliases(entry.condition, inputs) if key), key=str
         ):
             question, answer = wiring.answer(key)
             if question is None or answer is None:
@@ -1995,12 +2005,12 @@ def _check_multi_answer_subjects(document: LintTarget) -> Iterable[LintFinding]:
                 (
                     child
                     for child in question
-                    if _local(child.tag) == "StructuredMixedResponseDomain"
+                    if local_name(child.tag) == "StructuredMixedResponseDomain"
                 ),
                 None,
             )
             domains = (
-                [c for c in mixed if _local(c.tag) == "ResponseDomainInMixed"]
+                [c for c in mixed if local_name(c.tag) == "ResponseDomainInMixed"]
                 if mixed is not None
                 else []
             )
@@ -2293,7 +2303,7 @@ for _rule_id, _callback, _severity, _example in _RULES:
         example=_example,
     )
 for _rule_id in _PER_ITEM:
-    _REGISTRY[_rule_id].per_item = True
+    RULE_REGISTRY[_rule_id].per_item = True
 
 register_profile(
     COLECTICA_QUESTIONNAIRE_PROFILE,

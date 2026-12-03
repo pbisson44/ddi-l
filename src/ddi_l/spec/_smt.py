@@ -44,12 +44,12 @@ from .semantics import (
     REFUSED,
     Answer,
     Example,
+    ExpressionTyping,
     Value,
     Verdict,
-    _literal,
-    _membership,
-    _Typing,
     evaluate,
+    literal_value,
+    membership,
 )
 
 # The work the solver may do on one pair of expressions before it gives up.
@@ -59,7 +59,7 @@ RESOURCE_LIMIT = 5_000_000
 class _Encoding:
     """Two expressions as Z3 formulas over one respondent."""
 
-    def __init__(self, typing: _Typing) -> None:
+    def __init__(self, typing: ExpressionTyping) -> None:
         self.typing = typing
         self.context = z3.Context()
         self.facts: list[z3.BoolRef] = []
@@ -110,11 +110,11 @@ class _Encoding:
         if isinstance(node, Or):
             return z3.Or(*(self.formula(child) for child in node.operands))
         assert isinstance(node, Comparison)
-        member = _membership(node)
+        member = membership(node)
         if member is not None and member[0] not in self.typing.scalar:
             name, literal = member
             _, _, valued = self.state(name)
-            atom = self.atoms[name][_literal(literal)]
+            atom = self.atoms[name][literal_value(literal)]
             return z3.And(valued, atom if node.operator == "=" else z3.Not(atom))
         guards: list[z3.BoolRef] = []
         left = self.term(node.left, guards)
@@ -216,7 +216,7 @@ class Flow:
     about, so what many ways to a construct share is encoded once.
     """
 
-    def __init__(self, typing: _Typing) -> None:
+    def __init__(self, typing: ExpressionTyping) -> None:
         self.encoding = _Encoding(typing)
         self.context = self.encoding.context
         self.solver = z3.Solver(ctx=self.context)
@@ -304,7 +304,7 @@ def _fraction(value: z3.ExprRef) -> Fraction | None:
     return None
 
 
-def decide(left: Expression, right: Expression, typing: _Typing) -> Verdict:
+def decide(left: Expression, right: Expression, typing: ExpressionTyping) -> Verdict:
     """`ddi_l.spec.semantics.decide` once the names are read."""
     encoding = _Encoding(typing)
     disagree = encoding.formula(left) != encoding.formula(right)

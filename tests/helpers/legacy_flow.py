@@ -11,19 +11,19 @@ from collections.abc import Iterable
 
 from ddi_l._etree import Element
 from ddi_l.colectica_lint import (
-    _Context,
+    LintContext,
     _flow_children,
     _flow_roots,
-    _local,
     _reads,
     _Wiring,
+    local_name,
 )
 from ddi_l.lint import LintFinding, LintTarget
 
 
 def legacy_read_before_computed(document: LintTarget) -> Iterable[LintFinding]:
     """`colectica.flow.read-before-computed` as of commit c4b385e."""
-    context = _Context(document)
+    context = LintContext(document)
     wiring = _Wiring.of(context)
     reads = _reads(context)
     parents = Counter(
@@ -54,7 +54,7 @@ def legacy_read_before_computed(document: LintTarget) -> Iterable[LintFinding]:
                 )
                 verb = (
                     "asks"
-                    if _local(producer.tag) == "QuestionConstruct"
+                    if local_name(producer.tag) == "QuestionConstruct"
                     else "computes"
                 )
                 yield context.finding(

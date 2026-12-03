@@ -6,6 +6,134 @@ description: >-
 
 # Release notes
 
+## 0.2.2
+
+### Added
+
+- **`to_fragment()` hands a whole study to Colectica.** `Document.to_fragment()`
+  writes the document as a `FragmentInstance`, one item per `<Fragment>`: the
+  study, its data collection and logical product, each scheme, question and
+  variable in a fragment of its own, and, where an item held another, the
+  reference the schema offers in its place (`d:QuestionItemReference` in the
+  question scheme). Identifiers and versions are kept, the `DDIInstance`
+  around the study is left out, and the `TopLevelReference` names the study.
+  It works on documents opened with `read_ddi()` (DDI 3.3) and on fragments,
+  splitting any item held inline; a Colectica export comes back byte for
+  byte. Also `ddi to-fragment` and `POST /v1/convert/fragment`. Which
+  reference replaces which item is a table generated from the XSD
+  (`models/_generated/fragment_references.py`). See
+  [Convert a study into fragments](colectica.en.md#convert-a-study-into-fragments).
+
+- **The add helpers link what the schema lets an item refer to.**
+  `add_variable()` took `question=` and `concept=` but no universe, so a
+  variable's universe took `variable.universe_references = [...]` by hand.
+  It now takes `universe=` (`r:UniverseReference`). Likewise `add_question()`
+  takes `concept=` (`r:ConceptReference`, now a typed
+  `QuestionItem.concept_references` list), `add_universe()` takes `concept=`
+  for its defining concept (`r:DefiningConceptReference`), and `add_ncube()`
+  takes `universe=`. Each accepts the item or a `Reference`, on `Document`
+  and on `doc.study(...)`.
+
+- **Codes, text lengths and decimal places in one call.** Feedback from a
+  first script: it reached for `code_list.append(...)`, built each `CodeItem`
+  with `uuid4` and a version of its own, and could only say "20 characters
+  at most" or "2 decimals" by setting XML attributes by hand.
+  `CodeList.add_code(value, category)` adds a code with the list's agency and
+  version, a new identifier and a reference to its category, and refuses a
+  value the list already has. `set_text(max_length=, min_length=)` writes
+  `maxLength`/`minLength`, and `set_numeric(decimal_positions=)` writes
+  `decimalPositions`. Module 9 of the course now gives categories their codes.
+
+- **Unlink an item without removing it.** `Document.remove_references(item)`
+  takes out every reference other items hold to the item (or to an item
+  inside it) and keeps the item; it returns how many it took out.
+  `DDIFragment.remove_references()` does the same in a fragment, leaving the
+  `TopLevelReference` alone. As for `remove(references="remove")`, if the
+  schema requires one of those references, nothing changes and
+  `ItemInUseError` says which. Module 13 of the course now walks through
+  every case: unlink, remove both, keep dangling, remove the user first, and
+  a reference the schema requires.
+
+- **Run your own lint profile, from Python or `ddi lint`.**
+  `doc.lint(profile="team")` runs a registered profile's rules (on
+  `Document` and `DDIDocument`). `ddi lint --plugin team_rules.py` loads a
+  Python file (or `--plugin package.module`) before linting, so the rules and
+  profiles it registers work with `--profile`, `--rules` and
+  `--list-profiles`. A plugin that is missing or fails exits with code 2 and
+  says why. Module 7 of the course has a new section, "Your own rules and
+  profiles".
+
+### Changed
+
+- **Every public module says what is public.** A name listed in a public
+  module's `__all__` is the public API; a name with a leading underscore is
+  private to its module. To match:
+  - `ddi_l.document` lists `StudyCursor` (already exported as
+    `ddi_l.StudyCursor`), `ddi_l.namespace_utils` lists `SupportsNsMap`,
+    `ddi_l.models.dissemination` lists `Correspondence`, `ItemMap`,
+    `StandardWeight` and `UsageGuide`, and `ddi_l.index`,
+    `ddi_l.maintainable_registry`, `ddi_l.cli`, `ddi_l.server.app` and
+    `ddi_l.server.config` declare `__all__`.
+  - `ddi_l.server.routes` is now `ddi_l.server._routes`: its route handlers
+    were never meant to be imported. `create_app()` and `ServerConfig` are
+    unchanged.
+  - `ddi_l.exceptions.element_xpath`, `ddi_l.document.citation_title` and
+    the `read`, `write`, `lint_configuration`, `run_profile`,
+    `run_lint_rules`, `iter_registered_rules` and `iter_registered_profiles`
+    forwarders in `ddi_l.cli` are private (`_element_xpath` and so on). Use
+    `ddi_l.read_ddi`, `ddi_l.write_ddi` and the functions in `ddi_l.lint`.
+  - `ddi_l.models.datacollection` no longer re-exports
+    `_REFERENCE_NAMESPACE`.
+
+### Fixed
+
+- **`remove()` refuses to remove an item still in use.** It used to take the
+  item out and leave every reference to it pointing at nothing, saying
+  nothing until `lint()` or `save()`. `Document.remove()` and
+  `DDIFragment.remove()` now raise `ItemInUseError`, naming the items that
+  still refer to it (or to an item inside it, such as a question's
+  parameter), and change nothing. `references="remove"` takes those
+  references out too, unless the schema requires one (a code's category, a
+  binding's parameter), in which case nothing changes and the error says
+  which; `references="keep"` is the old behaviour. `referrers()` lists the
+  referring items beforehand. **Breaking:** a script that removes an item
+  still in use now gets an error; add `references="keep"` for the old
+  behaviour.
+- **`CodeList.add_code()` requires the category.** DDI 3.3 requires
+  `r:CategoryReference` on every code, so a code without one failed the
+  schema.
+
+- **`DDIFragment.from_items()` says what it takes.** Passing it a `Document`
+  (`from_items([doc, question])`) failed with `AttributeError: 'Document'
+  object has no attribute 'tag'`. It now raises `TypeError` naming the fix:
+  `doc.to_fragment()` for the whole document, or the items themselves, such
+  as `[doc.study_unit]`. A single item without a list, a `DDIDocument` or
+  `DDIFragment`, and anything else that is not an item are refused the same
+  way.
+
+### Development
+
+- **Quality assurance has a page of its own**, in both languages: the
+  naming conventions, what each kind of test is for, the gates every pull
+  request passes, the quality metrics and the procedures for pull requests,
+  defects and releases.
+- **Naming conventions are checked.** `tests/test_naming_conventions.py`
+  fails on a public module without `__all__`, a public-looking function no
+  one exports or uses, or one module reaching for another's `_private` name.
+  About seventy helpers shared between modules lost their leading underscore
+  (they stay internal) to pass it; the mutation baseline follows the names.
+- **Gherkin acceptance scenarios.** `tests/features/` describes the main user
+  journeys (authoring a study, reading and validating each DDI version,
+  linting, the `ddi` command as a CI gate) in plain language; `pytest-bdd`
+  runs them with the rest of the suite.
+- **Coverage counts branches.** The gate is 93% of lines and branches
+  together, up from 90% of lines.
+- **Quality metrics.** `scripts/quality_metrics.py` reports coverage, the
+  mutation score and survivors, ruff's McCabe complexity, suppressions and
+  the size of the suite, and checks them against the ratchet in
+  `[tool.ddi-l.quality]`. CI prints the report in the job summary; `make qa`
+  runs every per-PR gate locally.
+
 ## 0.2.1
 
 ### Added

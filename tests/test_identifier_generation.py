@@ -7,10 +7,10 @@ import pytest
 from ddi_l.constants import DATA_COLLECTION_NS, REUSABLE_NS
 from ddi_l.exceptions import ModelValidationError
 from ddi_l.models.datacollection import (
-    _REFERENCE_NAMESPACE,
     CollectionEvent,
     DataCollection,
 )
+from ddi_l.models.datacollection._monolith import REFERENCE_NAMESPACE
 
 
 def test_serializing_maintainables_generates_deterministic_uuid_ids():
@@ -26,8 +26,8 @@ def test_serializing_maintainables_generates_deterministic_uuid_ids():
 
     element = collection.to_xml()
 
-    expected_collection_id = str(uuid5(_REFERENCE_NAMESPACE, "org:dc"))
-    expected_event_id = str(uuid5(_REFERENCE_NAMESPACE, "org:evt"))
+    expected_collection_id = str(uuid5(REFERENCE_NAMESPACE, "org:dc"))
+    expected_event_id = str(uuid5(REFERENCE_NAMESPACE, "org:evt"))
 
     collection_id_el = element.find(f"{{{REUSABLE_NS}}}ID")
     assert collection_id_el is not None

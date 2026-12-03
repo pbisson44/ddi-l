@@ -130,7 +130,17 @@ Une règle qui produit une autre gravité lève `ValueError`.
 
 Une règle ajoutée avec `register_rule()` rejoint le profil par défaut, sauf si
 vous passez `default=False` pour une règle destinée seulement à un profil
-nommé. Le profil `colectica-questionnaire` sert aux exports Colectica ; voir
+nommé. `register_profile(nom, règles)` nomme une liste de règles, les vôtres
+et des règles intégrées. Exécutez-la avec `doc.lint(profile=nom)` ou
+`run_profile(doc, nom)`, ou depuis la ligne de commande en chargeant le
+fichier qui l'enregistre :
+`ddi lint my-study.xml --plugin team_rules.py --profile team`. `--plugin`
+accepte un fichier Python ou un module importable, et peut être répété ; il
+exécute ce code : ne chargez que des fichiers de confiance.
+Le [module 7](curriculum/module-07-cli-validation.fr.md#8-vos-propres-regles-et-profils)
+présente une règle et un profil complets.
+
+Le profil `colectica-questionnaire` sert aux exports Colectica ; voir
 [Travailler avec les exports Colectica](colectica.fr.md#verifier-un-export-avec-lint).
 La [référence des règles lint](lint-rules.fr.md) énumère toutes les règles.
 

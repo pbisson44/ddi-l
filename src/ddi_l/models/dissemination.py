@@ -38,8 +38,12 @@ from .datacollection import VersionableMaintainableBase
 
 __all__ = [
     "ConceptMap",
+    "Correspondence",
+    "ItemMap",
     "PhysicalInstanceGroup",
     "QuestionMap",
+    "StandardWeight",
+    "UsageGuide",
     "VariableMap",
     "Weighting",
     "WeightingMethodology",

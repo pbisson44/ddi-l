@@ -72,6 +72,7 @@ from .expression import (
     Date,
     Expression,
     ExpressionError,
+    ExpressionWriter,
     Identifier,
     Negate,
     Not,
@@ -79,17 +80,16 @@ from .expression import (
     Or,
     Predicate,
     String,
+    Syntax,
     Today,
-    _format,
-    _normal,
-    _parse,
-    _Syntax,
-    _Writer,
     format_expression,
+    format_node,
     format_number,
     identifiers,
+    normal_form,
     normalise,
     parse_expression,
+    parse_with,
     walk,
 )
 
@@ -132,7 +132,7 @@ class BlaiseDialect:
 
     def __post_init__(self) -> None:
         if self.date is not None:
-            _date_fields(self.date)
+            date_fields(self.date)
 
 
 @dataclass(frozen=True)
@@ -419,7 +419,7 @@ def _neutral(
 # ---- Blaise -----------------------------------------------------------------------
 
 
-class _BlaiseWriter(_Writer):
+class _BlaiseWriter(ExpressionWriter):
     and_word = "AND"
     or_word = "OR"
     not_word = "NOT"
@@ -467,7 +467,7 @@ class _BlaiseWriter(_Writer):
 
 def _blaise(node: Expression, dialect: BlaiseDialect) -> tuple[str, list[str]]:
     writer = _BlaiseWriter(dialect)
-    return _format(node, writer), writer.missing
+    return format_node(node, writer), writer.missing
 
 
 # ---- Compiling ----------------------------------------------------------------------
@@ -536,7 +536,7 @@ def _compiled(
     dialect: BlaiseDialect,
 ) -> CompiledCondition:
     names = tuple(identifiers(expression))
-    prepared = _normal(expression, negated=False, canonical=False)
+    prepared = normal_form(expression, negated=False, canonical=False)
     _check_codes(prepared, codes)
     try:
         condition = _neutral(prepared, subjects, codes, format_expression(expression))
@@ -631,7 +631,7 @@ _DATE_FIELDS = ("year", "month", "day")
 _WIDTH = re.compile(r"0(\d+)d")
 
 
-def _date_fields(template: str) -> list[tuple[str, str | None, int | None]]:
+def date_fields(template: str) -> list[tuple[str, str | None, int | None]]:
     """The literal before each field, the field and its width; raise if unusable.
 
     A template is usable when a date written with it reads back as that date
@@ -693,7 +693,7 @@ def _date_fields(template: str) -> list[tuple[str, str | None, int | None]]:
 
 def _date_pattern(template: str) -> re.Pattern[str]:
     pattern = ""
-    for literal, name, width in _date_fields(template):
+    for literal, name, width in date_fields(template):
         pattern += r"\s*".join(re.escape(part) for part in re.split(r"\s+", literal))
         if name:
             digits = rf"\d{{{width},}}" if width else r"\d{1,4}"
@@ -701,7 +701,7 @@ def _date_pattern(template: str) -> re.Pattern[str]:
     return re.compile(pattern, re.IGNORECASE)
 
 
-def _blaise_syntax(dialect: BlaiseDialect) -> _Syntax:
+def _blaise_syntax(dialect: BlaiseDialect) -> Syntax:
     keywords = tuple(
         (_word(text), name)
         for name, text in (
@@ -711,7 +711,7 @@ def _blaise_syntax(dialect: BlaiseDialect) -> _Syntax:
         )
         if text
     )
-    return _Syntax(
+    return Syntax(
         comparisons={
             "=": "=",
             "<>": "!=",
@@ -739,7 +739,7 @@ def parse_blaise(text: str, dialect: BlaiseDialect | None = None) -> Expression:
         ExpressionError: If the text is not one expression this reader knows
             (statements, functions and set membership are not read).
     """
-    return _parse(text, _blaise_syntax(dialect or BlaiseDialect()))
+    return parse_with(text, _blaise_syntax(dialect or BlaiseDialect()))
 
 
 _STORED_NUMBER = re.compile(r"-?(?:0|[1-9]\d*)(?:\.\d+)?")

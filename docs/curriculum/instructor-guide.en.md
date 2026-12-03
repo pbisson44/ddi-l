@@ -120,7 +120,11 @@ pre-built container with everything installed.
 ### Module 7: Validate from the command line
 
 - For NSO audiences, spend extra time on batch validation and exit codes.
-- Time: 40 min.
+- Section 8 (own rules and profiles) suits teams with house rules. Have
+  learners write one rule they would really use, then run it with
+  `--plugin`. Point out that `default=False` keeps it out of plain
+  `ddi lint`.
+- Time: 55 min.
 
 ### Module 8: From CSV/Excel to DDI
 
@@ -181,7 +185,11 @@ pre-built container with everything installed.
 - Demonstrate that custom properties survive XML round-trips.
 - Show passing a code list object as a property value (stores URN).
 - Common mistake: trying to `find()` by name instead of by identifier.
-- Time: 50 min.
+- Walk through the four removal choices in section 6 on the board: keep the
+  item (`remove_references`), remove both (`references="remove"`), leave the
+  references dangling (`"keep"`), or remove what uses it first. The code and
+  category case shows the schema can refuse the second one.
+- Time: 60 min.
 
 ### Module 14: Custom fields
 

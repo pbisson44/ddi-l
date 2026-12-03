@@ -177,6 +177,35 @@ def test_jsonld_has_no_reverse_endpoint(client, document):
     assert "/v1/convert/jsonld/xml" not in schema["paths"]
 
 
+def test_a_document_converts_to_one_item_per_fragment(client, document):
+    stamp = "2026-01-31T00:00:00.0000000Z"
+    response = client.post(
+        f"/v1/convert/fragment?version_date={stamp}", content=document
+    )
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/xml")
+    assert response.content.startswith(b"\xef\xbb\xbf<?xml")
+    fragment = ddi.DDIFragment.from_xml(response.content)
+    assert fragment.validate() == []
+    assert len(list(fragment.iter_fragments())) == 7
+    assert f'versionDate="{stamp}"'.encode() in response.content
+
+    plain = client.post(
+        "/v1/convert/fragment?colectica_attributes=false", content=document
+    )
+    assert plain.status_code == 200
+    assert b"isUniversallyUnique" not in plain.content
+
+
+def test_converting_an_earlier_version_is_a_bad_request(client):
+    from tests import TEST_FIXTURES_DIR
+
+    body = (TEST_FIXTURES_DIR / "minimal_instance_3_2.xml").read_bytes()
+    response = client.post("/v1/convert/fragment", content=body)
+    assert response.status_code == 400
+    assert "Only DDI 3.3" in response.json()["detail"]
+
+
 def test_roundtrip_returns_a_parseable_document(client, document):
     response = client.post("/v1/roundtrip", content=document)
 

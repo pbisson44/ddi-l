@@ -24,7 +24,7 @@ except (ImportError, AttributeError):  # pragma: no cover - fallback path
 qname_to_clark_notation = _qname_to_clark_notation
 
 
-def _fallback_qname_converter(
+def fallback_qname_converter(
     qname: str, namespaces: Mapping[str | None, str] | None = None
 ) -> str:
     """Return Clark-notation for prefixed QNames when possible."""
@@ -46,17 +46,17 @@ def _fallback_qname_converter(
     return qname
 
 
-def _resolve_qname_converter():
+def resolve_qname_converter():
     if qname_to_clark_notation is not None:
         return qname_to_clark_notation
-    return _fallback_qname_converter
+    return fallback_qname_converter
 
 
 __all__ = [
     "XMLSchemaConverter",
     "XMLSchemaValidationError",
-    "_fallback_qname_converter",
-    "_resolve_qname_converter",
+    "fallback_qname_converter",
     "qname_to_clark_notation",
+    "resolve_qname_converter",
     "xmlschema",
 ]

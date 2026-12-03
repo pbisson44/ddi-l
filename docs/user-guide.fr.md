@@ -169,6 +169,16 @@ doc.remove(cat.identifier)
 print(doc.find(cat.identifier))  # -> None
 ```
 
+`remove()` accepte aussi l'élément lui-même ou son URN. Si d'autres éléments y
+renvoient encore (un code à sa catégorie, une variable à sa question), il
+refuse et lève `ItemInUseError` en les nommant ; `doc.referrers(élément)` les
+liste à l'avance. Passez `references="remove"` pour retirer aussi ces
+références (sauf si le schéma en exige une, auquel cas rien ne change), ou
+`references="keep"` pour les laisser pointer vers rien, ce que `doc.lint()`
+signalera. Pour garder l'élément et seulement le détacher,
+`doc.remove_references(élément)` retire toutes les références vers lui et
+retourne leur nombre.
+
 ## Sauvegarder en XML
 
 ```python

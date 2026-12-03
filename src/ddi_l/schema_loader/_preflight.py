@@ -5,7 +5,7 @@ from __future__ import annotations
 from .._etree import Element
 
 
-class _PreflightValidationError(Exception):
+class PreflightValidationError(Exception):
     """Lightweight exception used to build structured validation issues."""
 
     def __init__(
@@ -23,7 +23,7 @@ class _PreflightValidationError(Exception):
         self.path = path
 
 
-def _ensure_identification_elements(root: Element, *, reusable_namespace: str) -> None:
+def ensure_identification_elements(root: Element, *, reusable_namespace: str) -> None:
     """Validate that required identification nodes exist for a DDI instance."""
     missing: list[str] = []
     for name in ("Agency", "ID", "Version"):
@@ -31,13 +31,13 @@ def _ensure_identification_elements(root: Element, *, reusable_namespace: str) -
         if child is None:
             missing.append(name)
     if missing:
-        raise _PreflightValidationError(
+        raise PreflightValidationError(
             f"Missing required identification element(s): {', '.join(missing)}",
             root,
         )
 
 
-def _child_text(element: Element, namespace: str, tag: str) -> str | None:
+def child_text(element: Element, namespace: str, tag: str) -> str | None:
     child = element.find(f"{{{namespace}}}{tag}")
     if child is None:
         return None
@@ -48,7 +48,7 @@ def _child_text(element: Element, namespace: str, tag: str) -> str | None:
 
 
 __all__ = [
-    "_PreflightValidationError",
-    "_child_text",
-    "_ensure_identification_elements",
+    "PreflightValidationError",
+    "child_text",
+    "ensure_identification_elements",
 ]

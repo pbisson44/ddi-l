@@ -550,6 +550,69 @@ async def to_jsonld(request: Request, version: VersionParam = None) -> Response[
 
 
 @post(
+    "/v1/convert/fragment",
+    summary="Convert a DDI 3.3 document to one item per fragment",
+    status_code=HTTP_200_OK,
+    media_type="application/xml",
+    responses=_responses(
+        _spec(
+            str,
+            "A FragmentInstance in Colectica's layout: each item in a fragment "
+            "of its own, with a reference wherever an item held another.",
+            EXAMPLE_XML_DOCUMENT,
+            media_type="application/xml",
+        )
+    ),
+)
+async def to_fragment(
+    request: Request,
+    version: VersionParam = None,
+    version_date: Annotated[
+        str | None,
+        QueryParameter(
+            name="version_date",
+            required=False,
+            description=(
+                "The `versionDate` for items that have none, such as "
+                "`2026-01-31T00:00:00.0000000Z`. Left out, the time of the "
+                "request: fix it for output that does not change between calls."
+            ),
+        ),
+    ] = None,
+    colectica_attributes: Annotated[
+        bool,
+        QueryParameter(
+            name="colectica_attributes",
+            required=False,
+            description=(
+                "Add the `isUniversallyUnique`, `versionDate` and `r:URN` "
+                "Colectica writes on every item, where an item has none."
+            ),
+        ),
+    ] = True,
+) -> Response[bytes]:
+    """Split a DDI 3.3 document into the form repositories exchange.
+
+    The study, its data collection and logical product, each scheme, and each
+    question and variable get a `<Fragment>` of their own; an item that held
+    another holds the reference the schema offers in its place. Identifiers
+    and versions are kept. The `DDIInstance` around the study is left out. A
+    `FragmentInstance` is accepted too: any item it holds inline is split
+    out. Documents in DDI 3.1 or 3.2 get a 400.
+    """
+    data = await _body_bytes(request)
+    xml = await _run(
+        request,
+        operations.to_fragment_source,
+        data,
+        version=_clean(version),
+        colectica=colectica_attributes,
+        version_date=_clean(version_date),
+    )
+    return Response(content=xml, media_type="application/xml")
+
+
+@post(
     "/v1/convert/xml",
     summary="Convert JSON back to DDI XML",
     status_code=HTTP_200_OK,
@@ -837,6 +900,7 @@ ROUTE_HANDLERS = [
     lint,
     to_json,
     to_jsonld,
+    to_fragment,
     to_xml,
     roundtrip,
     tables,

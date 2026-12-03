@@ -1,7 +1,7 @@
 """Request bodies for the generated OpenAPI schema.
 
 The handlers read ``await request.body()`` rather than a typed ``data``
-parameter (see `ddi_l.server.routes`), so Litestar cannot infer their
+parameter (see `ddi_l.server._routes`), so Litestar cannot infer their
 request bodies. They are added to the generated spec here. Paths are checked
 against the app's routes at startup, and the sample payloads come from
 `ddi_l.server.samples`.
@@ -109,6 +109,7 @@ _BODIES = {
     "/v1/lint": _xml_body,
     "/v1/convert/json": _xml_body,
     "/v1/convert/jsonld": _xml_body,
+    "/v1/convert/fragment": _xml_body,
     "/v1/roundtrip": _xml_body,
     "/v1/convert/xml": _json_body,
     "/v1/tables/import": _tables_body,
@@ -132,7 +133,7 @@ def document_request_bodies(schema: OpenAPI) -> OpenAPI:
         if operation is None:
             raise RuntimeError(
                 f"{path} has no documented POST operation. "
-                "ddi_l.server.openapi is out of step with ddi_l.server.routes."
+                "ddi_l.server.openapi is out of step with ddi_l.server._routes."
             )
         operation.request_body = build()
     _document_template_formats(paths)
@@ -147,7 +148,7 @@ def _document_template_formats(paths: dict) -> None:
     if success is None or not success.content:
         raise RuntimeError(
             f"{_TEMPLATE_PATH} has no documented 200 response. "
-            "ddi_l.server.openapi is out of step with ddi_l.server.routes."
+            "ddi_l.server.openapi is out of step with ddi_l.server._routes."
         )
     workbook = success.content[TEMPLATE_FORMATS["xlsx"]]
     success.content[TEMPLATE_FORMATS["zip"]] = OpenAPIMediaType(

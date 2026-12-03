@@ -27,22 +27,22 @@ from ._etree import NATIVE
 from ._facts import limited_to, record_findings
 
 if TYPE_CHECKING:  # pragma: no cover - for annotations only
-    from .lint import LintFinding, LintTarget, _LintRule
+    from .lint import LintFinding, LintRule, LintTarget
 
 __all__ = ["findings", "per_chunk", "per_element"]
 
 
-def findings(document: LintTarget, rule: _LintRule) -> list[LintFinding]:
+def findings(document: LintTarget, rule: LintRule) -> list[LintFinding]:
     """``rule``'s findings on ``document``, re-run for changed items only."""
     store = getattr(document, "__dict__", None)
     if not NATIVE or store is None:
         return list(rule.run(document))
     import ddi_l_native
 
-    from .colectica_lint import _Context
+    from .colectica_lint import LintContext
     from .lint import get_lint_configuration
 
-    items = _Context(document).items
+    items = LintContext(document).items
     if not all(isinstance(item, ddi_l_native.Element) for item in items):
         return list(rule.run(document))
     digests = [ddi_l_native.digest(item) for item in items]
@@ -75,7 +75,7 @@ def findings(document: LintTarget, rule: _LintRule) -> list[LintFinding]:
     return [finding for digest in digests for finding in fresh[digest]]
 
 
-def _about(document: LintTarget, rule: _LintRule, item: Any) -> list[Any] | None:
+def _about(document: LintTarget, rule: LintRule, item: Any) -> list[Any] | None:
     """``rule``'s findings about ``item``; ``None`` if some are about others."""
     import ddi_l_native
 
@@ -130,7 +130,7 @@ def per_element(
 
 
 def _sorted_out(
-    document: LintTarget, rule: _LintRule, items: list[Any]
+    document: LintTarget, rule: LintRule, items: list[Any]
 ) -> dict[int, list[LintFinding]] | None:
     """``rule``'s findings on ``document``, by the position of their item.
 

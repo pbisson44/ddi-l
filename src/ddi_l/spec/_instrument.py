@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from typing import TypeVar
 
 from .._etree import Element
-from ..colectica_lint import _Context, _local
+from ..colectica_lint import LintContext, local_name
 
 __all__: list[str] = []
 
@@ -93,7 +93,7 @@ class Node:
 
 def _is_branch_body(sequence: Element) -> bool:
     return any(
-        _local(child.tag) == "TypeOfSequence"
+        local_name(child.tag) == "TypeOfSequence"
         and (child.text or "").strip() == CONDITIONAL_CHILD_CONTAINER
         for child in sequence
     )
@@ -113,23 +113,23 @@ _Edges = list[tuple[Node, GateTerm | None]]
 
 def leads(element: Element) -> Iterator[tuple[Element, GateTerm | None]]:
     """The references to the constructs ``element`` leads to, with their gates."""
-    kind = _local(element.tag)
+    kind = local_name(element.tag)
     if kind == "IfThenElse":
         branch = 0
         for child in element:
-            local = _local(child.tag)
+            local = local_name(child.tag)
             if local == "ThenConstructReference":
                 yield child, GateTerm(element, 0)
             elif local == "ElseIf":
                 branch += 1
                 for grandchild in child:
-                    if _local(grandchild.tag) == "ThenConstructReference":
+                    if local_name(grandchild.tag) == "ThenConstructReference":
                         yield grandchild, GateTerm(element, branch)
             elif local == "ElseConstructReference":
                 yield child, GateTerm(element, -1)
         return
     for child in element:
-        local = _local(child.tag)
+        local = local_name(child.tag)
         if local in (
             "ControlConstructReference",
             "UntilConstructReference",
@@ -145,7 +145,7 @@ class InstrumentIndex:
     One node per construct and run of sequences above it (see `Node`).
     """
 
-    context: _Context
+    context: LintContext
     instrument: Element
     nodes: list[Node] = field(default_factory=list)
     _leads: dict[int, list[tuple[Element, GateTerm | None]]] = field(
@@ -231,7 +231,7 @@ class InstrumentIndex:
             if node is None:
                 node = seen[state] = Node(
                     target,
-                    _local(target.tag),
+                    local_name(target.tag),
                     sequences,
                     gates if term is None else (*gates, term),
                     entered,
@@ -336,7 +336,7 @@ class InstrumentIndex:
         asks.
         """
         if source in ("item_name", "item_alias"):
-            if _local(element.tag) != "QuestionConstruct":
+            if local_name(element.tag) != "QuestionConstruct":
                 return []
             item = self.question_item(element)
             if item is None:
@@ -346,8 +346,8 @@ class InstrumentIndex:
             return [
                 text
                 for child in item
-                if _local(child.tag).startswith("Question")
-                and _local(child.tag).endswith("Name")
+                if local_name(child.tag).startswith("Question")
+                and local_name(child.tag).endswith("Name")
                 for text in _texts(child)
             ]
         if source == "construct_alias":
@@ -359,7 +359,7 @@ class InstrumentIndex:
         }[source]
         found: dict[str, None] = {}
         for child in element:
-            if _local(child.tag) == local:
+            if local_name(child.tag) == local:
                 for text in _texts(child):
                     found.setdefault(text, None)
         return list(found)

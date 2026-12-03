@@ -327,6 +327,11 @@ def test_the_new_query_parameters_are_documented(schema):
         return {p["name"] for p in schema["paths"][path][method]["parameters"]}
 
     assert names("/v1/roundtrip", "post") == {"version", "layout"}
+    assert names("/v1/convert/fragment", "post") == {
+        "version",
+        "version_date",
+        "colectica_attributes",
+    }
     assert names("/v1/tables/template", "get") == {"format", "example", "lang"}
     assert names("/v1/tables/import", "post") == {
         "agency",

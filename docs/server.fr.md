@@ -101,6 +101,7 @@ française dans une interface à l'habillage anglais.
 | `POST` | `/v1/lint` | Règles d'analyse uniquement. |
 | `POST` | `/v1/convert/json` | XML DDI → JSON (sans perte, réversible). |
 | `POST` | `/v1/convert/jsonld` | XML DDI → JSON-LD (données liées, sens unique). |
+| `POST` | `/v1/convert/fragment` | DDI 3.3 → `FragmentInstance`, un élément par fragment, comme Colectica les échange. |
 | `POST` | `/v1/convert/xml` | JSON → XML DDI. |
 | `POST` | `/v1/roundtrip` | Re-sérialise un document via la couche de modèles. |
 | `GET` | `/v1/tables` | Les tableaux de métadonnées et leurs colonnes, en JSON. |
@@ -233,6 +234,22 @@ qui diffère de l'export même quand rien n'a été perdu. Une `DDIInstance`
 revient toujours dans la mise en forme de cette bibliothèque. `POST
 /v1/convert/xml` suit la même règle. Voir
 [Travailler avec les exports Colectica](colectica.fr.md).
+
+Pour confier une étude à Colectica, convertissez-la en un élément par
+fragment. Chaque élément garde son identifiant et sa version, et un élément
+qui en contenait un autre contient à la place une référence vers lui :
+
+```bash
+curl --data-binary @menages.xml \
+  "http://localhost:8000/v1/convert/fragment?version_date=2026-01-31T00:00:00.0000000Z" \
+  > menages-fragment.xml
+```
+
+`?version_date=` fixe le `versionDate` donné aux éléments qui n'en ont pas
+(par défaut, l'heure de la requête), et `?colectica_attributes=false` omet ce
+que Colectica écrit sur chaque élément. Un document DDI 3.1 ou 3.2 reçoit un
+`400`. Voir
+[Convertir une étude en fragments](colectica.fr.md#convertir-une-etude-en-fragments).
 
 ### Charger des tableaux de métadonnées {#charger-des-tableaux-de-metadonnees}
 

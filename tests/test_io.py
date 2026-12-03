@@ -60,7 +60,7 @@ from ddi_l.models import (
     clone_element,
     qn,
 )
-from ddi_l.models.datacollection import _REFERENCE_NAMESPACE
+from ddi_l.models.datacollection._monolith import REFERENCE_NAMESPACE
 from tests import SAMPLES_DIR, TEST_FIXTURES_DIR
 from tests.helpers.marks import refers_outside
 from tests.helpers.synthetic_maintainable import synthetic_maintainable
@@ -236,7 +236,7 @@ def test_write_to_path(tmp_path: Path):
     assert destination.exists()
     copy = read_ddi(destination)
     expected_identifier = str(
-        uuid5(_REFERENCE_NAMESPACE, "example.agency:minimal-instance")
+        uuid5(REFERENCE_NAMESPACE, "example.agency:minimal-instance")
     )
     assert copy.get_identification()["id"] == expected_identifier
 

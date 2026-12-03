@@ -16,7 +16,7 @@ from .._schema_versions import (
 )
 
 XMLNS_NAMESPACE = "http://www.w3.org/2000/xmlns/"
-_SCHEMA_PACKAGE = "ddi_l.schemas"
+SCHEMA_PACKAGE = "ddi_l.schemas"
 
 
 def _namespaces_for_version(version: str | None = None) -> Mapping[str, str]:
@@ -46,11 +46,11 @@ __all__ = [
     "INSTANCE_NAMESPACE",
     "INSTANCE_NAMESPACE_TO_VERSION",
     "REUSABLE_NAMESPACE",
+    "SCHEMA_PACKAGE",
     "SCHEMA_RELEASES",
     "SCHEMA_VERSION",
     "SUPPORTED_SCHEMA_VERSIONS",
     "XMLNS_NAMESPACE",
-    "_SCHEMA_PACKAGE",
     "SchemaInput",
     "get_instance_namespace",
     "get_namespaces",

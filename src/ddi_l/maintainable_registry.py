@@ -8,6 +8,21 @@ from typing import Protocol, TypeAlias
 
 from .models.base import MaintainableBase, Reference
 
+__all__ = [
+    "MaintainableRegistry",
+    "MaintainableResolver",
+    "ResolveIdentifier",
+    "clear_registered_maintainables",
+    "maintainable_type_from_name",
+    "normalize_maintainable_type_name",
+    "register_maintainable",
+    "register_maintainable_alias",
+    "register_maintainables",
+    "resolve",
+    "unregister_maintainable",
+]
+
+
 ResolveIdentifier: TypeAlias = (
     MaintainableBase | Reference | str | tuple[str | None, str | None, str | None]
 )

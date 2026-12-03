@@ -36,7 +36,7 @@ from .._generated.datacollection import (
     SamplingPlanFields,
 )
 from ..base import (
-    _BOOLEAN_TOKENS,
+    BOOLEAN_TOKENS,
     CodeValue,
     InternationalString,
     MaintainableBase,
@@ -45,16 +45,16 @@ from ..base import (
     UserAttributePair,
     UserID,
     VersionRationale,
-    _emit_typed_or_raw,
-    _parse_xs_boolean,
     append_intl_strings,
     apply_other_attributes,
     clone_element,
     collect_other_attributes,
+    emit_typed_or_raw,
     identification_attributes,
     intl_container,
     next_intl_group,
     order_by_schema,
+    parse_xs_boolean,
     preserve_unrecognized_children,
     preserves_source,
     qn,
@@ -106,7 +106,7 @@ __all__ = [
     "StatementItem",
 ]
 
-_REFERENCE_NAMESPACE = IDENTIFIER_NAMESPACE
+REFERENCE_NAMESPACE = IDENTIFIER_NAMESPACE
 _INLINE_FRAGMENT_TYPES = {
     "QuestionItem",
     "QuestionGrid",
@@ -159,7 +159,7 @@ def _maybe_generate_reference_urn(reference: Reference) -> str | None:
         return None
     version = reference.version or "1"
     generated_identifier = str(
-        uuid5(_REFERENCE_NAMESPACE, f"{reference.agency}:{reference.identifier}")
+        uuid5(REFERENCE_NAMESPACE, f"{reference.agency}:{reference.identifier}")
     )
     reference.urn = f"urn:ddi:{reference.agency}:{generated_identifier}:{version}"
     if reference.type_of_object in _INLINE_FRAGMENT_TYPES:
@@ -313,7 +313,7 @@ def _normalize_reference_collections(
                 if generated_identifier is None:
                     generated_identifier = str(
                         uuid5(
-                            _REFERENCE_NAMESPACE,
+                            REFERENCE_NAMESPACE,
                             f"{agency_attr}:{identifier_attr}",
                         )
                     )
@@ -351,7 +351,7 @@ def _normalize_reference_collections(
                     and type_name not in _INLINE_FRAGMENT_TYPES
                 ):
                     generated_identifier = str(
-                        uuid5(_REFERENCE_NAMESPACE, f"{agency_attr}:{identifier_attr}")
+                        uuid5(REFERENCE_NAMESPACE, f"{agency_attr}:{identifier_attr}")
                     )
                     value._auto_identifier = generated_identifier  # type: ignore[union-attr]
                 else:
@@ -780,7 +780,7 @@ class ControlConstructBase(VersionableMaintainableBase):
         # ControlConstructType: ..., r:Description, r:InParameter,
         # r:OutParameter, r:Binding, then each construct's own children.
         for value in (*self.in_parameters, *self.out_parameters, *self.bindings):
-            element.append(_emit_typed_or_raw(value))
+            element.append(emit_typed_or_raw(value))
 
 
 @dataclass
@@ -856,6 +856,8 @@ class QuestionItem(QuestionMaintainableBase):
     """Representation of a ``d:QuestionItem`` including dynamic text support."""
 
     question_texts: list[InternationalString] = field(default_factory=list)
+    # The concepts the question measures (``r:ConceptReference``, any number).
+    concept_references: list[Reference] = field(default_factory=list)
     # Each d:QuestionText read from a file, in document order, with the
     # strings parsed from it. A container whose strings are unchanged is
     # written back verbatim, keeping what the flat ``question_texts`` list
@@ -870,7 +872,8 @@ class QuestionItem(QuestionMaintainableBase):
 
     @classmethod
     def from_xml(cls, element: Element) -> QuestionItem:
-        recognized = {qn(DATA_COLLECTION_NS, "QuestionText")}
+        concept_tag = qn(REUSABLE_NS, "ConceptReference")
+        recognized = {qn(DATA_COLLECTION_NS, "QuestionText"), concept_tag}
         texts: list[InternationalString] = []
         sources: list[tuple[int, Element, list[InternationalString]]] = []
         for container in element.findall(qn(DATA_COLLECTION_NS, "QuestionText")):
@@ -888,10 +891,18 @@ class QuestionItem(QuestionMaintainableBase):
         other_elements = [
             child
             for child in data.get("other_elements", [])
-            if child.tag != qn(DATA_COLLECTION_NS, "QuestionText")
+            if child.tag not in recognized
         ]
         data["other_elements"] = other_elements
-        return cls(question_texts=texts, _question_text_sources=sources, **data)
+        concept_references = [
+            Reference.from_xml(node) for node in element.findall(concept_tag)
+        ]
+        return cls(
+            question_texts=texts,
+            concept_references=concept_references,
+            _question_text_sources=sources,
+            **data,
+        )
 
     @staticmethod
     def _parse_question_text(
@@ -948,6 +959,9 @@ class QuestionItem(QuestionMaintainableBase):
         self._append_question_common(element)
         for question_text in self._question_text_elements():
             element.append(question_text)
+        # Put in schema order (after the response domain) with the rest.
+        for reference in self.concept_references:
+            element.append(reference.to_xml("ConceptReference", namespace=REUSABLE_NS))
         self._append_other_elements(element)
         return element
 
@@ -3096,7 +3110,7 @@ class _ParameterBase:
             "descriptions": descriptions,
             # An empty DefaultValue is a default of "", not none.
             "default_value": (default.text or "") if default is not None else None,
-            "is_array": None if is_array is None else _parse_xs_boolean(is_array),
+            "is_array": None if is_array is None else parse_xs_boolean(is_array),
             "_default_value_attributes": dict(default.attrib)
             if default is not None
             else {},
@@ -3150,7 +3164,7 @@ class _ParameterBase:
         if self.is_array is not None:
             # The spelling read ("1", " true ") while the value is the same.
             lexical = self._is_array_lexical or ""
-            if _BOOLEAN_TOKENS.get(lexical.strip()) is not self.is_array:
+            if BOOLEAN_TOKENS.get(lexical.strip()) is not self.is_array:
                 lexical = "true" if self.is_array else "false"
             element.set("isArray", lexical)
         for name in self._ATTRIBUTES[1:]:
