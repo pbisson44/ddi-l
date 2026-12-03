@@ -31,7 +31,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.5">
     
     
       
@@ -42,7 +42,7 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
@@ -444,6 +444,8 @@
   
     
       
+      
+        
       
         
       
@@ -1340,10 +1342,76 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#removing-leaves-references-behind" class="md-nav__link">
+  <a href="#when-other-items-still-use-it" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Removing leaves references behind
+        When other items still use it
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#keep-the-item-take-out-the-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Keep the item, take out the references
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remove-the-item-and-the-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remove the item and the references
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remove-the-item-keep-the-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remove the item, keep the references
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remove-what-uses-it-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remove what uses it first
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-the-schema-needs-the-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When the schema needs the reference
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-counts-as-using-an-item" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What counts as "using" an item
       </span>
     </span>
   </a>
@@ -2915,6 +2983,8 @@
       
         
       
+        
+      
     
     
     
@@ -3160,6 +3230,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quality assurance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -3276,10 +3373,76 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#removing-leaves-references-behind" class="md-nav__link">
+  <a href="#when-other-items-still-use-it" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Removing leaves references behind
+        When other items still use it
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#keep-the-item-take-out-the-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Keep the item, take out the references
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remove-the-item-and-the-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remove the item and the references
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remove-the-item-keep-the-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remove the item, keep the references
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remove-what-uses-it-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remove what uses it first
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-the-schema-needs-the-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When the schema needs the reference
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-counts-as-using-an-item" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What counts as "using" an item
       </span>
     </span>
   </a>
@@ -3511,17 +3674,19 @@
   <code>set_property()</code>, <code>get_property()</code>, <code>properties</code> and <code>remove_property()</code>.</li>
 <li><strong>O2.</strong> Find an item by its identifier with <code>doc.find()</code>, and predict
   what <code>doc.find()</code> returns when no item has that identifier.</li>
-<li><strong>O3.</strong> Remove an item with <code>doc.remove()</code>, and fix the broken reference
-  that <code>doc.lint()</code> reports when another item still points at it.</li>
+<li><strong>O3.</strong> Remove an item with <code>doc.remove()</code>, or only the references to it
+  with <code>doc.remove_references()</code>, and choose what happens to the
+  references other items still hold to it.</li>
 <li><strong>O4.</strong> Fix a document that fails validation: read each issue's message
   and context, correct the cause, and run <code>doc.validate()</code> again until it
   returns an empty list.</li>
 </ul>
 </div>
 <p><strong>Prerequisites:</strong> <a href="../module-12-data-linkage/">Module 12</a>.</p>
-<p><strong>Time:</strong> 40 min self-paced / 50 min instructor-led.</p>
+<p><strong>Time:</strong> 50 min self-paced / 60 min instructor-led.</p>
 <p><strong>New in this module:</strong> <code>set_property()</code>, <code>get_property()</code>, <code>properties</code>,
-<code>remove_property()</code>, <code>doc.find()</code>, <code>doc.remove()</code>, <code>issue.message</code>,
+<code>remove_property()</code>, <code>doc.find()</code>, <code>doc.remove()</code>, <code>doc.referrers()</code>,
+<code>doc.remove_references()</code>, <code>ItemInUseError</code>, <code>issue.message</code>,
 <code>issue.context</code>.</p>
 <hr />
 <h2 id="1-custom-properties">1. Custom properties<a class="headerlink" href="#1-custom-properties" title="Permanent link">&para;</a></h2>
@@ -3591,65 +3756,177 @@ so check the result before you use it:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"not-an-identifier"</span><span class="p">))</span>  <span class="c1"># -&gt; None</span>
 </span></code></pre></div>
 <h2 id="6-remove-items">6. Remove items<a class="headerlink" href="#6-remove-items" title="Permanent link">&para;</a></h2>
-<p>Use <code>doc.remove(identifier)</code> to delete an item from the document.
-It returns <code>True</code> if the item was found and removed, and <code>False</code> if no item
-has that identifier.</p>
+<p>Use <code>doc.remove()</code> to delete an item from the document. Give it the item
+itself, its identifier, or its URN. It returns <code>True</code> if the item was found
+and removed, and <code>False</code> if no item matches.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Questions before: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">questions</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; 3</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># Remove the name question</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_name</span><span class="o">.</span><span class="n">identifier</span><span class="p">)</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_name</span><span class="p">)</span>
 </span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
 </span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Questions after: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">questions</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; 2</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_name</span><span class="p">))</span>  <span class="c1"># -&gt; False</span>
+</span></code></pre></div>
+<p>The second call finds nothing to remove, so it returns <code>False</code>.</p>
+<p>A <strong>URN</strong> (<code>urn:ddi:agency:identifier:version</code>) names a version too. If the
+version does not match, nothing matches, and nothing is removed:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">old_income</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"urn:ddi:</span><span class="si">{</span><span class="n">q_income</span><span class="o">.</span><span class="n">agency</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">q_income</span><span class="o">.</span><span class="n">identifier</span><span class="si">}</span><span class="s2">:9"</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">old_income</span><span class="p">))</span>  <span class="c1"># -&gt; False</span>
 </span></code></pre></div>
 <p>Be careful: removing is permanent.
 There is no undo.</p>
-<h3 id="removing-leaves-references-behind">Removing leaves references behind<a class="headerlink" href="#removing-leaves-references-behind" title="Permanent link">&para;</a></h3>
-<p><code>doc.remove()</code> removes the item and nothing else. If another item refers to
-it, that <strong>reference</strong> (the link from one item to another, Module 4) stays,
-and now points at nothing. The variable <code>Age</code> refers to the age question.
-Remove the question and ask <code>doc.lint()</code> (Module 3) what it finds:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_age</span><span class="o">.</span><span class="n">identifier</span><span class="p">)</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">lint</span><span class="p">():</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="k">if</span> <span class="n">finding</span><span class="o">.</span><span class="n">severity</span> <span class="o">==</span> <span class="s2">"error"</span><span class="p">:</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">finding</span><span class="o">.</span><span class="n">rule_id</span><span class="p">)</span>  <span class="c1"># -&gt; ddi.reference.integrity</span>
+<h3 id="when-other-items-still-use-it">When other items still use it<a class="headerlink" href="#when-other-items-still-use-it" title="Permanent link">&para;</a></h3>
+<p>If another item refers to the one you remove, through a <strong>reference</strong> (the
+link from one item to another, Module 4), <code>doc.remove()</code> refuses. Removing it
+would leave the reference pointing at nothing. The variable <code>Age</code> refers to
+the age question:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">try</span><span class="p">:</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_age</span><span class="o">.</span><span class="n">identifier</span><span class="p">)</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">except</span> <span class="n">ddi</span><span class="o">.</span><span class="n">ItemInUseError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="nb">print</span><span class="p">([</span><span class="n">item</span><span class="o">.</span><span class="n">names</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">error</span><span class="o">.</span><span class="n">referrers</span><span class="p">])</span>  <span class="c1"># -&gt; ['Age']</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Questions: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">questions</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Questions: 2</span>
+</span></code></pre></div>
+<p>Nothing was removed. <code>doc.referrers()</code> gives the same list before you try:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">print</span><span class="p">([</span><span class="n">item</span><span class="o">.</span><span class="n">names</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">referrers</span><span class="p">(</span><span class="n">q_age</span><span class="p">)])</span>  <span class="c1"># -&gt; ['Age']</span>
+</span></code></pre></div>
+<p>Then decide what should happen, and say so:</p>
+<table>
+<thead>
+<tr>
+<th>You want</th>
+<th>Call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep the item; the other items stop referring to it</td>
+<td><code>doc.remove_references(item)</code></td>
+</tr>
+<tr>
+<td>Remove the item and the references to it</td>
+<td><code>doc.remove(item, references="remove")</code></td>
+</tr>
+<tr>
+<td>Remove the item and leave the references pointing at nothing</td>
+<td><code>doc.remove(item, references="keep")</code></td>
+</tr>
+<tr>
+<td>Remove the items that use it first</td>
+<td><code>doc.remove(variable)</code>, then <code>doc.remove(item)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The sections below try each one.</p>
+<h3 id="keep-the-item-take-out-the-references">Keep the item, take out the references<a class="headerlink" href="#keep-the-item-take-out-the-references" title="Permanent link">&para;</a></h3>
+<p><code>doc.remove_references()</code> leaves the item in the document and takes out every
+reference to it. It returns how many it took out. Use it when the item is
+still worth keeping (for a later wave, say) but the items that use it should
+no longer point at it:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">remove_references</span><span class="p">(</span><span class="n">q_age</span><span class="p">))</span>  <span class="c1"># -&gt; 1</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">v1</span><span class="o">.</span><span class="n">question_references</span><span class="p">)</span>  <span class="c1"># -&gt; []</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Questions: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">questions</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Questions: 2</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">referrers</span><span class="p">(</span><span class="n">q_age</span><span class="p">))</span>  <span class="c1"># -&gt; []</span>
+</span></code></pre></div>
+<p>Nothing refers to the age question now, so <code>doc.remove(q_age)</code> would work
+without <code>references=</code>.</p>
+<h3 id="remove-the-item-and-the-references">Remove the item and the references<a class="headerlink" href="#remove-the-item-and-the-references" title="Permanent link">&para;</a></h3>
+<p><code>references="remove"</code> does both in one call:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">q_height</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_question</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"How tall are you?"</span><span class="p">)</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="n">v_height</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Height"</span><span class="p">,</span> <span class="n">question</span><span class="o">=</span><span class="n">q_height</span><span class="p">)</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_height</span><span class="p">,</span> <span class="n">references</span><span class="o">=</span><span class="s2">"remove"</span><span class="p">))</span>  <span class="c1"># -&gt; True</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">v_height</span><span class="o">.</span><span class="n">question_references</span><span class="p">)</span>  <span class="c1"># -&gt; []</span>
+</span></code></pre></div>
+<h3 id="remove-the-item-keep-the-references">Remove the item, keep the references<a class="headerlink" href="#remove-the-item-keep-the-references" title="Permanent link">&para;</a></h3>
+<p><code>references="keep"</code> removes the item and leaves the references pointing at
+nothing. Here is what <code>doc.lint()</code> (Module 3) then finds:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">q_weight</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_question</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"How much do you weigh?"</span><span class="p">)</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="n">v_weight</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Weight"</span><span class="p">,</span> <span class="n">question</span><span class="o">=</span><span class="n">q_weight</span><span class="p">)</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_weight</span><span class="p">,</span> <span class="n">references</span><span class="o">=</span><span class="s2">"keep"</span><span class="p">)</span>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">lint</span><span class="p">():</span>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>    <span class="k">if</span> <span class="n">finding</span><span class="o">.</span><span class="n">severity</span> <span class="o">==</span> <span class="s2">"error"</span><span class="p">:</span>
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">finding</span><span class="o">.</span><span class="n">rule_id</span><span class="p">)</span>  <span class="c1"># -&gt; ddi.reference.integrity</span>
 </span></code></pre></div>
 <p>The rule <code>ddi.reference.integrity</code> means "this reference cannot be resolved to
 an item in the document". <code>doc.validate()</code> does not report it: the schema
 checks the shape of the file, not whether each reference finds its target.
-<code>doc.save()</code> warns about it too.</p>
-<p>You have two ways to fix it. Drop the reference, so the variable no longer
-names a question. Or remove the variable as well, if it means nothing without
-the question. Here the variable stays and the reference goes:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">v1</span><span class="o">.</span><span class="n">question_references</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="n">ref</span> <span class="k">for</span> <span class="n">ref</span> <span class="ow">in</span> <span class="n">v1</span><span class="o">.</span><span class="n">question_references</span> <span class="k">if</span> <span class="n">ref</span><span class="o">.</span><span class="n">identifier</span> <span class="o">!=</span> <span class="n">q_age</span><span class="o">.</span><span class="n">identifier</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="p">]</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">errors</span> <span class="o">=</span> <span class="p">[</span><span class="n">finding</span> <span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">lint</span><span class="p">()</span> <span class="k">if</span> <span class="n">finding</span><span class="o">.</span><span class="n">severity</span> <span class="o">==</span> <span class="s2">"error"</span><span class="p">]</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Lint errors: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Lint errors: 0</span>
+<code>doc.save()</code> warns about it too. Use <code>"keep"</code> only when you will add the item
+back, or fix the reference yourself. Fixing it by hand is what
+<code>references="remove"</code> would have done:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">v_weight</span><span class="o">.</span><span class="n">question_references</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="n">errors</span> <span class="o">=</span> <span class="p">[</span><span class="n">finding</span> <span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">lint</span><span class="p">()</span> <span class="k">if</span> <span class="n">finding</span><span class="o">.</span><span class="n">severity</span> <span class="o">==</span> <span class="s2">"error"</span><span class="p">]</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Lint errors: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Lint errors: 0</span>
 </span></code></pre></div>
+<h3 id="remove-what-uses-it-first">Remove what uses it first<a class="headerlink" href="#remove-what-uses-it-first" title="Permanent link">&para;</a></h3>
+<p>If the variable means nothing without its question, remove the variable,
+then the question. Nothing refers to the question any more, so no
+<code>references=</code> is needed:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">q_pets</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_question</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"How many pets do you have?"</span><span class="p">)</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">v_pets</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Pets"</span><span class="p">,</span> <span class="n">question</span><span class="o">=</span><span class="n">q_pets</span><span class="p">)</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">v_pets</span><span class="p">)</span>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_pets</span><span class="p">))</span>  <span class="c1"># -&gt; True</span>
+</span></code></pre></div>
+<h3 id="when-the-schema-needs-the-reference">When the schema needs the reference<a class="headerlink" href="#when-the-schema-needs-the-reference" title="Permanent link">&para;</a></h3>
+<p>Most references are optional: a variable may have no question. A few are
+required by the DDI schema. Every code in a code list (Module 9) must name
+its category, so a category that a code uses cannot lose that reference:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.models.logicalproduct</span><span class="w"> </span><span class="kn">import</span> <span class="n">Category</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="n">yes</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_item</span><span class="p">(</span><span class="n">Category</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Yes"</span><span class="p">)</span>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="n">answers</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_code_list</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Yes/No"</span><span class="p">)</span>
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="n">answers</span><span class="o">.</span><span class="n">add_code</span><span class="p">(</span><span class="s2">"1"</span><span class="p">,</span> <span class="n">yes</span><span class="p">)</span>
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
+</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="k">try</span><span class="p">:</span>
+</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>    <span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">yes</span><span class="p">,</span> <span class="n">references</span><span class="o">=</span><span class="s2">"remove"</span><span class="p">)</span>
+</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="k">except</span> <span class="n">ddi</span><span class="o">.</span><span class="n">ItemInUseError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+</span><span id="__span-15-10"><a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"The schema requires"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">))</span>  <span class="c1"># -&gt; True</span>
+</span></code></pre></div>
+<p>Nothing was changed: the category and its code are still there.
+<code>doc.remove_references(yes)</code> refuses the same way. Remove or change what
+needs the reference first: here, the code list. Its codes go with it, so
+nothing refers to the category any more:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">answers</span><span class="p">)</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">yes</span><span class="p">))</span>  <span class="c1"># -&gt; True</span>
+</span></code></pre></div>
+<h3 id="what-counts-as-using-an-item">What counts as "using" an item<a class="headerlink" href="#what-counts-as-using-an-item" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>A reference from another item counts</strong>, wherever it sits: a variable's
+  question, the code list in a variable's representation, a step in a
+  questionnaire's sequence.</li>
+<li><strong>A reference to an item inside the one you remove counts too.</strong> Removing
+  a question scheme removes its questions, so a variable that refers to one
+  of them stops the removal.</li>
+<li><strong>A reference held by the item you remove does not count.</strong> It leaves with
+  the item. Removing the <code>Yes/No</code> code list above was allowed even though its
+  code referred to the category.</li>
+</ul>
 <h2 id="7-read-a-validation-issue">7. Read a validation issue<a class="headerlink" href="#7-read-a-validation-issue" title="Permanent link">&para;</a></h2>
 <p>In Module 3 you ran <code>doc.validate()</code> on a correct study and got an empty
 list. Here is what a problem looks like.</p>
 <p>A common mistake is a language tag written with an underscore, <code>fr_CA</code>. The
 standard writes it with a hyphen: <code>fr-CA</code>. Add a French text with the wrong
 tag and validate:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.models.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">InternationalString</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">q_income</span><span class="o">.</span><span class="n">question_texts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    <span class="n">InternationalString</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"Quel est le revenu de votre ménage ?"</span><span class="p">,</span> <span class="n">lang</span><span class="o">=</span><span class="s2">"fr_CA"</span><span class="p">)</span>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="p">)</span>
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="n">issues</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">validate</span><span class="p">()</span>
-</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Issues: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">issues</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Issues: 1</span>
-</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="k">for</span> <span class="n">issue</span> <span class="ow">in</span> <span class="n">issues</span><span class="p">:</span>
-</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">issue</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
-</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">issue</span><span class="o">.</span><span class="n">context</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.models.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">InternationalString</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="n">q_income</span><span class="o">.</span><span class="n">question_texts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>    <span class="n">InternationalString</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"Quel est le revenu de votre ménage ?"</span><span class="p">,</span> <span class="n">lang</span><span class="o">=</span><span class="s2">"fr_CA"</span><span class="p">)</span>
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="p">)</span>
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
+</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="n">issues</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">validate</span><span class="p">()</span>
+</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Issues: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">issues</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Issues: 1</span>
+</span><span id="__span-17-9"><a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="k">for</span> <span class="n">issue</span> <span class="ow">in</span> <span class="n">issues</span><span class="p">:</span>
+</span><span id="__span-17-10"><a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">issue</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+</span><span id="__span-17-11"><a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">issue</span><span class="o">.</span><span class="n">context</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Expected output:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Issues: 1
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>attribute {http://www.w3.org/XML/1998/namespace}lang='fr_CA': value doesn't match any pattern of ['[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*']
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>&lt;d:Text&gt; Quel est le revenu de votre ménage ?
+<div class="language-text highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>Issues: 1
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>attribute {http://www.w3.org/XML/1998/namespace}lang='fr_CA': value doesn't match any pattern of ['[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*']
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>&lt;d:Text&gt; Quel est le revenu de votre ménage ?
 </span></code></pre></div>
 <p>Each issue has two parts worth reading:</p>
 <ul>
@@ -3672,12 +3949,12 @@ element in the file.</p>
 <li><strong>Save</strong> the file.</li>
 </ol>
 <p>Fix the language tag from section 7, validate again, and save:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">q_income</span><span class="o">.</span><span class="n">question_texts</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">lang</span> <span class="o">=</span> <span class="s2">"fr-CA"</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="n">issues</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">validate</span><span class="p">()</span>
-</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Issues: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">issues</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Issues: 0</span>
-</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
-</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="n">doc</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"household-survey.xml"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">q_income</span><span class="o">.</span><span class="n">question_texts</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">lang</span> <span class="o">=</span> <span class="s2">"fr-CA"</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="n">issues</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">validate</span><span class="p">()</span>
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Issues: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">issues</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Issues: 0</span>
+</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>
+</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="n">doc</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"household-survey.xml"</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Step 4 is not a formality. A fix can be wrong, and the validator does not
 always report every problem at once: when one error stops it checking the
@@ -3698,43 +3975,43 @@ document, fix any issues, and save a clean file.</p>
 <li>
 <p><strong>(O1)</strong> Create a study with 3 questions: "How old are you?", "What is your household income?", and "What is your full name?". Set <code>"sensitivity"</code> = <code>"high"</code> on the income question. On the name question, set <code>"sensitivity"</code> = <code>"high"</code> and <code>"data_source"</code> = <code>"self-reported"</code>, and print its properties. Then remove <code>"data_source"</code>, print what <code>remove_property()</code> returns, and print the properties again.</p>
 <p><strong>Expected output:</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>{'sensitivity': 'high', 'data_source': 'self-reported'}
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>True
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>{'sensitivity': 'high'}
+<div class="language-text highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>{'sensitivity': 'high', 'data_source': 'self-reported'}
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>True
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>{'sensitivity': 'high'}
 </span></code></pre></div>
 <details class="success">
 <summary>Answer</summary>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">ddi_l</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ddi</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="n">doc</span> <span class="o">=</span> <span class="n">ddi</span><span class="o">.</span><span class="n">new_study</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Household Survey"</span><span class="p">,</span> <span class="n">agency</span><span class="o">=</span><span class="s2">"research.org"</span><span class="p">)</span>
-</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="n">q_age</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_question</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"How old are you?"</span><span class="p">)</span>
-</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="n">q_income</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_question</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"What is your household income?"</span><span class="p">)</span>
-</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="n">q_name</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_question</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"What is your full name?"</span><span class="p">)</span>
-</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
-</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="n">q_income</span><span class="o">.</span><span class="n">set_property</span><span class="p">(</span><span class="s2">"sensitivity"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">)</span>
-</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="n">q_name</span><span class="o">.</span><span class="n">set_property</span><span class="p">(</span><span class="s2">"sensitivity"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">)</span>
-</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="n">q_name</span><span class="o">.</span><span class="n">set_property</span><span class="p">(</span><span class="s2">"data_source"</span><span class="p">,</span> <span class="s2">"self-reported"</span><span class="p">)</span>
-</span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">q_name</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
-</span><span id="__span-13-12"><a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="c1"># -&gt; {'sensitivity': 'high', 'data_source': 'self-reported'}</span>
-</span><span id="__span-13-13"><a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>
-</span><span id="__span-13-14"><a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">q_name</span><span class="o">.</span><span class="n">remove_property</span><span class="p">(</span><span class="s2">"data_source"</span><span class="p">))</span>  <span class="c1"># -&gt; True</span>
-</span><span id="__span-13-15"><a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="nb">print</span><span class="p">(</span><span class="n">q_name</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>  <span class="c1"># -&gt; {'sensitivity': 'high'}</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">ddi_l</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ddi</span>
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="n">doc</span> <span class="o">=</span> <span class="n">ddi</span><span class="o">.</span><span class="n">new_study</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Household Survey"</span><span class="p">,</span> <span class="n">agency</span><span class="o">=</span><span class="s2">"research.org"</span><span class="p">)</span>
+</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="n">q_age</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_question</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"How old are you?"</span><span class="p">)</span>
+</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="n">q_income</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_question</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"What is your household income?"</span><span class="p">)</span>
+</span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="n">q_name</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_question</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"What is your full name?"</span><span class="p">)</span>
+</span><span id="__span-21-7"><a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>
+</span><span id="__span-21-8"><a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="n">q_income</span><span class="o">.</span><span class="n">set_property</span><span class="p">(</span><span class="s2">"sensitivity"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">)</span>
+</span><span id="__span-21-9"><a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="n">q_name</span><span class="o">.</span><span class="n">set_property</span><span class="p">(</span><span class="s2">"sensitivity"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">)</span>
+</span><span id="__span-21-10"><a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="n">q_name</span><span class="o">.</span><span class="n">set_property</span><span class="p">(</span><span class="s2">"data_source"</span><span class="p">,</span> <span class="s2">"self-reported"</span><span class="p">)</span>
+</span><span id="__span-21-11"><a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">q_name</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
+</span><span id="__span-21-12"><a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a><span class="c1"># -&gt; {'sensitivity': 'high', 'data_source': 'self-reported'}</span>
+</span><span id="__span-21-13"><a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>
+</span><span id="__span-21-14"><a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">q_name</span><span class="o">.</span><span class="n">remove_property</span><span class="p">(</span><span class="s2">"data_source"</span><span class="p">))</span>  <span class="c1"># -&gt; True</span>
+</span><span id="__span-21-15"><a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a><span class="nb">print</span><span class="p">(</span><span class="n">q_name</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>  <span class="c1"># -&gt; {'sensitivity': 'high'}</span>
 </span></code></pre></div>
 </details>
 </li>
 <li>
 <p><strong>(O2)</strong> Add a variable named <code>Age</code> for the age question. Find it by its identifier and print its name. Then predict what <code>doc.find("not-an-identifier")</code> returns, and print it to check.</p>
 <p><strong>Expected output:</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Found: Age
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>None
+<div class="language-text highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>Found: Age
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>None
 </span></code></pre></div>
 <details class="success">
 <summary>Answer</summary>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">v_age</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Age"</span><span class="p">,</span> <span class="n">question</span><span class="o">=</span><span class="n">q_age</span><span class="p">)</span>
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
-</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="n">found</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">v_age</span><span class="o">.</span><span class="n">identifier</span><span class="p">)</span>
-</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Found: </span><span class="si">{</span><span class="n">found</span><span class="o">.</span><span class="n">names</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Found: Age</span>
-</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"not-an-identifier"</span><span class="p">))</span>  <span class="c1"># -&gt; None</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="n">v_age</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Age"</span><span class="p">,</span> <span class="n">question</span><span class="o">=</span><span class="n">q_age</span><span class="p">)</span>
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>
+</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="n">found</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">v_age</span><span class="o">.</span><span class="n">identifier</span><span class="p">)</span>
+</span><span id="__span-23-4"><a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Found: </span><span class="si">{</span><span class="n">found</span><span class="o">.</span><span class="n">names</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Found: Age</span>
+</span><span id="__span-23-5"><a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"not-an-identifier"</span><span class="p">))</span>  <span class="c1"># -&gt; None</span>
 </span></code></pre></div>
 <p><code>doc.find()</code> returns <code>None</code> when nothing matches; it does not raise an error.</p>
 </details>
@@ -3742,75 +4019,90 @@ document, fix any issues, and save a clean file.</p>
 <li>
 <p><strong>(O3)</strong> Remove the name question and print the new question count. Then call <code>doc.remove()</code> again with the same identifier and print what it returns.</p>
 <p><strong>Expected output:</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Questions: 2
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>False
+<div class="language-text highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>Questions: 2
+</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>False
 </span></code></pre></div>
 <details class="success">
 <summary>Answer</summary>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_name</span><span class="o">.</span><span class="n">identifier</span><span class="p">)</span>
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Questions: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">questions</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Questions: 2</span>
-</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_name</span><span class="o">.</span><span class="n">identifier</span><span class="p">))</span>  <span class="c1"># -&gt; False</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_name</span><span class="o">.</span><span class="n">identifier</span><span class="p">)</span>
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Questions: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">questions</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Questions: 2</span>
+</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_name</span><span class="o">.</span><span class="n">identifier</span><span class="p">))</span>  <span class="c1"># -&gt; False</span>
 </span></code></pre></div>
 <p>The second call finds nothing to remove, so it returns <code>False</code>.</p>
 </details>
 </li>
 <li>
-<p><strong>(O3)</strong> Remove the age question, which the <code>Age</code> variable refers to. Run <code>doc.lint()</code> and print the rule of each error. Fix the broken reference by dropping it from the variable, then print the number of lint errors.</p>
+<p><strong>(O3)</strong> Try to remove the age question, which the <code>Age</code> variable refers to, and print the names of the items that still refer to it. Then remove the question together with that reference, and print the number of lint errors.</p>
 <p><strong>Expected output:</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>ddi.reference.integrity
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>Lint errors: 0
+<div class="language-text highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>['Age']
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>Lint errors: 0
 </span></code></pre></div>
 <details class="success">
 <summary>Answer</summary>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_age</span><span class="o">.</span><span class="n">identifier</span><span class="p">)</span>
-</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>
-</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">lint</span><span class="p">():</span>
-</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>    <span class="k">if</span> <span class="n">finding</span><span class="o">.</span><span class="n">severity</span> <span class="o">==</span> <span class="s2">"error"</span><span class="p">:</span>
-</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">finding</span><span class="o">.</span><span class="n">rule_id</span><span class="p">)</span>  <span class="c1"># -&gt; ddi.reference.integrity</span>
-</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
-</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="n">v_age</span><span class="o">.</span><span class="n">question_references</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="__span-19-8"><a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>    <span class="n">ref</span> <span class="k">for</span> <span class="n">ref</span> <span class="ow">in</span> <span class="n">v_age</span><span class="o">.</span><span class="n">question_references</span> <span class="k">if</span> <span class="n">ref</span><span class="o">.</span><span class="n">identifier</span> <span class="o">!=</span> <span class="n">q_age</span><span class="o">.</span><span class="n">identifier</span>
-</span><span id="__span-19-9"><a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a><span class="p">]</span>
-</span><span id="__span-19-10"><a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a><span class="n">errors</span> <span class="o">=</span> <span class="p">[</span><span class="n">finding</span> <span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">lint</span><span class="p">()</span> <span class="k">if</span> <span class="n">finding</span><span class="o">.</span><span class="n">severity</span> <span class="o">==</span> <span class="s2">"error"</span><span class="p">]</span>
-</span><span id="__span-19-11"><a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Lint errors: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Lint errors: 0</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="k">try</span><span class="p">:</span>
+</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>    <span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_age</span><span class="o">.</span><span class="n">identifier</span><span class="p">)</span>
+</span><span id="__span-27-3"><a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="k">except</span> <span class="n">ddi</span><span class="o">.</span><span class="n">ItemInUseError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+</span><span id="__span-27-4"><a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>    <span class="nb">print</span><span class="p">([</span><span class="n">item</span><span class="o">.</span><span class="n">names</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">error</span><span class="o">.</span><span class="n">referrers</span><span class="p">])</span>  <span class="c1"># -&gt; ['Age']</span>
+</span><span id="__span-27-5"><a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>
+</span><span id="__span-27-6"><a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">q_age</span><span class="o">.</span><span class="n">identifier</span><span class="p">,</span> <span class="n">references</span><span class="o">=</span><span class="s2">"remove"</span><span class="p">)</span>
+</span><span id="__span-27-7"><a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="n">errors</span> <span class="o">=</span> <span class="p">[</span><span class="n">finding</span> <span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">lint</span><span class="p">()</span> <span class="k">if</span> <span class="n">finding</span><span class="o">.</span><span class="n">severity</span> <span class="o">==</span> <span class="s2">"error"</span><span class="p">]</span>
+</span><span id="__span-27-8"><a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Lint errors: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Lint errors: 0</span>
 </span></code></pre></div>
-<p>Removing the <code>Age</code> variable too (<code>doc.remove(v_age.identifier)</code>) is also a correct fix, if the variable means nothing without its question.</p>
+<p>Removing the <code>Age</code> variable first (<code>doc.remove(v_age.identifier)</code>) is also a correct fix, if the variable means nothing without its question.</p>
+</details>
+</li>
+<li>
+<p><strong>(O3)</strong> Add the question "How tall are you?" and a variable <code>Height</code> for it. Your team keeps the question for a later wave, but the variable must no longer point at it. Take out the reference without removing the question, and print how many references were taken out and the number of questions.</p>
+<p><strong>Expected output:</strong></p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>References taken out: 1
+</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>Questions: 2
+</span></code></pre></div>
+<details class="success">
+<summary>Answer</summary>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="n">q_height</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_question</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"How tall are you?"</span><span class="p">)</span>
+</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="n">v_height</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Height"</span><span class="p">,</span> <span class="n">question</span><span class="o">=</span><span class="n">q_height</span><span class="p">)</span>
+</span><span id="__span-29-3"><a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>
+</span><span id="__span-29-4"><a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="n">taken_out</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">remove_references</span><span class="p">(</span><span class="n">q_height</span><span class="p">)</span>
+</span><span id="__span-29-5"><a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"References taken out: </span><span class="si">{</span><span class="n">taken_out</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; References taken out: 1</span>
+</span><span id="__span-29-6"><a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Questions: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">questions</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Questions: 2</span>
+</span></code></pre></div>
+<p><code>doc.remove(q_height, references="remove")</code> would also unlink the variable, but it removes the question too.</p>
 </details>
 </li>
 <li>
 <p><strong>(O4)</strong> The block below puts two mistakes in the income question. Run <code>doc.validate()</code> and print the number of issues and the context of the first one. Fix that cause, and validate again. Repeat until there are no issues, then save the document as <code>household-clean.xml</code>.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.models.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">InternationalString</span>
-</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>
-</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="n">q_income</span><span class="o">.</span><span class="n">question_texts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>    <span class="n">InternationalString</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"Revenu du ménage ?"</span><span class="p">,</span> <span class="n">lang</span><span class="o">=</span><span class="s2">"fr_CA"</span><span class="p">)</span>
-</span><span id="__span-20-5"><a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="p">)</span>
-</span><span id="__span-20-6"><a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="n">q_income</span><span class="o">.</span><span class="n">version</span> <span class="o">=</span> <span class="s2">"1.a"</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.models.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">InternationalString</span>
+</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>
+</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a><span class="n">q_income</span><span class="o">.</span><span class="n">question_texts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span id="__span-30-4"><a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>    <span class="n">InternationalString</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"Revenu du ménage ?"</span><span class="p">,</span> <span class="n">lang</span><span class="o">=</span><span class="s2">"fr_CA"</span><span class="p">)</span>
+</span><span id="__span-30-5"><a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a><span class="p">)</span>
+</span><span id="__span-30-6"><a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a><span class="n">q_income</span><span class="o">.</span><span class="n">version</span> <span class="o">=</span> <span class="s2">"1.a"</span>
 </span></code></pre></div>
 <p><strong>Expected output:</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Issues: 1
-</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>&lt;r:Version&gt; 1.a
-</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Issues: 1
-</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>&lt;d:Text&gt; Revenu du ménage ?
-</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>Issues: 0
+<div class="language-text highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Issues: 1
+</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>&lt;r:Version&gt; 1.a
+</span><span id="__span-31-3"><a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>Issues: 1
+</span><span id="__span-31-4"><a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>&lt;d:Text&gt; Revenu du ménage ?
+</span><span id="__span-31-5"><a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>Issues: 0
 </span></code></pre></div>
 <details class="success">
 <summary>Answer</summary>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="n">issues</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">validate</span><span class="p">()</span>
-</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Issues: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">issues</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Issues: 1</span>
-</span><span id="__span-22-3"><a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">issues</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">context</span><span class="p">)</span>  <span class="c1"># -&gt; &lt;r:Version&gt; 1.a</span>
-</span><span id="__span-22-4"><a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>
-</span><span id="__span-22-5"><a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="c1"># A version is numbers separated by dots</span>
-</span><span id="__span-22-6"><a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="n">q_income</span><span class="o">.</span><span class="n">version</span> <span class="o">=</span> <span class="s2">"1.1"</span>
-</span><span id="__span-22-7"><a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="n">issues</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">validate</span><span class="p">()</span>
-</span><span id="__span-22-8"><a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Issues: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">issues</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="__span-22-9"><a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">issues</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">context</span><span class="p">)</span>  <span class="c1"># -&gt; &lt;d:Text&gt; Revenu du ménage ?</span>
-</span><span id="__span-22-10"><a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>
-</span><span id="__span-22-11"><a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a><span class="c1"># A language tag uses a hyphen, not an underscore</span>
-</span><span id="__span-22-12"><a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a><span class="n">q_income</span><span class="o">.</span><span class="n">question_texts</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">lang</span> <span class="o">=</span> <span class="s2">"fr-CA"</span>
-</span><span id="__span-22-13"><a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a><span class="n">issues</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">validate</span><span class="p">()</span>
-</span><span id="__span-22-14"><a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Issues: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">issues</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Issues: 0</span>
-</span><span id="__span-22-15"><a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>
-</span><span id="__span-22-16"><a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a><span class="n">doc</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"household-clean.xml"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="n">issues</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">validate</span><span class="p">()</span>
+</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Issues: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">issues</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Issues: 1</span>
+</span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">issues</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">context</span><span class="p">)</span>  <span class="c1"># -&gt; &lt;r:Version&gt; 1.a</span>
+</span><span id="__span-32-4"><a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>
+</span><span id="__span-32-5"><a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a><span class="c1"># A version is numbers separated by dots</span>
+</span><span id="__span-32-6"><a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a><span class="n">q_income</span><span class="o">.</span><span class="n">version</span> <span class="o">=</span> <span class="s2">"1.1"</span>
+</span><span id="__span-32-7"><a id="__codelineno-32-7" name="__codelineno-32-7" href="#__codelineno-32-7"></a><span class="n">issues</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">validate</span><span class="p">()</span>
+</span><span id="__span-32-8"><a id="__codelineno-32-8" name="__codelineno-32-8" href="#__codelineno-32-8"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Issues: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">issues</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-32-9"><a id="__codelineno-32-9" name="__codelineno-32-9" href="#__codelineno-32-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">issues</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">context</span><span class="p">)</span>  <span class="c1"># -&gt; &lt;d:Text&gt; Revenu du ménage ?</span>
+</span><span id="__span-32-10"><a id="__codelineno-32-10" name="__codelineno-32-10" href="#__codelineno-32-10"></a>
+</span><span id="__span-32-11"><a id="__codelineno-32-11" name="__codelineno-32-11" href="#__codelineno-32-11"></a><span class="c1"># A language tag uses a hyphen, not an underscore</span>
+</span><span id="__span-32-12"><a id="__codelineno-32-12" name="__codelineno-32-12" href="#__codelineno-32-12"></a><span class="n">q_income</span><span class="o">.</span><span class="n">question_texts</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">lang</span> <span class="o">=</span> <span class="s2">"fr-CA"</span>
+</span><span id="__span-32-13"><a id="__codelineno-32-13" name="__codelineno-32-13" href="#__codelineno-32-13"></a><span class="n">issues</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">validate</span><span class="p">()</span>
+</span><span id="__span-32-14"><a id="__codelineno-32-14" name="__codelineno-32-14" href="#__codelineno-32-14"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Issues: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">issues</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># -&gt; Issues: 0</span>
+</span><span id="__span-32-15"><a id="__codelineno-32-15" name="__codelineno-32-15" href="#__codelineno-32-15"></a>
+</span><span id="__span-32-16"><a id="__codelineno-32-16" name="__codelineno-32-16" href="#__codelineno-32-16"></a><span class="n">doc</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"household-clean.xml"</span><span class="p">)</span>
 </span></code></pre></div>
 <p>The first run reports only the version. The language tag shows up once the version is fixed, which is why you validate again after every fix.</p>
 </details>
@@ -3860,7 +4152,7 @@ error.</p>
 </details>
 </details>
 <details class="question" open="open">
-<summary>Question 4 (O3): You remove a question that a variable refers to. doc.validate() returns an empty list. Is the document ready to share?</summary>
+<summary>Question 4 (O3): You remove a question that a variable refers to, with references='keep'. doc.validate() returns an empty list. Is the document ready to share?</summary>
 <p><strong>A.</strong> Yes. An empty list means there is nothing to fix.</p>
 <p><strong>B.</strong> No. <code>doc.lint()</code> reports <code>ddi.reference.integrity</code>: the variable
 still points at the removed question, so fix that reference first.</p>
@@ -3874,9 +4166,35 @@ warns about the broken reference but keeps it.</p>
 </details>
 </details>
 <details class="question" open="open">
-<summary>Question 5 (O4): Validation reports this issue. Which fix is right?</summary>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>attribute {http://www.w3.org/XML/1998/namespace}lang='en_US': value doesn't match any pattern of ['[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*']
-</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>&lt;d:Text&gt; How old are you?
+<summary>Question 5 (O3): A variable refers to a question you want to keep, but the variable should no longer point at it. Which call?</summary>
+<p><strong>A.</strong> <code>doc.remove(question, references="keep")</code></p>
+<p><strong>B.</strong> <code>doc.remove_references(question)</code></p>
+<p><strong>C.</strong> <code>doc.remove(question, references="remove")</code></p>
+<p><strong>D.</strong> <code>doc.referrers(question)</code></p>
+<details class="success">
+<summary>Answer</summary>
+<p><strong>B.</strong> It takes the references out and keeps the question. A and C
+remove the question. D only lists the items that refer to it.</p>
+</details>
+</details>
+<details class="question" open="open">
+<summary>Question 6 (O3): A code uses the category Yes. Why does doc.remove(yes, references='remove') still raise ItemInUseError?</summary>
+<p><strong>A.</strong> <code>references="remove"</code> only works on questions.</p>
+<p><strong>B.</strong> The DDI schema requires every code to name its category, so that
+reference cannot be taken out; nothing is changed.</p>
+<p><strong>C.</strong> The category is removed, but the error warns about the code.</p>
+<p><strong>D.</strong> A category can never be removed.</p>
+<details class="success">
+<summary>Answer</summary>
+<p><strong>B.</strong> Taking the reference out would make the document fail the
+schema, so <code>remove()</code> changes nothing and says why. Remove or change
+the code (or its code list) first; then the category can go.</p>
+</details>
+</details>
+<details class="question" open="open">
+<summary>Question 7 (O4): Validation reports this issue. Which fix is right?</summary>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>attribute {http://www.w3.org/XML/1998/namespace}lang='en_US': value doesn't match any pattern of ['[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*']
+</span><span id="__span-33-2"><a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>&lt;d:Text&gt; How old are you?
 </span></code></pre></div>
 <p><strong>A.</strong> Change the language tag of that question text to <code>en-US</code>.</p>
 <p><strong>B.</strong> Remove the question "How old are you?".</p>
@@ -3891,9 +4209,9 @@ problem; C and D do not change the tag.</p>
 </details>
 </details>
 <details class="question" open="open">
-<summary>Question 6 (O4): Validation reports this issue on a question's version. Which value passes?</summary>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>value doesn't match any pattern of ['[0-9]+(\\.[0-9]+)*']
-</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>&lt;r:Version&gt; 1.a
+<summary>Question 8 (O4): Validation reports this issue on a question's version. Which value passes?</summary>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>value doesn't match any pattern of ['[0-9]+(\\.[0-9]+)*']
+</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>&lt;r:Version&gt; 1.a
 </span></code></pre></div>
 <p><strong>A.</strong> <code>"1.a"</code></p>
 <p><strong>B.</strong> <code>"v1.1"</code></p>
@@ -3912,10 +4230,10 @@ issue the first one hid.</p>
 <p>You can pass a code list object (or any DDI item) as the value of a property.
 The library stores the item's <strong>URN</strong> (Uniform Resource Name), a unique
 address that identifies the item.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="n">cl</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_code_list</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Income Brackets"</span><span class="p">)</span>
-</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="n">q_income</span><span class="o">.</span><span class="n">set_property</span><span class="p">(</span><span class="s2">"vocabulary"</span><span class="p">,</span> <span class="n">cl</span><span class="p">)</span>
-</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>
-</span><span id="__span-25-4"><a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">q_income</span><span class="o">.</span><span class="n">get_property</span><span class="p">(</span><span class="s2">"vocabulary"</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"urn:ddi:"</span><span class="p">))</span>  <span class="c1"># -&gt; True</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="n">cl</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_code_list</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Income Brackets"</span><span class="p">)</span>
+</span><span id="__span-35-2"><a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a><span class="n">q_income</span><span class="o">.</span><span class="n">set_property</span><span class="p">(</span><span class="s2">"vocabulary"</span><span class="p">,</span> <span class="n">cl</span><span class="p">)</span>
+</span><span id="__span-35-3"><a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>
+</span><span id="__span-35-4"><a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">q_income</span><span class="o">.</span><span class="n">get_property</span><span class="p">(</span><span class="s2">"vocabulary"</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"urn:ddi:"</span><span class="p">))</span>  <span class="c1"># -&gt; True</span>
 </span></code></pre></div>
 <p>This links a question to the code list that defines its allowed answers.
 <a href="../module-14-custom-fields/">Module 14</a> uses it to back a custom field with a
@@ -3925,7 +4243,8 @@ controlled vocabulary.</p>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> I can add, read and remove custom properties on a DDI item. (O1)</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> I can find an item by its identifier and say what <code>doc.find()</code> returns when nothing matches. (O2)</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> I can remove an item and fix the broken reference that <code>doc.lint()</code> reports. (O3)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> I can remove an item, or only the references to it, and choose with <code>references=</code> what happens to the references other items hold to it. (O3)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> I can say why a reference the schema requires (a code's category) stops a removal, and what to remove first. (O3)</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> I can read a validation issue, fix its cause, and validate again until the list is empty. (O4)</li>
 </ul>
 <hr />
@@ -3934,7 +4253,7 @@ controlled vocabulary.</p>
 <ul>
 <li>Properties are the most flexible part of the API. Emphasize that they are for team-specific metadata that DDI does not have a built-in field for.</li>
 <li>The <code>find()</code> and <code>remove()</code> methods work with identifiers, not names. Remind learners to save the identifier when they create an item.</li>
-<li>The validate-fix-validate loop is a professional habit. Compare it to spell-checking a document before sending it. Exercise 5 shows why step 4 matters: the second mistake only appears after the first is fixed.</li>
+<li>The validate-fix-validate loop is a professional habit. Compare it to spell-checking a document before sending it. Exercise 6 shows why step 4 matters: the second mistake only appears after the first is fixed.</li>
 <li>Common mistake: learners forget that <code>properties</code> is a property (no parentheses), while <code>get_property()</code> and <code>set_property()</code> are methods (with parentheses).</li>
 <li>Have learners skip the reference fix in Exercise 4 once and save: the <code>DDIReferenceWarning</code> makes the point that removing an item can break another.</li>
 <li>This module builds on earlier ones. Module 12 already used <code>set_property()</code> to tag linkage keys; Module 3 introduced <code>doc.validate()</code> and <code>doc.lint()</code>, and Module 7 runs them from the command line. For a closing mini-project, have learners build a document with questions and variables (Modules 3 and 4), concepts (Module 5), code lists (Module 9) and properties, then validate, fix and save it.</li>
@@ -4074,7 +4393,7 @@ controlled vocabulary.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.path","navigation.sections","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight","search.share","search.suggest","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
       
       
     

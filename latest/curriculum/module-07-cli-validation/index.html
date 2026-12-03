@@ -31,7 +31,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.5">
     
     
       
@@ -42,7 +42,7 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
@@ -444,6 +444,8 @@
   
     
       
+      
+        
       
         
       
@@ -1103,6 +1105,56 @@
       </span>
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-your-own-rules-and-profiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        8. Your own rules and profiles
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Your own rules and profiles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#write-the-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Write the rules
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run-the-profile-from-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Run the profile from Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run-the-profile-from-the-command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Run the profile from the command line
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2859,6 +2911,8 @@
       
         
       
+        
+      
     
     
     
@@ -3104,6 +3158,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quality assurance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -3226,6 +3307,56 @@
       </span>
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-your-own-rules-and-profiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        8. Your own rules and profiles
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Your own rules and profiles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#write-the-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Write the rules
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run-the-profile-from-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Run the profile from Python
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run-the-profile-from-the-command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Run the profile from the command line
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3398,11 +3529,12 @@
 <li><strong>O3.</strong> Run <code>ddi lint</code> on a file and name one finding by its severity, rule and message.</li>
 <li><strong>O4.</strong> Convert a DDI file to JSON with <code>ddi to-json</code>, and write a copy with <code>ddi roundtrip</code>: as read, or normalized with <code>--layout default</code>.</li>
 <li><strong>O5.</strong> Check the exit code of a command after a valid and an invalid file, and predict the code (0 or 1) a script will get.</li>
+<li><strong>O6.</strong> Write a lint rule of your own, group it with built-in rules in a profile, and run the profile with <code>doc.lint(profile=...)</code> and <code>ddi lint --plugin ... --profile ...</code>.</li>
 </ul>
 </div>
 <p><strong>Prerequisites:</strong> <a href="../module-06-open-modify/">Module 6</a>.</p>
-<p><strong>Time:</strong> 30 min self-paced / 40 min instructor-led.</p>
-<p><strong>New in this module:</strong> <code>ddi validate</code>, <code>ddi validate --format json</code>, <code>ddi lint</code>, <code>ddi lint --format table</code>, <code>ddi to-json</code>, <code>ddi roundtrip</code>, <code>echo $?</code> (and <code>echo %ERRORLEVEL%</code> or <code>$LASTEXITCODE</code> on Windows).</p>
+<p><strong>Time:</strong> 45 min self-paced / 55 min instructor-led.</p>
+<p><strong>New in this module:</strong> <code>ddi validate</code>, <code>ddi validate --format json</code>, <code>ddi lint</code>, <code>ddi lint --format table</code>, <code>ddi to-json</code>, <code>ddi roundtrip</code>, <code>echo $?</code> (and <code>echo %ERRORLEVEL%</code> or <code>$LASTEXITCODE</code> on Windows), <code>register_rule()</code>, <code>register_profile()</code>, <code>doc.lint(profile=)</code>, <code>ddi lint --plugin</code>, <code>ddi lint --profile</code>.</p>
 <hr />
 <h2 id="1-why-use-the-command-line">1. Why use the command line?<a class="headerlink" href="#1-why-use-the-command-line" title="Permanent link">&para;</a></h2>
 <p>So far you have written Python scripts to work with DDI files. But sometimes
@@ -3589,6 +3721,89 @@ to decide what to do next. For example:</p>
 <code>$LASTEXITCODE</code> in PowerShell.</p>
 <p>If the file is valid, <code>echo $?</code> prints <code>0</code>. If not, it prints <code>1</code>.</p>
 <hr />
+<h2 id="8-your-own-rules-and-profiles">8. Your own rules and profiles<a class="headerlink" href="#8-your-own-rules-and-profiles" title="Permanent link">&para;</a></h2>
+<p>The built-in rules check what any DDI file needs. Your team may have rules of
+its own: every variable has a label, every question has a French text. You
+can write such a rule in Python, group it with other rules in a <strong>profile</strong>
+(a named list of rules), and run the profile from Python or with <code>ddi lint</code>.</p>
+<h3 id="write-the-rules">Write the rules<a class="headerlink" href="#write-the-rules" title="Permanent link">&para;</a></h3>
+<p>A <strong>rule</strong> is a function. It receives the document and yields one
+<code>LintFinding</code> for each problem it finds. Save this file as <code>team_rules.py</code>:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">LOGICAL_PRODUCT_NS</span><span class="p">,</span> <span class="n">REUSABLE_NS</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.lint</span><span class="w"> </span><span class="kn">import</span> <span class="n">LintFinding</span><span class="p">,</span> <span class="n">register_profile</span><span class="p">,</span> <span class="n">register_rule</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.models.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">qn</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="n">VARIABLE</span> <span class="o">=</span> <span class="n">qn</span><span class="p">(</span><span class="n">LOGICAL_PRODUCT_NS</span><span class="p">,</span> <span class="s2">"Variable"</span><span class="p">)</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="n">NAME</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">qn</span><span class="p">(</span><span class="n">LOGICAL_PRODUCT_NS</span><span class="p">,</span><span class="w"> </span><span class="s1">'VariableName'</span><span class="p">)</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">qn</span><span class="p">(</span><span class="n">REUSABLE_NS</span><span class="p">,</span><span class="w"> </span><span class="s1">'String'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="n">LABEL</span> <span class="o">=</span> <span class="n">qn</span><span class="p">(</span><span class="n">REUSABLE_NS</span><span class="p">,</span> <span class="s2">"Label"</span><span class="p">)</span>
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
+</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">variables_have_labels</span><span class="p">(</span><span class="n">document</span><span class="p">):</span>
+</span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">    </span><span class="sd">"""Every variable has a label."""</span>
+</span><span id="__span-12-12"><a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>    <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="n">document</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">iter</span><span class="p">(</span><span class="n">VARIABLE</span><span class="p">):</span>
+</span><span id="__span-12-13"><a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>        <span class="k">if</span> <span class="n">variable</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">LABEL</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-12-14"><a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>            <span class="k">yield</span> <span class="n">LintFinding</span><span class="p">(</span>
+</span><span id="__span-12-15"><a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>                <span class="n">rule_id</span><span class="o">=</span><span class="s2">"team.variable.label"</span><span class="p">,</span>
+</span><span id="__span-12-16"><a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>                <span class="n">message</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Variable </span><span class="si">{</span><span class="n">variable</span><span class="o">.</span><span class="n">findtext</span><span class="p">(</span><span class="n">NAME</span><span class="p">)</span><span class="si">}</span><span class="s2"> has no label."</span><span class="p">,</span>
+</span><span id="__span-12-17"><a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>                <span class="n">severity</span><span class="o">=</span><span class="s2">"warning"</span><span class="p">,</span>
+</span><span id="__span-12-18"><a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>            <span class="p">)</span>
+</span><span id="__span-12-19"><a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>
+</span><span id="__span-12-20"><a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>
+</span><span id="__span-12-21"><a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a><span class="n">register_rule</span><span class="p">(</span><span class="s2">"team.variable.label"</span><span class="p">,</span> <span class="n">variables_have_labels</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-12-22"><a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a><span class="n">register_profile</span><span class="p">(</span>
+</span><span id="__span-12-23"><a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a>    <span class="s2">"team"</span><span class="p">,</span>
+</span><span id="__span-12-24"><a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a>    <span class="p">[</span><span class="s2">"team.variable.label"</span><span class="p">,</span> <span class="s2">"ddi.citation.present"</span><span class="p">,</span> <span class="s2">"ddi.reference.integrity"</span><span class="p">],</span>
+</span><span id="__span-12-25"><a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a><span class="p">)</span>
+</span></code></pre></div>
+<p>The parts:</p>
+<ul>
+<li>The rule reads the XML of the file: <code>document.root</code> is its root element.
+  <code>qn()</code> writes an element's full name, made of its <strong>namespace</strong> (the part
+  of DDI it belongs to, here <code>LOGICAL_PRODUCT_NS</code> for variables) and its
+  name. The first line of the function's docstring describes the rule in
+  <code>ddi lint --list-rules</code>.</li>
+<li>Each <code>LintFinding</code> has a <code>rule_id</code>, a <code>message</code>, and a <code>severity</code>:
+  <code>error</code>, <code>warning</code> or <code>info</code>.</li>
+<li><code>register_rule()</code> gives the rule its identifier. Start it with your team's
+  name, so it cannot clash with a built-in rule. <code>default=False</code> keeps it out
+  of plain <code>ddi lint</code> and <code>doc.lint()</code>: it runs only in the profiles that
+  name it.</li>
+<li><code>register_profile()</code> names a list of rules: yours, and built-in ones
+  (<code>ddi lint --list-rules</code> lists them).</li>
+</ul>
+<p>A rule or a profile can be registered only once in a program. A second
+<code>register_rule()</code> or <code>register_profile()</code> with the same name raises
+<code>ValueError</code>, so keep them in one file, loaded once.</p>
+<h3 id="run-the-profile-from-python">Run the profile from Python<a class="headerlink" href="#run-the-profile-from-python" title="Permanent link">&para;</a></h3>
+<p><code>doc.lint(profile=...)</code> runs the rules of a profile instead of the default
+ones. In your own script, <code>import team_rules</code> first, so the rule and the
+profile are registered:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">ddi_l</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ddi</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="n">doc</span> <span class="o">=</span> <span class="n">ddi</span><span class="o">.</span><span class="n">new_study</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Team check"</span><span class="p">,</span> <span class="n">agency</span><span class="o">=</span><span class="s2">"example.org"</span><span class="p">)</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"age"</span><span class="p">)</span>
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"sex"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Sex"</span><span class="p">)</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">lint</span><span class="p">(</span><span class="n">profile</span><span class="o">=</span><span class="s2">"team"</span><span class="p">):</span>
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">finding</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>  <span class="c1"># -&gt; Variable age has no label.</span>
+</span></code></pre></div>
+<h3 id="run-the-profile-from-the-command-line">Run the profile from the command line<a class="headerlink" href="#run-the-profile-from-the-command-line" title="Permanent link">&para;</a></h3>
+<p><code>ddi lint</code> does not know your file until you give it with <code>--plugin</code>. Then
+<code>--profile</code> runs the profile:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>ddi<span class="w"> </span>lint<span class="w"> </span>my-study.xml<span class="w"> </span>--plugin<span class="w"> </span>team_rules.py<span class="w"> </span>--profile<span class="w"> </span>team<span class="w"> </span>--format<span class="w"> </span>table
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>severity  rule                 message
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>--------  -------------------  --------------------------
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>warning   team.variable.label  Variable age has no label.
+</span></code></pre></div>
+<p><code>--plugin</code> also takes a module name, such as <code>--plugin myteam.rules</code>, for a
+package you installed. <code>ddi lint --plugin team_rules.py --list-profiles</code>
+lists your profile beside the built-in ones. A plugin is Python code that
+runs on your computer: load only files you trust.</p>
+<p>Without <code>--plugin</code>, <code>ddi lint</code> stops with
+<code>Error: Unknown lint profile requested: team</code> and exit code 1. A plugin file
+that is missing, or that fails, stops it with exit code 2 and says why.</p>
+<hr />
 <h2 id="exercises">Exercises<a class="headerlink" href="#exercises" title="Permanent link">&para;</a></h2>
 <div class="admonition example">
 <p class="admonition-title">Scenario</p>
@@ -3599,11 +3814,11 @@ JSON, and produce a normalized copy.</p>
 <p><strong>Exercise 1 (O1).</strong> Validate <code>census-2024.xml</code> from the Module 6 exercises
 (or any file from an earlier module) using <code>ddi validate</code>. Is the file valid?</p>
 <p>Expected output:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Document is valid.
+<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Document is valid.
 </span></code></pre></div>
 <details class="success">
 <summary>Answer</summary>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>ddi<span class="w"> </span>validate<span class="w"> </span>census-2024.xml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>ddi<span class="w"> </span>validate<span class="w"> </span>census-2024.xml
 </span></code></pre></div>
 <p>The output says <code>Document is valid.</code>, so the file follows all the DDI
 schema rules.</p>
@@ -3620,16 +3835,16 @@ schema rules.</p>
 </ol>
 <p>Keep <code>broken.xml</code> as it is: you fix it in Exercise 6.</p>
 <p>Expected output:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>error: value doesn't match any pattern of ['[0-9]+(\\.[0-9]+)*']
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>    at /{ddi:instance:3_3}DDIInstance/{ddi:reusable:3_3}Version
-</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>    context: &lt;r:Version&gt; one
-</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>1 issue found.
+<div class="language-text highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>error: value doesn't match any pattern of ['[0-9]+(\\.[0-9]+)*']
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>    at /{ddi:instance:3_3}DDIInstance/{ddi:reusable:3_3}Version
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>    context: &lt;r:Version&gt; one
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>1 issue found.
 </span></code></pre></div>
 <details class="success">
 <summary>Answer</summary>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>cp<span class="w"> </span>census-2024.xml<span class="w"> </span>broken.xml
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="c1"># edit line 5 of broken.xml, then:</span>
-</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>ddi<span class="w"> </span>validate<span class="w"> </span>broken.xml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>cp<span class="w"> </span>census-2024.xml<span class="w"> </span>broken.xml
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="c1"># edit line 5 of broken.xml, then:</span>
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>ddi<span class="w"> </span>validate<span class="w"> </span>broken.xml
 </span></code></pre></div>
 <ul>
 <li><strong>What:</strong> the value <code>one</code> does not match the pattern for versions.
@@ -3644,16 +3859,16 @@ schema rules.</p>
 <code>--format table</code>. Pick one finding and name its severity, its rule and its
 message. What would you change to make it go away?</p>
 <p>Expected output:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>severity  rule                     message
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>--------  -----------------------  ----------------------------------------
-</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>warning   ddi.maintainable.labels  Maintainable element is missing a label.
-</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>warning   ddi.maintainable.labels  Maintainable element is missing a label.
-</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>warning   ddi.maintainable.labels  Maintainable element is missing a label.
-</span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>warning   ddi.maintainable.labels  Maintainable element is missing a label.
+<div class="language-text highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>severity  rule                     message
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>--------  -----------------------  ----------------------------------------
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>warning   ddi.maintainable.labels  Maintainable element is missing a label.
+</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>warning   ddi.maintainable.labels  Maintainable element is missing a label.
+</span><span id="__span-20-5"><a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>warning   ddi.maintainable.labels  Maintainable element is missing a label.
+</span><span id="__span-20-6"><a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>warning   ddi.maintainable.labels  Maintainable element is missing a label.
 </span></code></pre></div>
 <details class="success">
 <summary>Answer</summary>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>ddi<span class="w"> </span>lint<span class="w"> </span>census-2024.xml<span class="w"> </span>--format<span class="w"> </span>table
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>ddi<span class="w"> </span>lint<span class="w"> </span>census-2024.xml<span class="w"> </span>--format<span class="w"> </span>table
 </span></code></pre></div>
 <p>One finding: severity <code>warning</code>, rule <code>ddi.maintainable.labels</code>, message
 "Maintainable element is missing a label." The file has four of them:
@@ -3667,8 +3882,8 @@ how many lines the JSON has.</p>
 filename).</p>
 <details class="success">
 <summary>Answer</summary>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>ddi<span class="w"> </span>to-json<span class="w"> </span>census-2024.xml<span class="w"> </span>--indent<span class="w"> </span><span class="m">2</span><span class="w"> </span>--output<span class="w"> </span>census-2024.json
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>wc<span class="w"> </span>-l<span class="w"> </span>census-2024.json
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>ddi<span class="w"> </span>to-json<span class="w"> </span>census-2024.xml<span class="w"> </span>--indent<span class="w"> </span><span class="m">2</span><span class="w"> </span>--output<span class="w"> </span>census-2024.json
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>wc<span class="w"> </span>-l<span class="w"> </span>census-2024.json
 </span></code></pre></div>
 <p>The <code>wc -l</code> command counts the number of lines in a file (on Windows
 PowerShell, use <code>(Get-Content census-2024.json).Count</code>). A file with two
@@ -3680,8 +3895,8 @@ sizes.</p>
 <p>Expected output: two files of the same size, about 4 KB each.</p>
 <details class="success">
 <summary>Answer</summary>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>ddi<span class="w"> </span>roundtrip<span class="w"> </span>census-2024.xml<span class="w"> </span>--output<span class="w"> </span>census-2024-roundtrip.xml
-</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>ls<span class="w"> </span>-l<span class="w"> </span>census-2024.xml<span class="w"> </span>census-2024-roundtrip.xml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>ddi<span class="w"> </span>roundtrip<span class="w"> </span>census-2024.xml<span class="w"> </span>--output<span class="w"> </span>census-2024-roundtrip.xml
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>ls<span class="w"> </span>-l<span class="w"> </span>census-2024.xml<span class="w"> </span>census-2024-roundtrip.xml
 </span></code></pre></div>
 <p>The <code>ls -l</code> command shows the file sizes (use <code>dir</code> on Windows). The copy
 is the same file, byte for byte: <code>ddi-l</code> writes back what it did not
@@ -3699,24 +3914,48 @@ another tool may then change size, because of spacing.</p>
    the exit code once more.</li>
 </ol>
 <p>Expected output (the exit codes, in order):</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>0
-</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>1
-</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>0
+<div class="language-text highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>0
+</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>1
+</span><span id="__span-24-3"><a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>0
 </span></code></pre></div>
 <details class="success">
 <summary>Answer</summary>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>ddi<span class="w"> </span>validate<span class="w"> </span>census-2024.xml
-</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
-</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>ddi<span class="w"> </span>validate<span class="w"> </span>broken.xml
-</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
-</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="c1"># edit line 5 of broken.xml back to &lt;r:Version&gt;1&lt;/r:Version&gt;, then:</span>
-</span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>ddi<span class="w"> </span>validate<span class="w"> </span>broken.xml
-</span><span id="__span-21-7"><a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>ddi<span class="w"> </span>validate<span class="w"> </span>census-2024.xml
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
+</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>ddi<span class="w"> </span>validate<span class="w"> </span>broken.xml
+</span><span id="__span-25-4"><a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
+</span><span id="__span-25-5"><a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="c1"># edit line 5 of broken.xml back to &lt;r:Version&gt;1&lt;/r:Version&gt;, then:</span>
+</span><span id="__span-25-6"><a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>ddi<span class="w"> </span>validate<span class="w"> </span>broken.xml
+</span><span id="__span-25-7"><a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
 </span></code></pre></div>
 <p>A valid file gives exit code 0. A file with a schema error gives 1, and
 the fixed file gives 0 again, with <code>Document is valid.</code> above it. A
 script that runs <code>ddi validate</code> can use these codes to stop before it
 publishes a broken file.</p>
+</details>
+<p><strong>Exercise 7 (O6).</strong> Add a profile <code>team-strict</code> that runs your
+<code>team.variable.label</code> rule and the built-in <code>ddi.maintainable.labels</code>. Run it
+from Python on a study with one variable, <code>age</code>, without a label, and print
+the rule of each finding.</p>
+<p>Expected output:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>team.variable.label
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>ddi.maintainable.labels
+</span></code></pre></div>
+<details class="success">
+<summary>Answer</summary>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">ddi_l</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ddi</span>
+</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.lint</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_profile</span>
+</span><span id="__span-27-3"><a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>
+</span><span id="__span-27-4"><a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="n">register_profile</span><span class="p">(</span><span class="s2">"team-strict"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"team.variable.label"</span><span class="p">,</span> <span class="s2">"ddi.maintainable.labels"</span><span class="p">])</span>
+</span><span id="__span-27-5"><a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a>
+</span><span id="__span-27-6"><a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="n">doc</span> <span class="o">=</span> <span class="n">ddi</span><span class="o">.</span><span class="n">new_study</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Strict check"</span><span class="p">,</span> <span class="n">agency</span><span class="o">=</span><span class="s2">"example.org"</span><span class="p">)</span>
+</span><span id="__span-27-7"><a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"age"</span><span class="p">)</span>
+</span><span id="__span-27-8"><a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a><span class="k">for</span> <span class="n">finding</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">lint</span><span class="p">(</span><span class="n">profile</span><span class="o">=</span><span class="s2">"team-strict"</span><span class="p">):</span>
+</span><span id="__span-27-9"><a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">finding</span><span class="o">.</span><span class="n">rule_id</span><span class="p">)</span>
+</span></code></pre></div>
+<p>In a real project, add the <code>register_profile()</code> line at the end of
+<code>team_rules.py</code>, so the command line can run it too:
+<code>ddi lint my-study.xml --plugin team_rules.py --profile team-strict</code>.</p>
 </details>
 <hr />
 <h2 id="quiz">Quiz<a class="headerlink" href="#quiz" title="Permanent link">&para;</a></h2>
@@ -3735,10 +3974,10 @@ separate check (<code>ddi lint</code>), so option B does not follow.</p>
 </details>
 <details class="question" open="open">
 <summary>Question 2 (O2): Where is the problem in this output?</summary>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>error: Unexpected child with tag '{ddi:datacollection:3_3}QuestionTxt' at position 4.
-</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>    at /{ddi:instance:3_3}DDIInstance/{ddi:studyunit:3_3}StudyUnit/{ddi:datacollection:3_3}DataCollection/{ddi:datacollection:3_3}QuestionScheme/{ddi:datacollection:3_3}QuestionItem[1]
-</span><span id="__span-22-3"><a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>    context: &lt;d:QuestionItem&gt;
-</span><span id="__span-22-4"><a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>1 issue found.
+<div class="language-text highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>error: Unexpected child with tag '{ddi:datacollection:3_3}QuestionTxt' at position 4.
+</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>    at /{ddi:instance:3_3}DDIInstance/{ddi:studyunit:3_3}StudyUnit/{ddi:datacollection:3_3}DataCollection/{ddi:datacollection:3_3}QuestionScheme/{ddi:datacollection:3_3}QuestionItem[1]
+</span><span id="__span-28-3"><a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>    context: &lt;d:QuestionItem&gt;
+</span><span id="__span-28-4"><a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>1 issue found.
 </span></code></pre></div>
 <p><strong>A.</strong> In the title of the study.</p>
 <p><strong>B.</strong> The file is not well-formed XML.</p>
@@ -3803,8 +4042,8 @@ model, so nothing is deleted.</p>
 <details class="question" open="open">
 <summary>Question 6 (O5): What does this script print?</summary>
 <p><code>broken.xml</code> has three schema errors. A script runs:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>ddi<span class="w"> </span>validate<span class="w"> </span>broken.xml
-</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>ddi<span class="w"> </span>validate<span class="w"> </span>broken.xml
+</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
 </span></code></pre></div>
 <p><strong>A.</strong> <code>0</code></p>
 <p><strong>B.</strong> <code>3</code></p>
@@ -3817,6 +4056,20 @@ however many there are. The exit code says "failed", not how many
 problems were found.</p>
 </details>
 </details>
+<details class="question" open="open">
+<summary>Question 7 (O6): A colleague runs ddi lint study.xml --profile team and gets Error: Unknown lint profile requested: team. Why?</summary>
+<p><strong>A.</strong> The profile is registered in <code>team_rules.py</code>, which <code>ddi lint</code>
+did not load: add <code>--plugin team_rules.py</code>.</p>
+<p><strong>B.</strong> Profiles work only from Python.</p>
+<p><strong>C.</strong> <code>study.xml</code> is not valid, so no profile can run.</p>
+<p><strong>D.</strong> A profile name must start with <code>ddi.</code>.</p>
+<details class="success">
+<summary>Answer</summary>
+<p><strong>A.</strong> <code>ddi lint</code> knows the built-in rules and profiles. Yours
+exist only once the file that registers them is loaded, which is
+what <code>--plugin</code> does.</p>
+</details>
+</details>
 <hr />
 <h2 id="check-yourself">Check yourself<a class="headerlink" href="#check-yourself" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
@@ -3825,6 +4078,7 @@ problems were found.</p>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> I can run <code>ddi lint</code> and name one finding by its severity, rule and message. (O3)</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> I can convert a file to JSON with <code>ddi to-json</code>, and write a copy with <code>ddi roundtrip</code>, as read or normalized with <code>--layout default</code>. (O4)</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> I can check the exit code after a valid and an invalid file, and predict what a script will get. (O5)</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> I can write a lint rule, put it in a profile, and run the profile from Python and from <code>ddi lint</code>. (O6)</li>
 </ul>
 <hr />
 <p><strong>See also:</strong></p>
@@ -3994,7 +4248,7 @@ problems were found.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.path","navigation.sections","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight","search.share","search.suggest","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
       
       
     

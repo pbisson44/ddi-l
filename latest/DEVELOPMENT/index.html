@@ -20,6 +20,8 @@
         <link rel="prev" href="../ddi-l-friendly-packages/">
       
       
+        <link rel="next" href="../quality/">
+      
       
         
           <link rel="alternate" href="/ddi-l/latest/" hreflang="en">
@@ -29,7 +31,7 @@
       
       
       <link rel="icon" href="../assets/favicon.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.5">
     
     
       
@@ -40,7 +42,7 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
@@ -442,6 +444,8 @@
   
     
       
+      
+        
       
         
       
@@ -2680,6 +2684,8 @@
       
         
       
+        
+      
     
     
     
@@ -3317,6 +3323,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quality assurance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -3786,7 +3819,7 @@ Asking for it as a group (<code>--group full</code>) fails.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>format<span class="w"> </span>--check<span class="w"> </span>.<span class="w">   </span><span class="c1"># Formatting</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>.<span class="w">            </span><span class="c1"># Linting (includes Google-style docstrings)</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>uv<span class="w"> </span>run<span class="w"> </span>mypy<span class="w"> </span>src<span class="w"> </span>tests<span class="w">          </span><span class="c1"># Type checking (blocking in CI)</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w">                  </span><span class="c1"># Tests (target: 90% coverage)</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w">                  </span><span class="c1"># Tests, Gherkin scenarios, 93% line+branch coverage</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>uvx<span class="w"> </span>pip-audit<span class="w"> </span>--strict<span class="w">         </span><span class="c1"># Dependency vulnerability scan</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>git<span class="w"> </span>diff<span class="w"> </span>--exit-code<span class="w">           </span><span class="c1"># A test run must not modify tracked files</span>
 </span></code></pre></div>
@@ -3796,10 +3829,15 @@ one process, as <code>--pdb</code> needs.</p>
 release of either can change what counts as a violation, so the pin is what
 keeps CI reproducible, so bump it deliberately, in its own commit.</p>
 <p>The Makefile also provides:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>make<span class="w"> </span>release-check<span class="w">             </span><span class="c1"># Build distributions and verify packaging</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>make<span class="w"> </span>docs-build<span class="w">                </span><span class="c1"># Build docs with strict mode</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>make<span class="w"> </span>docs-serve<span class="w">                </span><span class="c1"># Live preview server</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>make<span class="w"> </span>qa<span class="w">                        </span><span class="c1"># The checks above, then the quality metrics</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>make<span class="w"> </span>release-check<span class="w">             </span><span class="c1"># Build distributions and verify packaging</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>make<span class="w"> </span>docs-build<span class="w">                </span><span class="c1"># Build docs with strict mode</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>make<span class="w"> </span>docs-serve<span class="w">                </span><span class="c1"># Live preview server</span>
 </span></code></pre></div>
+<p><a href="../quality/">Quality assurance</a> says what each gate is for, the naming
+conventions <code>tests/test_naming_conventions.py</code> enforces, how to write a
+Gherkin scenario (<code>tests/features/</code>), and the quality metrics with their
+thresholds.</p>
 <p><code>make release-check</code> is the gate that matters before a release. It builds both
 distributions, asserts the bundled XSDs and example files are present, asserts
 that <code>ddi_l</code> is the <em>only</em> top-level package in the wheel, then installs the
@@ -3813,12 +3851,12 @@ runs the tests, and reports each change no test noticed (a "survivor").</p>
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>uv<span class="w"> </span>run<span class="w"> </span>mutmut<span class="w"> </span>show<span class="w"> </span>&lt;mutant-name&gt;<span class="w">        </span><span class="c1"># the diff for one survivor</span>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>uv<span class="w"> </span>run<span class="w"> </span>mutmut<span class="w"> </span>run<span class="w"> </span>&lt;mutant-name&gt;<span class="w">         </span><span class="c1"># re-check one after adding a test</span>
 </span></code></pre></div>
-<p><strong>Scope.</strong> <code>[tool.mutmut]</code> in <code>pyproject.toml</code> lists seventeen modules with real
+<p><strong>Scope.</strong> <code>[tool.mutmut]</code> in <code>pyproject.toml</code> lists eighteen modules with real
 branching: lint, the fact base its rules share and what incremental lint
 keeps, the Colectica rules, the condition reader and editor, the spec
 language with its evaluator and solver encoding, conformance with its
-instrument index, the reachability of a flow, validation, I/O and
-conversion. Not the generated models, whose mutants are almost all equivalent.</p>
+instrument index, the reachability of a flow, validation, I/O, conversion,
+and the split of a document into one item per fragment. Not the generated models, whose mutants are almost all equivalent.</p>
 <p><strong>The gate.</strong> <code>tests/mutation_baseline.txt</code> lists the known survivors.
 <code>scripts/check_mutation.py</code> fails when a mutant survives that the list does
 not name, and when a listed one no longer survives, so the list only shrinks.
@@ -3850,7 +3888,10 @@ the entries still there, and read the diff of the baseline.</p>
   <code>RUF</code>, and <code>D</code> (Google docstrings) rule sets.</li>
 <li><strong>Type hints</strong>: <code>mypy</code> on <code>src/</code> and <code>tests/</code>, blocking in CI.</li>
 <li><strong>Docstrings</strong>: Google style with <code>Args:</code>, <code>Returns:</code>, <code>Raises:</code> sections.</li>
-<li><strong>Tests</strong>: <code>pytest</code> with <code>pytest-cov</code>. Coverage target is 90%.</li>
+<li><strong>Tests</strong>: <code>pytest</code> with <code>pytest-cov</code>, <code>hypothesis</code> and <code>pytest-bdd</code>.
+  Coverage gate: 93% of lines and branches together.</li>
+<li><strong>Names</strong>: public, package-internal or module-private, as
+  <a href="../quality/#naming-conventions">Quality assurance</a> defines them.</li>
 <li><strong>Imports</strong>: Ruff's isort integration handles ordering.</li>
 </ul>
 <h2 id="xsd-driven-codegen-pipeline">XSD-driven codegen pipeline<a class="headerlink" href="#xsd-driven-codegen-pipeline" title="Permanent link">&para;</a></h2>
@@ -4171,7 +4212,7 @@ under its content digest (<code>ddi_l/_incremental.py</code>), so a later call r
 again only what changed. A reader passed to <code>per_element</code> or <code>per_chunk</code>
 must depend on the element alone. A rule in <code>_PER_ITEM</code>
 (<code>ddi_l/colectica_lint.py</code>) must report about an item from that item alone,
-through <code>_Context.finding</code>. <code>tests/test_incremental.py</code> checks, after random
+through <code>LintContext.finding</code>. <code>tests/test_incremental.py</code> checks, after random
 edits, that each run reports what a run that reads everything reports.</p>
 <p>There is a real difference in how stdlib and lxml resolve prefixes that is
 worth understanding before touching serialization:</p>
@@ -4383,6 +4424,22 @@ version.
           </a>
         
         
+          
+          <a href="../quality/" class="md-footer__link md-footer__link--next" aria-label="Next: Quality assurance">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Quality assurance
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
       </nav>
     
   
@@ -4441,7 +4498,7 @@ version.
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.path","navigation.sections","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight","search.share","search.suggest","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../assets/javascripts/bundle.ef37db6d.min.js"></script>
       
       
     

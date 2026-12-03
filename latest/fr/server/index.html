@@ -31,7 +31,7 @@
       
       
       <link rel="icon" href="../assets/favicon.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.5">
     
     
       
@@ -42,7 +42,7 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
@@ -444,6 +444,8 @@
   
     
       
+      
+        
       
         
       
@@ -2887,6 +2889,8 @@
       
         
       
+        
+      
     
     
     
@@ -3120,6 +3124,33 @@
     
   
   Guide de développement
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Assurance qualité
 
     
   </span>
@@ -3583,6 +3614,11 @@ anglaise.</p>
 </tr>
 <tr>
 <td><code>POST</code></td>
+<td><code>/v1/convert/fragment</code></td>
+<td>DDI 3.3 → <code>FragmentInstance</code>, un élément par fragment, comme Colectica les échange.</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
 <td><code>/v1/convert/xml</code></td>
 <td>JSON → XML DDI.</td>
 </tr>
@@ -3706,13 +3742,25 @@ qui diffère de l'export même quand rien n'a été perdu. Une <code>DDIInstance
 revient toujours dans la mise en forme de cette bibliothèque. <code>POST
 /v1/convert/xml</code> suit la même règle. Voir
 <a href="../colectica/">Travailler avec les exports Colectica</a>.</p>
+<p>Pour confier une étude à Colectica, convertissez-la en un élément par
+fragment. Chaque élément garde son identifiant et sa version, et un élément
+qui en contenait un autre contient à la place une référence vers lui :</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>curl<span class="w"> </span>--data-binary<span class="w"> </span>@menages.xml<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="s2">"http://localhost:8000/v1/convert/fragment?version_date=2026-01-31T00:00:00.0000000Z"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>&gt;<span class="w"> </span>menages-fragment.xml
+</span></code></pre></div>
+<p><code>?version_date=</code> fixe le <code>versionDate</code> donné aux éléments qui n'en ont pas
+(par défaut, l'heure de la requête), et <code>?colectica_attributes=false</code> omet ce
+que Colectica écrit sur chaque élément. Un document DDI 3.1 ou 3.2 reçoit un
+<code>400</code>. Voir
+<a href="../colectica/#convertir-une-etude-en-fragments">Convertir une étude en fragments</a>.</p>
 <h3 id="charger-des-tableaux-de-metadonnees">Charger des tableaux de métadonnées<a class="headerlink" href="#charger-des-tableaux-de-metadonnees" title="Permanent link">&para;</a></h3>
 <p><code>/v1/tables/import</code> charge des métadonnées tenues dans des tableurs, disposées
 comme dans <a href="../spreadsheet-import/">Charger du DDI depuis des tableurs</a> : un
 classeur <code>.xlsx</code> avec une feuille par tableau, ou un <code>.zip</code> de fichiers CSV.
 Il répond par une <code>FragmentInstance</code> Colectica qui contient tous les éléments :</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>curl<span class="w"> </span>--data-binary<span class="w"> </span>@mon-enquete.xlsx<span class="w"> </span>http://localhost:8000/v1/tables/import<span class="w"> </span>&gt;<span class="w"> </span>mon-enquete.xml
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>curl<span class="w"> </span>--data-binary<span class="w"> </span>@mon-enquete.zip<span class="w">  </span>http://localhost:8000/v1/tables/import<span class="w"> </span>&gt;<span class="w"> </span>mon-enquete.xml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>curl<span class="w"> </span>--data-binary<span class="w"> </span>@mon-enquete.xlsx<span class="w"> </span>http://localhost:8000/v1/tables/import<span class="w"> </span>&gt;<span class="w"> </span>mon-enquete.xml
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>curl<span class="w"> </span>--data-binary<span class="w"> </span>@mon-enquete.zip<span class="w">  </span>http://localhost:8000/v1/tables/import<span class="w"> </span>&gt;<span class="w"> </span>mon-enquete.xml
 </span></code></pre></div>
 <table>
 <thead>
@@ -3743,23 +3791,23 @@ Il répond par une <code>FragmentInstance</code> Colectica qui contient tous les
 <p>Des tableaux lus mais qui ont des problèmes donnent un <code>422</code>. Tous les
 problèmes sont énumérés d'un coup, chacun avec son fichier (ou sa feuille), sa
 ligne et sa colonne :</p>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="p">{</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span><span class="nt">"status_code"</span><span class="p">:</span><span class="w"> </span><span class="mi">422</span><span class="p">,</span>
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The tables have 1 problem; `extra` lists them."</span><span class="p">,</span>
-</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span><span class="nt">"extra"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">    </span><span class="p">{</span>
-</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">      </span><span class="nt">"where"</span><span class="p">:</span><span class="w"> </span><span class="s2">"variables.csv, row 2, column question"</span><span class="p">,</span>
-</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">      </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"no row in questions has id 'Q_AGE'"</span>
-</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">    </span><span class="p">}</span>
-</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">  </span><span class="p">]</span>
-</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="p">}</span>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="p">{</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span><span class="nt">"status_code"</span><span class="p">:</span><span class="w"> </span><span class="mi">422</span><span class="p">,</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The tables have 1 problem; `extra` lists them."</span><span class="p">,</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span><span class="nt">"extra"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">    </span><span class="p">{</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">      </span><span class="nt">"where"</span><span class="p">:</span><span class="w"> </span><span class="s2">"variables.csv, row 2, column question"</span><span class="p">,</span>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">      </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"no row in questions has id 'Q_AGE'"</span>
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>Un corps qui n'est ni un classeur ni un zip donne un <code>400</code>, comme tout autre
 corps mal formé.</p>
 <p>Les tableaux à remplir viennent de <code>/v1/tables/template</code>, en pièce jointe :</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>curl<span class="w"> </span>-OJ<span class="w"> </span>http://localhost:8000/v1/tables/template<span class="w">                          </span><span class="c1"># classeur vide</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>curl<span class="w"> </span>-OJ<span class="w"> </span><span class="s1">'http://localhost:8000/v1/tables/template?format=zip&amp;example=true'</span><span class="w"> </span><span class="c1"># l'exemple, en fichiers CSV</span>
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>curl<span class="w"> </span>-OJ<span class="w"> </span><span class="s1">'http://localhost:8000/v1/tables/template?lang=fr&amp;lang=iu'</span><span class="w">         </span><span class="c1"># colonnes en français et en inuktitut</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>curl<span class="w"> </span>-OJ<span class="w"> </span>http://localhost:8000/v1/tables/template<span class="w">                          </span><span class="c1"># classeur vide</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>curl<span class="w"> </span>-OJ<span class="w"> </span><span class="s1">'http://localhost:8000/v1/tables/template?format=zip&amp;example=true'</span><span class="w"> </span><span class="c1"># l'exemple, en fichiers CSV</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>curl<span class="w"> </span>-OJ<span class="w"> </span><span class="s1">'http://localhost:8000/v1/tables/template?lang=fr&amp;lang=iu'</span><span class="w">         </span><span class="c1"># colonnes en français et en inuktitut</span>
 </span></code></pre></div>
 <p><code>/v1/tables</code> décrit chaque tableau et chaque colonne en JSON (son contenu, si
 elle est requise, si elle se répète par langue, quel tableau elle désigne),
@@ -3811,17 +3859,17 @@ indiquant qu'il s'est arrêté.</p>
 <h2 id="integration">Intégration<a class="headerlink" href="#integration" title="Permanent link">&para;</a></h2>
 <p><code>ddi serve</code> est un raccourci. Pour un déploiement réel, construisez
 l'application vous-même et exécutez-la sous n'importe quel serveur ASGI :</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.server</span><span class="w"> </span><span class="kn">import</span> <span class="n">ServerConfig</span><span class="p">,</span> <span class="n">create_app</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="n">app</span> <span class="o">=</span> <span class="n">create_app</span><span class="p">(</span>
-</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>    <span class="n">ServerConfig</span><span class="p">(</span>
-</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>        <span class="n">max_body_bytes</span><span class="o">=</span><span class="mi">8</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span><span class="p">,</span>
-</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>        <span class="n">cors_allow_origins</span><span class="o">=</span><span class="p">(</span><span class="s2">"https://metadata.example.org"</span><span class="p">,),</span>
-</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>        <span class="n">enable_openapi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>    <span class="p">)</span>
-</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.server</span><span class="w"> </span><span class="kn">import</span> <span class="n">ServerConfig</span><span class="p">,</span> <span class="n">create_app</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="n">app</span> <span class="o">=</span> <span class="n">create_app</span><span class="p">(</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>    <span class="n">ServerConfig</span><span class="p">(</span>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>        <span class="n">max_body_bytes</span><span class="o">=</span><span class="mi">8</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span><span class="p">,</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>        <span class="n">cors_allow_origins</span><span class="o">=</span><span class="p">(</span><span class="s2">"https://metadata.example.org"</span><span class="p">,),</span>
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>        <span class="n">enable_openapi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>    <span class="p">)</span>
+</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="p">)</span>
 </span></code></pre></div>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>uvicorn<span class="w"> </span>myapp:app<span class="w"> </span>--workers<span class="w"> </span><span class="m">4</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>uvicorn<span class="w"> </span>myapp:app<span class="w"> </span>--workers<span class="w"> </span><span class="m">4</span>
 </span></code></pre></div>
 
 
@@ -3955,7 +4003,7 @@ l'application vous-même et exécutez-la sous n'importe quel serveur ASGI :</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.path","navigation.sections","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight","search.share","search.suggest","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copié dans le presse-papier","clipboard.copy":"Copier dans le presse-papier","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 de plus sur cette page","search.result.more.other":"# de plus sur cette page","search.result.none":"Aucun document trouvé","search.result.one":"1 document trouvé","search.result.other":"# documents trouvés","search.result.placeholder":"Taper pour démarrer la recherche","search.result.term.missing":"Non trouvé","select.version":"Sélectionner la version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../assets/javascripts/bundle.ef37db6d.min.js"></script>
       
       
     

@@ -20,6 +20,8 @@
         <link rel="prev" href="../ddi-l-friendly-packages/">
       
       
+        <link rel="next" href="../quality/">
+      
       
         
           <link rel="alternate" href="/ddi-l/latest/" hreflang="en">
@@ -29,7 +31,7 @@
       
       
       <link rel="icon" href="../assets/favicon.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.5">
     
     
       
@@ -40,7 +42,7 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
@@ -442,6 +444,8 @@
   
     
       
+      
+        
       
         
       
@@ -2680,6 +2684,8 @@
       
         
       
+        
+      
     
     
     
@@ -3317,6 +3323,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Assurance qualité
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -3789,7 +3822,7 @@ l'environnement avec <code>source .venv/bin/activate</code>.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>format<span class="w"> </span>--check<span class="w"> </span>.<span class="w">   </span><span class="c1"># Formatage</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>.<span class="w">            </span><span class="c1"># Linting (inclut les docstrings Google)</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>uv<span class="w"> </span>run<span class="w"> </span>mypy<span class="w"> </span>src<span class="w"> </span>tests<span class="w">          </span><span class="c1"># Vérification de types (bloquante en CI)</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w">                  </span><span class="c1"># Tests (cible : 90 % de couverture)</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w">                  </span><span class="c1"># Tests, scénarios Gherkin, 93 % de couverture (lignes+branches)</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>uvx<span class="w"> </span>pip-audit<span class="w"> </span>--strict<span class="w">         </span><span class="c1"># Scan de vulnérabilités</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>git<span class="w"> </span>diff<span class="w"> </span>--exit-code<span class="w">           </span><span class="c1"># Un run de tests ne doit modifier aucun fichier suivi</span>
 </span></code></pre></div>
@@ -3800,10 +3833,15 @@ Une nouvelle version de l'un ou l'autre peut changer ce qui constitue une
 violation : l'épinglage est ce qui rend la CI reproductible. Mettez-le à jour
 délibérément, dans un commit dédié.</p>
 <p>Le Makefile fournit également :</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>make<span class="w"> </span>release-check<span class="w">             </span><span class="c1"># Construit les distributions et vérifie l'empaquetage</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>make<span class="w"> </span>docs-build<span class="w">                </span><span class="c1"># Construit la documentation en mode strict</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>make<span class="w"> </span>docs-serve<span class="w">                </span><span class="c1"># Serveur de prévisualisation</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>make<span class="w"> </span>qa<span class="w">                        </span><span class="c1"># Les contrôles ci-dessus, puis les métriques de qualité</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>make<span class="w"> </span>release-check<span class="w">             </span><span class="c1"># Construit les distributions et vérifie l'empaquetage</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>make<span class="w"> </span>docs-build<span class="w">                </span><span class="c1"># Construit la documentation en mode strict</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>make<span class="w"> </span>docs-serve<span class="w">                </span><span class="c1"># Serveur de prévisualisation</span>
 </span></code></pre></div>
+<p><a href="../quality/">Assurance qualité</a> explique à quoi sert chaque contrôle, les
+conventions de nommage que <code>tests/test_naming_conventions.py</code> fait respecter,
+comment écrire un scénario Gherkin (<code>tests/features/</code>), et les métriques de
+qualité avec leurs seuils.</p>
 <p><code>make release-check</code> est le contrôle déterminant avant une publication. Il
 construit les deux distributions, vérifie la présence des XSD intégrés et des
 fichiers d'exemple, vérifie que <code>ddi_l</code> est le <em>seul</em> paquet de premier niveau
@@ -3819,13 +3857,14 @@ chaque modification qu'aucun test n'a remarquée (un « survivant »).</p>
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>uv<span class="w"> </span>run<span class="w"> </span>mutmut<span class="w"> </span>show<span class="w"> </span>&lt;nom-du-mutant&gt;<span class="w">      </span><span class="c1"># le diff d'un survivant</span>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>uv<span class="w"> </span>run<span class="w"> </span>mutmut<span class="w"> </span>run<span class="w"> </span>&lt;nom-du-mutant&gt;<span class="w">       </span><span class="c1"># revérifier après avoir ajouté un test</span>
 </span></code></pre></div>
-<p><strong>Portée.</strong> <code>[tool.mutmut]</code> dans <code>pyproject.toml</code> liste dix-sept modules qui
+<p><strong>Portée.</strong> <code>[tool.mutmut]</code> dans <code>pyproject.toml</code> liste dix-huit modules qui
 contiennent de vrais embranchements : le lint, la base de faits que ses
 règles partagent et ce que le lint incrémental garde, les règles Colectica,
 la lecture et l'édition des conditions, le langage de spécification avec son
 évaluateur et son encodage pour le solveur, la conformité avec son index du
 questionnaire, ce qu'un répondant atteint dans un flux, la validation, les
-entrées-sorties et la conversion. Pas les modèles générés, dont presque tous
+entrées-sorties, la conversion, et le découpage d'un document en un élément
+par fragment. Pas les modèles générés, dont presque tous
 les mutants sont équivalents.</p>
 <p><strong>La barrière.</strong> <code>tests/mutation_baseline.txt</code> liste les survivants connus.
 <code>scripts/check_mutation.py</code> échoue quand survit un mutant que la liste ne
@@ -3863,7 +3902,10 @@ raisons des entrées toujours présentes, et relisez le diff de la liste.</p>
   <code>UP</code>, <code>B</code>, <code>SIM</code>, <code>RUF</code> et <code>D</code> (docstrings Google).</li>
 <li><strong>Types</strong> : <code>mypy</code> sur <code>src/</code> et <code>tests/</code>, bloquant en CI.</li>
 <li><strong>Docstrings</strong> : Style Google avec sections <code>Args:</code>, <code>Returns:</code>, <code>Raises:</code>.</li>
-<li><strong>Tests</strong> : <code>pytest</code> avec <code>pytest-cov</code>. Cible de couverture : 90 %.</li>
+<li><strong>Tests</strong> : <code>pytest</code> avec <code>pytest-cov</code>, <code>hypothesis</code> et <code>pytest-bdd</code>.
+  Seuil de couverture : 93 % des lignes et des branches ensemble.</li>
+<li><strong>Noms</strong> : publics, internes au paquet ou privés au module, tels que les
+  définit l'<a href="../quality/#conventions-de-nommage">assurance qualité</a>.</li>
 <li><strong>Imports</strong> : L'intégration isort de Ruff gère l'ordre.</li>
 </ul>
 <h2 id="pipeline-de-generation-de-code-a-partir-des-xsd">Pipeline de génération de code à partir des XSD<a class="headerlink" href="#pipeline-de-generation-de-code-a-partir-des-xsd" title="Permanent link">&para;</a></h2>
@@ -4207,7 +4249,7 @@ sous l'empreinte de son contenu (<code>ddi_l/_incremental.py</code>) : un appel 
 ne relit que ce qui a changé. Un lecteur passé à <code>per_element</code> ou à
 <code>per_chunk</code> ne doit dépendre que de l'élément. Une règle de <code>_PER_ITEM</code>
 (<code>ddi_l/colectica_lint.py</code>) doit signaler un élément à partir de cet élément
-seul, par <code>_Context.finding</code>. <code>tests/test_incremental.py</code> vérifie, après des
+seul, par <code>LintContext.finding</code>. <code>tests/test_incremental.py</code> vérifie, après des
 modifications au hasard, que chaque passe signale ce que signale une passe
 qui relit tout.</p>
 <p>La différence de résolution des préfixes entre stdlib et lxml mérite d'être
@@ -4431,6 +4473,22 @@ indiquer la version.
           </a>
         
         
+          
+          <a href="../quality/" class="md-footer__link md-footer__link--next" aria-label="Suivant: Assurance qualité">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Suivant
+              </span>
+              <div class="md-ellipsis">
+                Assurance qualité
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
       </nav>
     
   
@@ -4489,7 +4547,7 @@ indiquer la version.
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.path","navigation.sections","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight","search.share","search.suggest","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copié dans le presse-papier","clipboard.copy":"Copier dans le presse-papier","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 de plus sur cette page","search.result.more.other":"# de plus sur cette page","search.result.none":"Aucun document trouvé","search.result.one":"1 document trouvé","search.result.other":"# documents trouvés","search.result.placeholder":"Taper pour démarrer la recherche","search.result.term.missing":"Non trouvé","select.version":"Sélectionner la version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../assets/javascripts/bundle.ef37db6d.min.js"></script>
       
       
     

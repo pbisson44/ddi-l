@@ -31,7 +31,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.5">
     
     
       
@@ -42,7 +42,7 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
@@ -444,6 +444,8 @@
   
     
       
+      
+        
       
         
       
@@ -3146,6 +3148,8 @@
       
         
       
+        
+      
     
     
     
@@ -3379,6 +3383,33 @@
     
   
   Guide de développement
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Assurance qualité
 
     
   </span>
@@ -4030,9 +4061,11 @@ une autre langue que le nom.</p>
 <p>Indiquez quel genre de valeurs une variable contient. Chaque setter renvoie la
 variable, donc vous pouvez l'enchaîner après <code>add_variable</code> :</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"age"</span><span class="p">)</span><span class="o">.</span><span class="n">set_numeric</span><span class="p">(</span><span class="s2">"Integer"</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"sex"</span><span class="p">)</span><span class="o">.</span><span class="n">set_coded</span><span class="p">(</span><span class="n">cl</span><span class="p">)</span>  <span class="c1"># valeurs d'une liste de codes</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"comment"</span><span class="p">)</span><span class="o">.</span><span class="n">set_text</span><span class="p">()</span>  <span class="c1"># texte libre</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"dob"</span><span class="p">)</span><span class="o">.</span><span class="n">set_datetime</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"price"</span><span class="p">)</span><span class="o">.</span><span class="n">set_numeric</span><span class="p">(</span><span class="s2">"Decimal"</span><span class="p">,</span> <span class="n">decimal_positions</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"sex"</span><span class="p">)</span><span class="o">.</span><span class="n">set_coded</span><span class="p">(</span><span class="n">cl</span><span class="p">)</span>  <span class="c1"># valeurs d'une liste de codes</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"comment"</span><span class="p">)</span><span class="o">.</span><span class="n">set_text</span><span class="p">()</span>  <span class="c1"># texte libre</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"name"</span><span class="p">)</span><span class="o">.</span><span class="n">set_text</span><span class="p">(</span><span class="n">max_length</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>  <span class="c1"># 20 caractères au plus</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">doc</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"dob"</span><span class="p">)</span><span class="o">.</span><span class="n">set_datetime</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)</span>
 </span></code></pre></div>
 <hr />
 <h2 id="compter-et-lister-les-elements">Compter et lister les éléments<a class="headerlink" href="#compter-et-lister-les-elements" title="Permanent link">&para;</a></h2>
@@ -4050,17 +4083,20 @@ variable, donc vous pouvez l'enchaîner après <code>add_variable</code> :</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Chercher un élément par identifiant</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">item</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"mon-identifiant"</span><span class="p">)</span>
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Supprimer un élément par identifiant</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">"mon-identifiant"</span><span class="p">)</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Ajouter tout type DDI (Category, Instrument, etc.)</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.models.logicalproduct</span><span class="w"> </span><span class="kn">import</span> <span class="n">Category</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Supprimer un élément par identifiant (ou URN) ; refusé tant que d'autres y renvoient</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">doc</span><span class="o">.</span><span class="n">referrers</span><span class="p">(</span><span class="s2">"mon-identifiant"</span><span class="p">)</span>  <span class="c1"># les éléments qui y renvoient encore</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">"mon-identifiant"</span><span class="p">)</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">doc</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">"mon-identifiant"</span><span class="p">,</span> <span class="n">references</span><span class="o">=</span><span class="s2">"remove"</span><span class="p">)</span>  <span class="c1"># retirer aussi ces références</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">doc</span><span class="o">.</span><span class="n">remove_references</span><span class="p">(</span><span class="s2">"mon-identifiant"</span><span class="p">)</span>  <span class="c1"># garder l'élément, détacher ce qui y renvoie</span>
 </span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">cat</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_item</span><span class="p">(</span><span class="n">Category</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Homme"</span><span class="p">)</span>
-</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Lister tous les éléments d'un type</span>
-</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="k">for</span> <span class="n">cat</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">items</span><span class="p">(</span><span class="n">Category</span><span class="p">):</span>
-</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">cat</span><span class="o">.</span><span class="n">identifier</span><span class="p">)</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Ajouter tout type DDI (Category, Instrument, etc.)</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.models.logicalproduct</span><span class="w"> </span><span class="kn">import</span> <span class="n">Category</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">cat</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">add_item</span><span class="p">(</span><span class="n">Category</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Homme"</span><span class="p">)</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># Lister tous les éléments d'un type</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="k">for</span> <span class="n">cat</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">items</span><span class="p">(</span><span class="n">Category</span><span class="p">):</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">cat</span><span class="o">.</span><span class="n">identifier</span><span class="p">)</span>
 </span></code></pre></div>
 <hr />
 <h2 id="proprietes-personnalisees">Propriétés personnalisées<a class="headerlink" href="#proprietes-personnalisees" title="Permanent link">&para;</a></h2>
@@ -4434,6 +4470,10 @@ le fichier : l'enregistrement n'émet donc pas d'avertissement. Voir
 <td>Exécuter des vérifications de bonnes pratiques</td>
 </tr>
 <tr>
+<td><code>ddi lint fichier.xml --plugin team_rules.py --profile team</code></td>
+<td>Exécuter votre propre profil (<a href="../module-07-cli-validation/#8-vos-propres-regles-et-profils">module 7</a>)</td>
+</tr>
+<tr>
 <td><code>ddi to-json fichier.xml</code></td>
 <td>Convertir du DDI XML en JSON</td>
 </tr>
@@ -4612,7 +4652,7 @@ l'import sert.</p>
 </tr>
 <tr>
 <td><code>CodeItem</code></td>
-<td>Une paire code-valeur dans une liste de codes</td>
+<td>Une paire code-valeur dans une liste de codes (<code>code_list.add_code("m", category)</code> en crée une)</td>
 </tr>
 <tr>
 <td><code>RepresentedVariable</code></td>
@@ -4810,6 +4850,7 @@ l'import sert.</p>
 <h3 id="analyse-statique-ddi_llint">Analyse statique : <code>ddi_l.lint</code><a class="headerlink" href="#analyse-statique-ddi_llint" title="Permanent link">&para;</a></h3>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.lint</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_lint</span>
 </span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.lint</span><span class="w"> </span><span class="kn">import</span> <span class="n">LintFinding</span>
+</span><span id="__span-26-3"><a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ddi_l.lint</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_rule</span><span class="p">,</span> <span class="n">register_profile</span>
 </span></code></pre></div>
 <table>
 <thead>
@@ -4826,6 +4867,14 @@ l'import sert.</p>
 <tr>
 <td><code>LintFinding</code></td>
 <td>Un constat d'une vérification lint</td>
+</tr>
+<tr>
+<td><code>register_rule()</code></td>
+<td>Ajouter une règle à vous</td>
+</tr>
+<tr>
+<td><code>register_profile()</code></td>
+<td>Nommer une liste de règles ; l'exécuter avec <code>doc.lint(profile="nom")</code></td>
 </tr>
 </tbody>
 </table>
@@ -5099,7 +5148,7 @@ l'import sert.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.path","navigation.sections","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight","search.share","search.suggest","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copié dans le presse-papier","clipboard.copy":"Copier dans le presse-papier","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 de plus sur cette page","search.result.more.other":"# de plus sur cette page","search.result.none":"Aucun document trouvé","search.result.one":"1 document trouvé","search.result.other":"# documents trouvés","search.result.placeholder":"Taper pour démarrer la recherche","search.result.term.missing":"Non trouvé","select.version":"Sélectionner la version"},"version":null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
       
       
     

@@ -31,7 +31,7 @@
       
       
       <link rel="icon" href="../assets/favicon.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.5">
     
     
       
@@ -42,7 +42,7 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
@@ -444,6 +444,8 @@
   
     
       
+      
+        
       
         
       
@@ -2321,6 +2323,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#convert-a-study-into-fragments" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Convert a study into fragments
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#layout" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2876,6 +2889,8 @@
       
         
       
+        
+      
     
     
     
@@ -3121,6 +3136,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quality assurance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -3268,6 +3310,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Build a fragment from scratch
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#convert-a-study-into-fragments" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Convert a study into fragments
       </span>
     </span>
   </a>
@@ -3798,6 +3851,70 @@ identified by Agency, ID and Version alone, as Colectica writes them.</p>
 questionnaire, variables, data files and more), see
 <a href="../spreadsheet-import/">Load DDI from spreadsheets</a>:
 <code>load_tables(...).to_fragment()</code> gives the same kind of fragment.</p>
+<h2 id="convert-a-study-into-fragments">Convert a study into fragments<a class="headerlink" href="#convert-a-study-into-fragments" title="Permanent link">&para;</a></h2>
+<p>A study built with <code>ddi.new_study()</code>, or a <code>DDIInstance</code> from another tool,
+nests its items: the study holds its data collection, which holds its question
+scheme, which holds its questions. <code>to_fragment()</code> writes the same items the
+way Colectica exchanges them: each item in a <code>&lt;Fragment&gt;</code> of its own.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">ddi_l</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ddi</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="n">survey</span> <span class="o">=</span> <span class="n">ddi</span><span class="o">.</span><span class="n">new_study</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Household Survey"</span><span class="p">,</span> <span class="n">agency</span><span class="o">=</span><span class="s2">"example.org"</span><span class="p">)</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="n">age_question</span> <span class="o">=</span> <span class="n">survey</span><span class="o">.</span><span class="n">add_question</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"How old are you?"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Age question"</span><span class="p">)</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="n">survey</span><span class="o">.</span><span class="n">add_variable</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"age"</span><span class="p">,</span> <span class="n">question</span><span class="o">=</span><span class="n">age_question</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Age in years"</span><span class="p">)</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="n">study_fragment</span> <span class="o">=</span> <span class="n">survey</span><span class="o">.</span><span class="n">to_fragment</span><span class="p">()</span>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="nb">print</span><span class="p">([</span><span class="n">f</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tag</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">"}"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">study_fragment</span><span class="o">.</span><span class="n">iter_fragments</span><span class="p">()])</span>
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c1"># ['StudyUnit', 'DataCollection', 'QuestionScheme', 'QuestionItem',</span>
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c1">#  'LogicalProduct', 'VariableScheme', 'Variable']</span>
+</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="n">study_fragment</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"household-fragment.xml"</span><span class="p">)</span>
+</span></code></pre></div>
+<p>What the conversion does:</p>
+<ul>
+<li><strong>Every item gets a fragment.</strong> Every element the DDI 3.3 schema lets a
+  <code>&lt;Fragment&gt;</code> carry (studies, groups, data collections, logical products,
+  every scheme, question, variable, code list, concept...) moves to a
+  fragment of its own, once, in document order: an item comes before the
+  items it held.</li>
+<li><strong>A reference takes its place.</strong> Where an item held another, it holds the
+  reference the schema offers in the same place: a <code>d:QuestionItemReference</code>
+  in the question scheme, an <code>r:DataCollectionReference</code> in the study. The
+  table of which reference replaces which item is generated from the XSD, so
+  the result validates wherever the original did.</li>
+<li><strong>Identity is kept.</strong> Each item keeps its Agency, ID and Version, so every
+  reference between items still resolves.</li>
+<li><strong>The <code>DDIInstance</code> is left out.</strong> It is a container, not an item: its own
+  identifier and title, its translation information and its notes have no
+  place in a <code>FragmentInstance</code>. The study keeps its own title.</li>
+<li><strong>The <code>TopLevelReference</code> names the study,</strong> or the <code>g:Group</code> that holds
+  several studies (<code>add_study()</code>). Pass <code>top_level=</code> an item, a reference or
+  a list of them to name others, or <code>top_level=[]</code> for none.</li>
+<li><strong>Colectica's attributes are added</strong> where missing, as
+  <code>DDIFragment.from_items()</code> adds them: <code>isUniversallyUnique</code>, a
+  <code>versionDate</code> and an <code>r:URN</code>. Pass <code>colectica=False</code> to leave the items as
+  they are, and <code>version_date=</code> for output that does not change between runs.</li>
+</ul>
+<p>The source document is not changed. <code>to_fragment()</code> also works on a document
+opened with <code>ddi.read_ddi()</code> (DDI 3.3 only: DDI 3.1 and 3.2 raise
+<code>DDIModelError</code>), and on a fragment, which it splits further if a
+<code>&lt;Fragment&gt;</code> holds an item with others inline, keeping its notes and its
+<code>TopLevelReference</code>. A Colectica export is already one item per fragment, so
+it comes back byte for byte.</p>
+<p>It refuses, with <code>DDIModelError</code>, an item without an Agency, ID or Version,
+since nothing could refer to it; and, with <code>DuplicateIdentifierError</code>, two
+different items with the same Agency, ID and Version. The same item written
+twice becomes one fragment.</p>
+<p>From the command line and the HTTP API:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>ddi<span class="w"> </span>to-fragment<span class="w"> </span>household.xml<span class="w"> </span>-o<span class="w"> </span>household-fragment.xml
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>curl<span class="w"> </span>--data-binary<span class="w"> </span>@household.xml<span class="w"> </span>http://localhost:8000/v1/convert/fragment<span class="w"> </span>&gt;<span class="w"> </span>household-fragment.xml
+</span></code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Import not verified</p>
+<p>The result validates against the DDI 3.3 schema and reads back with
+<code>ddi.open_fragment()</code>, and an export from Colectica converts to itself
+byte for byte. Whether Colectica Designer or Repository imports a study
+converted this way has not been checked. Try it on a test repository
+first.</p>
+</div>
 <h2 id="layout">Layout<a class="headerlink" href="#layout" title="Permanent link">&para;</a></h2>
 <p>A file you read is written back with its unchanged parts as they were read,
 byte for byte, whatever tool wrote it: <code>save()</code>, <code>to_xml()</code>,
@@ -3816,9 +3933,9 @@ layout has. A <code>DDIInstance</code> read from a file keeps its own layout the
 way, when it uses the canonical prefixes (<code>r</code>, <code>s</code>, <code>d</code>...); one built in code
 is written in this library's layout.</p>
 <p>From the command line:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>ddi<span class="w"> </span>validate<span class="w"> </span>export.xml
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>ddi<span class="w"> </span>lint<span class="w"> </span>export.xml
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>ddi<span class="w"> </span>roundtrip<span class="w"> </span>export.xml<span class="w"> </span>-o<span class="w"> </span>copy.xml
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>ddi<span class="w"> </span>validate<span class="w"> </span>export.xml
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>ddi<span class="w"> </span>lint<span class="w"> </span>export.xml
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>ddi<span class="w"> </span>roundtrip<span class="w"> </span>export.xml<span class="w"> </span>-o<span class="w"> </span>copy.xml
 </span></code></pre></div>
 <p><code>ddi roundtrip</code> on an unedited export writes an identical file.</p>
 <p>Inline XHTML keeps its spaces. In
@@ -3968,7 +4085,7 @@ code gets a mark.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.path","navigation.sections","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight","search.share","search.suggest","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../assets/javascripts/bundle.ef37db6d.min.js"></script>
       
       
     

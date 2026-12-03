@@ -31,7 +31,7 @@
       
       
       <link rel="icon" href="../assets/favicon.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.5">
     
     
       
@@ -42,7 +42,7 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
@@ -444,6 +444,8 @@
   
     
       
+      
+        
       
         
       
@@ -2837,6 +2839,8 @@
       
         
       
+        
+      
     
     
     
@@ -3070,6 +3074,33 @@
     
   
   Guide de développement
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Assurance qualité
 
     
   </span>
@@ -3487,7 +3518,16 @@ fait jamais échouer <code>ddi lint</code>, sauf si vous passez <code>--fail-sev
 Une règle qui produit une autre gravité lève <code>ValueError</code>.</p>
 <p>Une règle ajoutée avec <code>register_rule()</code> rejoint le profil par défaut, sauf si
 vous passez <code>default=False</code> pour une règle destinée seulement à un profil
-nommé. Le profil <code>colectica-questionnaire</code> sert aux exports Colectica ; voir
+nommé. <code>register_profile(nom, règles)</code> nomme une liste de règles, les vôtres
+et des règles intégrées. Exécutez-la avec <code>doc.lint(profile=nom)</code> ou
+<code>run_profile(doc, nom)</code>, ou depuis la ligne de commande en chargeant le
+fichier qui l'enregistre :
+<code>ddi lint my-study.xml --plugin team_rules.py --profile team</code>. <code>--plugin</code>
+accepte un fichier Python ou un module importable, et peut être répété ; il
+exécute ce code : ne chargez que des fichiers de confiance.
+Le <a href="../curriculum/module-07-cli-validation/#8-vos-propres-regles-et-profils">module 7</a>
+présente une règle et un profil complets.</p>
+<p>Le profil <code>colectica-questionnaire</code> sert aux exports Colectica ; voir
 <a href="../colectica/#verifier-un-export-avec-lint">Travailler avec les exports Colectica</a>.
 La <a href="../lint-rules/">référence des règles lint</a> énumère toutes les règles.</p>
 <h2 id="validation-par-cli">Validation par CLI<a class="headerlink" href="#validation-par-cli" title="Permanent link">&para;</a></h2>
@@ -3680,7 +3720,7 @@ catégorie d'avertissement :</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.path","navigation.sections","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight","search.share","search.suggest","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copié dans le presse-papier","clipboard.copy":"Copier dans le presse-papier","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 de plus sur cette page","search.result.more.other":"# de plus sur cette page","search.result.none":"Aucun document trouvé","search.result.one":"1 document trouvé","search.result.other":"# documents trouvés","search.result.placeholder":"Taper pour démarrer la recherche","search.result.term.missing":"Non trouvé","select.version":"Sélectionner la version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../assets/javascripts/bundle.ef37db6d.min.js"></script>
       
       
     

@@ -31,7 +31,7 @@
       
       
       <link rel="icon" href="../assets/favicon.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.5">
     
     
       
@@ -42,7 +42,7 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
@@ -444,6 +444,8 @@
   
     
       
+      
+        
       
         
       
@@ -2837,6 +2839,8 @@
       
         
       
+        
+      
     
     
     
@@ -3070,6 +3074,33 @@
     
   
   Development guide
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quality assurance
 
     
   </span>
@@ -3488,8 +3519,16 @@ to check referential integrity and other quality rules:</p>
 <code>ddi lint</code> unless you pass <code>--fail-severity info</code>. A rule that yields any
 other severity raises <code>ValueError</code>.</p>
 <p>A rule you add with <code>register_rule()</code> joins the default profile unless you
-pass <code>default=False</code>, for a rule meant only for a named profile. The
-<code>colectica-questionnaire</code> profile is for Colectica exports; see
+pass <code>default=False</code>, for a rule meant only for a named profile.
+<code>register_profile(name, rules)</code> names a list of rules, yours and built-in
+ones. Run it with <code>doc.lint(profile=name)</code> or <code>run_profile(doc, name)</code>, or
+from the command line by loading the file that registers it:
+<code>ddi lint my-study.xml --plugin team_rules.py --profile team</code>. <code>--plugin</code>
+takes a Python file or an importable module, and can be repeated; it runs
+that code, so load only files you trust.
+<a href="../curriculum/module-07-cli-validation/#8-your-own-rules-and-profiles">Module 7</a>
+walks through a complete rule and profile.</p>
+<p>The <code>colectica-questionnaire</code> profile is for Colectica exports; see
 <a href="../colectica/#lint-an-export">Work with Colectica exports</a>. The
 <a href="../lint-rules/">lint rule reference</a> lists every rule.</p>
 <h2 id="cli-validation">CLI validation<a class="headerlink" href="#cli-validation" title="Permanent link">&para;</a></h2>
@@ -3684,7 +3723,7 @@ warning category:</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.path","navigation.sections","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight","search.share","search.suggest","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../assets/javascripts/bundle.ef37db6d.min.js"></script>
       
       
     

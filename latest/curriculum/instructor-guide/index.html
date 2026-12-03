@@ -31,7 +31,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.5">
     
     
       
@@ -42,7 +42,7 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
@@ -444,6 +444,8 @@
   
     
       
+      
+        
       
         
       
@@ -3107,6 +3109,8 @@
       
         
       
+        
+      
     
     
     
@@ -3340,6 +3344,33 @@
     
   
   Development guide
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quality assurance
 
     
   </span>
@@ -4012,7 +4043,11 @@ pre-built container with everything installed.</p>
 <h3 id="module-7-validate-from-the-command-line">Module 7: Validate from the command line<a class="headerlink" href="#module-7-validate-from-the-command-line" title="Permanent link">&para;</a></h3>
 <ul>
 <li>For NSO audiences, spend extra time on batch validation and exit codes.</li>
-<li>Time: 40 min.</li>
+<li>Section 8 (own rules and profiles) suits teams with house rules. Have
+  learners write one rule they would really use, then run it with
+  <code>--plugin</code>. Point out that <code>default=False</code> keeps it out of plain
+  <code>ddi lint</code>.</li>
+<li>Time: 55 min.</li>
 </ul>
 <h3 id="module-8-from-csvexcel-to-ddi">Module 8: From CSV/Excel to DDI<a class="headerlink" href="#module-8-from-csvexcel-to-ddi" title="Permanent link">&para;</a></h3>
 <ul>
@@ -4073,7 +4108,11 @@ pre-built container with everything installed.</p>
 <li>Demonstrate that custom properties survive XML round-trips.</li>
 <li>Show passing a code list object as a property value (stores URN).</li>
 <li>Common mistake: trying to <code>find()</code> by name instead of by identifier.</li>
-<li>Time: 50 min.</li>
+<li>Walk through the four removal choices in section 6 on the board: keep the
+  item (<code>remove_references</code>), remove both (<code>references="remove"</code>), leave the
+  references dangling (<code>"keep"</code>), or remove what uses it first. The code and
+  category case shows the schema can refuse the second one.</li>
+<li>Time: 60 min.</li>
 </ul>
 <h3 id="module-14-custom-fields">Module 14: Custom fields<a class="headerlink" href="#module-14-custom-fields" title="Permanent link">&para;</a></h3>
 <ul>
@@ -4529,7 +4568,7 @@ pre-built container with everything installed.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.instant.progress","navigation.path","navigation.sections","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight","search.share","search.suggest","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
       
       
     
