@@ -194,6 +194,12 @@ l'API `Document`.
 
 </div>
 
+**Vos métadonnées sous forme de graphe, ou en SDMX ?** Deux paquets frères
+de `ddi-l` prennent les fichiers qu'il écrit : ddigraph les charge dans
+Neo4j, en RDF, dans des tables SQL, avec NetworkX ou pandas, et ddi2sdmx en
+fait les structures SDMX qu'un registre charge. Voir [ddi-l, ddigraph et
+ddi2sdmx](sister-packages.fr.md).
+
 ## Citer ddi-l
 
 Si vous utilisez `ddi-l` dans une recherche ou dans le flux de travail d'une

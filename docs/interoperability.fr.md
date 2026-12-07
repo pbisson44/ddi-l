@@ -26,6 +26,7 @@ utilise une petite enquête fictive sur les animaux de compagnie.
 | Fichiers CSV ou classeur Excel | oui | modèles vierges | tableurs, pandas, R |
 | HTTP (`ddi serve`) | oui | oui | tout langage capable d'envoyer une requête |
 | DDI Codebook 2.x | non | non | le convertir, [comme montré plus bas](#fichiers-ddi-codebook) |
+| SDMX | non | non | l'écrire depuis le DDI avec ddi2sdmx, [comme montré plus bas](#sdmx) |
 
 ## Tout outil XML
 
@@ -288,6 +289,26 @@ spécification (voir
 [Vérifier un questionnaire par rapport à une spécification](spec-conformance.fr.md)).
 Vérifiez d'abord quelle version du DDI l'outil attend.
 
+## Bases de données orientées graphe et graphes de connaissances
+
+Pour interroger des métadonnées DDI comme un graphe, d'un fichier et d'une
+étude à l'autre, utilisez [ddigraph](https://pbisson44.github.io/ddigraph/fr/),
+le paquet frère de `ddi-l`. Il charge le DDI dans Neo4j, en RDF, dans des
+tables SQL, avec NetworkX ou pandas. Il lit DDI Lifecycle sous forme de
+`FragmentInstance`, que `ddi to-fragment` écrit à partir de tout fichier
+DDI 3.3. Voir [ddi-l, ddigraph et ddi2sdmx](sister-packages.fr.md).
+
+## SDMX
+
+`ddi-l` n'écrit pas de SDMX. Son autre paquet frère,
+[ddi2sdmx](https://pbisson44.github.io/ddi2sdmx/fr/), fait des fichiers DDI
+Lifecycle qu'écrit `ddi-l`, sous l'une ou l'autre forme, les listes de
+codes, les concepts, la définition de structure de données et le flux de
+données qu'un registre SDMX charge. Sa provenance PROV-O nomme l'élément
+DDI derrière chacun. Il convertit les variables d'un fichier de données :
+l'étude doit donc décrire ce fichier dans une `PhysicalInstance`. Voir
+[Passer une étude à ddi2sdmx](sister-packages.fr.md#passer-une-etude-a-ddi2sdmx).
+
 ## Colectica
 
 Les outils de Colectica sont commerciaux. `ddi-l` lit et écrit les fichiers
@@ -304,7 +325,8 @@ Codebook, Lifecycle 3.x, ou le plus récent Cross-Domain Integration
 (DDI-CDI), que `ddi-l` ne lit pas. Le
 [Module 21](curriculum/module-21-ddi-cdi.fr.md) du cours écrit une
 description DDI-CDI des données d'une étude avec la bibliothèque standard
-de Python.
+de Python, et [ddigraph](sister-packages.fr.md) charge les fichiers DDI-CDI dans un
+graphe.
 
 ## Avant d'échanger un fichier
 

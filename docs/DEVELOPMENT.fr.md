@@ -621,11 +621,16 @@ de la [publication de confiance](https://docs.pypi.org/trusted-publishers/)
 
 1. Sur [PyPI](https://pypi.org/manage/account/publishing/) et
    [TestPyPI](https://test.pypi.org/manage/account/publishing/), ajoutez un
-   éditeur de confiance en attente pour chacun des projets `ddi-l` et
-   `ddi-l-native` : propriétaire `pbisson44`, dépôt `ddi`, workflow
-   `publish.yml`, environnement `pypi` (TestPyPI : `testpypi`).
+   éditeur de confiance pour chacun des projets `ddi-l` et `ddi-l-native` :
+   propriétaire `pbisson44`, dépôt `ddi-l`, workflow `publish.yml`,
+   environnement `pypi` (TestPyPI : `testpypi`).
 2. Dans les paramètres du dépôt GitHub, créez les environnements `pypi` et
-   `testpypi`. Protégez `pypi` par des relecteurs obligatoires.
+   `testpypi`. Si `pypi` exige un relecteur, chaque version, l'automatique
+   comprise, attend cette approbation avant de téléverser, d'étiqueter et de
+   créer la Release.
+
+Seul `pbisson44/ddi-l` publie. Dans une copie du dépôt, comme un fork ou le
+dépôt de travail `pbisson44/ddi`, une poussée sur `main` ne publie rien.
 
 ### À chaque version
 
@@ -648,12 +653,17 @@ de la [publication de confiance](https://docs.pypi.org/trusted-publishers/)
     et `tests/test_set_version.py` échoue quand un autre fichier se met à
     indiquer la version.
 2. Dans `docs/release-notes.en.md` et `docs/release-notes.fr.md`, remplacez à
-   la main le titre `## X.Y.Z (unreleased)` (`(non publiée)`) par `## X.Y.Z`.
-   Les notes de version sont un historique, le script n'y touche pas.
+   la main le titre `## X.Y.Z (unreleased)` (`(non publiée)`) par `## X.Y.Z`,
+   dans la même demande de fusion. Les notes de version sont un historique,
+   le script n'y touche pas. `tests/test_release_notes.py` fait échouer la
+   demande de fusion tant que la version n'a pas de titre `## X.Y.Z` dans
+   l'une des deux langues : la section anglaise devient les notes de la
+   GitHub Release.
 3. Lancez les contrôles locaux : `uv run make release-check` et la suite de
    tests complète.
-4. Essai à blanc : déclenchez **Publish to PyPI** depuis l'onglet Actions avec
-   la cible `testpypi`, puis installez depuis TestPyPI dans un environnement
+4. Si vous le souhaitez, un essai à blanc : déclenchez **Publish to PyPI**
+   depuis l'onglet Actions, sur la branche de la demande de fusion, avec la
+   cible `testpypi`, puis installez depuis TestPyPI dans un environnement
    propre :
 
     ```bash
@@ -661,10 +671,31 @@ de la [publication de confiance](https://docs.pypi.org/trusted-publishers/)
         --extra-index-url https://pypi.org/simple/ ddi-l
     ```
 
-5. Publiez une GitHub Release avec l'étiquette `vX.Y.Z`. Le workflow construit
-   les distributions, vérifie que l'étiquette correspond à la version du
-   paquet et publie sur PyPI ; le workflow de documentation publie la
-   documentation versionnée.
+5. Fusionnez la demande. Sur `main`, `publish.yml` constate que la version
+   n'a pas encore d'étiquette `vX.Y.Z`, et :
+
+    1. lance toute la suite de CI (`ci.yml`) sur le commit fusionné ;
+    2. construit ddi-l, les roues de ddi-l-native et les deux sdists, et les
+       téléverse sur PyPI ;
+    3. étiquette le commit `vX.Y.Z` et crée la GitHub Release, avec la
+       section de la version dans les notes anglaises (leurs liens pointés
+       vers le site publié, et un lien vers les notes françaises) ;
+    4. publie la documentation (`deploy-docs.yml`).
+
+    Une poussée sur `main` qui ne change pas la version ne publie rien.
+
+### À la main
+
+- **Une GitHub Release publiée à la main** publie toujours : son étiquette
+  doit être `vX.Y.Z` (ou `X.Y.Z`) pour la version du paquet. Le workflow
+  lance la suite, téléverse et publie la documentation ; il ne crée pas de
+  Release.
+- **Publish to PyPI avec la cible `pypi`**, depuis l'onglet Actions, relance
+  un téléversement. Un fichier déjà sur PyPI est sauté : relancer est sans
+  risque.
+- **Deploy documentation**, depuis l'onglet Actions, republie la
+  documentation depuis la branche où il tourne, pour corriger une page entre
+  deux versions.
 
 ## Soumettre des modifications
 

@@ -26,6 +26,7 @@ fictional pet survey.
 | CSV files or an Excel workbook | yes | blank templates | spreadsheets, pandas, R |
 | HTTP (`ddi serve`) | yes | yes | any language that can send a request |
 | DDI Codebook 2.x | no | no | convert it, [as shown below](#ddi-codebook-files) |
+| SDMX | no | no | write it from DDI with ddi2sdmx, [as shown below](#sdmx) |
 
 ## Any XML tool
 
@@ -279,6 +280,24 @@ questionnaire to such a tool, check it with `ddi-l`: `ddi validate`,
 [Check a questionnaire against a spec](spec-conformance.en.md)). Check which DDI
 version the tool expects first.
 
+## Graph databases and knowledge graphs
+
+To query DDI metadata as a graph, across files and studies, use
+[ddigraph](https://pbisson44.github.io/ddigraph/), the sister package of
+`ddi-l`. It loads DDI into Neo4j, RDF, SQL tables, NetworkX or pandas. It
+reads DDI Lifecycle as a `FragmentInstance`, which `ddi to-fragment` writes
+from any DDI 3.3 file. See [ddi-l, ddigraph and ddi2sdmx](sister-packages.en.md).
+
+## SDMX
+
+`ddi-l` does not write SDMX. Its other sister package,
+[ddi2sdmx](https://pbisson44.github.io/ddi2sdmx/), turns the DDI Lifecycle
+files `ddi-l` writes, in either form, into the codelists, concepts, data
+structure definition and dataflow that an SDMX registry loads. Its PROV-O
+provenance names the DDI item behind each one. It converts the variables of
+a data file, so the study must describe that file in a `PhysicalInstance`.
+See [Hand a study to ddi2sdmx](sister-packages.en.md#hand-a-study-to-ddi2sdmx).
+
 ## Colectica
 
 Colectica's tools are commercial. `ddi-l` reads and writes the
@@ -294,7 +313,7 @@ Before exchanging files with a tool, check which DDI it uses: Codebook,
 Lifecycle 3.x, or the newer Cross-Domain Integration (DDI-CDI), which `ddi-l`
 does not read. [Module 21](curriculum/module-21-ddi-cdi.en.md) of the course
 writes a DDI-CDI description of a study's data with Python's standard
-library.
+library, and [ddigraph](sister-packages.en.md) loads DDI-CDI files into a graph.
 
 ## Before you exchange a file
 

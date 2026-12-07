@@ -1,8 +1,25 @@
 name: Publish to PyPI
 
-# Publishing a GitHub Release uploads to PyPI. `workflow_dispatch` publishes
-# to TestPyPI (a dry run) or retries a failed PyPI upload.
+# Releases ddi-l and ddi-l-native together, at one version. Three routes:
+#
+#  * A version bump merged to main releases by itself, in pbisson44/ddi-l
+#    only. `plan` sees that pyproject.toml's version has no vX.Y.Z tag yet;
+#    the whole CI suite runs, both packages are built and uploaded to PyPI,
+#    then the commit is tagged vX.Y.Z, the GitHub Release is created with
+#    that version's section of docs/release-notes.en.md, and the docs are
+#    published. A push to main that leaves the version alone publishes
+#    nothing.
+#  * A GitHub Release published by hand, with a tag vX.Y.Z that matches the
+#    packaged version, uploads that version (and publishes the docs).
+#  * workflow_dispatch uploads to TestPyPI (a dry run, from any branch) or
+#    retries a PyPI upload.
+#
+# Every route runs ci.yml first, as a reusable workflow: nothing is uploaded
+# that has not passed the suite pull requests pass.
 on:
+  push:
+    branches:
+      - main
   release:
     types: [published]
   workflow_dispatch:
@@ -14,7 +31,10 @@ on:
         type: choice
         options: [testpypi, pypi]
 
-# PyPI filenames are immutable; never run two publishes at once.
+# PyPI filenames are immutable; never run two publishes at once. Runs for the
+# same ref queue rather than overlap, so a release always finishes. A run
+# waiting in the queue is replaced by a newer one; for main that is harmless,
+# since the newer run sees the same untagged version and releases it.
 concurrency:
   group: publish-${{ github.ref }}
   cancel-in-progress: false
@@ -27,9 +47,90 @@ permissions:
   contents: read
 
 jobs:
+  plan:
+    # Every later job depends on this one, which always runs, so none of them
+    # is skipped by a skipped ancestor.
+    name: Decide what to publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      publish: ${{ steps.plan.outputs.publish }}
+      index: ${{ steps.plan.outputs.index }}
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+      new_release: ${{ steps.plan.outputs.new_release }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compare the packaged version with the release tags
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          DISPATCH_INDEX: ${{ inputs.repository }}
+        run: |
+          set -euo pipefail
+          version="$(python3 -c 'import tomllib, pathlib; print(tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"])')"
+          publish=false new_release=false index=pypi tag=""
+          case "$EVENT" in
+            push)
+              tag="v${version}"
+              # Only pbisson44/ddi-l releases: PyPI's trusted publisher names
+              # it. A copy, such as the pbisson44/ddi working repository, has
+              # no release tags, so every push to its main would otherwise
+              # build a release that PyPI refuses.
+              if [ "$REPOSITORY" != "pbisson44/ddi-l" ]; then
+                echo "Only pbisson44/ddi-l releases; nothing to publish from $REPOSITORY."
+              else
+                # A release made by hand may be tagged without the v (one
+                # was), so either form counts as released. --exit-code: 0 when
+                # a tag exists, 2 when neither does. Anything else is an
+                # error, which must not read as "new".
+                status=0
+                git ls-remote --exit-code --tags origin \
+                  "refs/tags/${tag}" "refs/tags/${version}" >/dev/null || status=$?
+                case "$status" in
+                  0) echo "${version} is already tagged; nothing to release." ;;
+                  2) echo "${tag} is not tagged yet: releasing it."
+                     publish=true new_release=true ;;
+                  *) echo "::error::git ls-remote failed with status ${status}."
+                     exit 1 ;;
+                esac
+              fi
+              ;;
+            release)
+              publish=true tag="$RELEASE_TAG"
+              ;;
+            workflow_dispatch)
+              publish=true index="$DISPATCH_INDEX"
+              ;;
+          esac
+          {
+            echo "publish=$publish"
+            echo "index=$index"
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "new_release=$new_release"
+          } >> "$GITHUB_OUTPUT"
+          echo "publish=$publish index=$index version=$version tag=$tag new_release=$new_release"
+
+  ci:
+    # The full suite of ci.yml, on every Python version, as the release gate.
+    # A version bump's notes are checked there too (tests/test_release_notes.py).
+    name: CI
+    needs: plan
+    if: needs.plan.outputs.publish == 'true'
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   build:
     name: Build and verify distributions
+    needs: [plan, ci]
+    if: needs.plan.outputs.publish == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
@@ -76,13 +177,14 @@ jobs:
 
       - name: Verify the tag matches the packaged version
         if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          PACKAGED: ${{ needs.plan.outputs.version }}
         run: |
           set -euo pipefail
-          packaged=$(uv run python -c "import tomllib,pathlib; print(tomllib.loads(pathlib.Path('pyproject.toml').read_text())['project']['version'])")
-          tag="${{ github.event.release.tag_name }}"
-          echo "packaged=$packaged tag=$tag"
-          if [ "$tag" != "$packaged" ] && [ "$tag" != "v$packaged" ]; then
-            echo "::error::Release tag '$tag' does not match pyproject version '$packaged'."
+          echo "packaged=$PACKAGED tag=$TAG"
+          if [ "$TAG" != "$PACKAGED" ] && [ "$TAG" != "v$PACKAGED" ]; then
+            echo "::error::Release tag '$TAG' does not match pyproject version '$PACKAGED'."
             exit 1
           fi
 
@@ -91,12 +193,16 @@ jobs:
         with:
           name: dist
           path: dist/*
+          if-no-files-found: error
 
   native-wheels:
     # ddi-l-native: one abi3 wheel per platform serves every CPython from 3.11.
     # Anywhere else pip takes the stand-in wheel, so it never compiles Rust.
     name: Build ddi-l-native (${{ matrix.platform }})
+    needs: [plan, ci]
+    if: needs.plan.outputs.publish == 'true'
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
     strategy:
       fail-fast: true
       matrix:
@@ -119,10 +225,14 @@ jobs:
         with:
           name: native-${{ matrix.platform }}
           path: native/dist/*
+          if-no-files-found: error
 
   native-sdist:
     name: Build the ddi-l-native sdist
+    needs: [plan, ci]
+    if: needs.plan.outputs.publish == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - name: Build the sdist
@@ -136,21 +246,30 @@ jobs:
         with:
           name: native-sdist
           path: native/dist/*
+          if-no-files-found: error
 
   publish-testpypi:
     name: Publish to TestPyPI
-    needs: [build, native-wheels, native-sdist]
-    if: github.event_name == 'workflow_dispatch' && inputs.repository == 'testpypi'
+    needs: [plan, build, native-wheels, native-sdist]
+    if: needs.plan.outputs.publish == 'true' && needs.plan.outputs.index == 'testpypi'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: testpypi
     permissions:
       id-token: write
     steps:
-      - name: Download distributions
-        # ddi-l and ddi-l-native: each project needs this repository set up
-        # as a trusted publisher on the index.
+      # By name: ci.yml's artifacts (quality metrics, its own build) belong to
+      # this run too, and must stay out of dist/. ddi-l and ddi-l-native each
+      # need this repository set up as a trusted publisher on the index.
+      - name: Download ddi-l's distributions
         uses: actions/download-artifact@v8
         with:
+          name: dist
+          path: dist/
+      - name: Download ddi-l-native's distributions
+        uses: actions/download-artifact@v8
+        with:
+          pattern: native-*
           path: dist/
           merge-multiple: true
       - name: Publish to TestPyPI
@@ -158,24 +277,100 @@ jobs:
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           repository-url: https://test.pypi.org/legacy/
+          skip-existing: true
 
   publish:
     name: Publish to PyPI
-    needs: [build, native-wheels, native-sdist]
-    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.repository == 'pypi')
+    needs: [plan, build, native-wheels, native-sdist]
+    if: needs.plan.outputs.publish == 'true' && needs.plan.outputs.index == 'pypi'
     runs-on: ubuntu-latest
-    environment: pypi
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/project/ddi-l/
     permissions:
       id-token: write
     steps:
-      - name: Download distributions
-        # ddi-l and ddi-l-native: each project needs this repository set up
-        # as a trusted publisher on the index.
+      # By name, as for TestPyPI above.
+      - name: Download ddi-l's distributions
         uses: actions/download-artifact@v8
         with:
+          name: dist
+          path: dist/
+      - name: Download ddi-l-native's distributions
+        uses: actions/download-artifact@v8
+        with:
+          pattern: native-*
           path: dist/
           merge-multiple: true
       - name: Publish to PyPI
         # SHA-pinned (v1.14.2). PEP 740 attestations are generated by default
         # with `id-token: write`.
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          # A version uploads once. A re-run (a retried job, a Release
+          # published by hand after an upload) finds the files there and
+          # carries on, so the tag, the Release and the docs still follow.
+          skip-existing: true
+
+  github-release:
+    # Only for a version bump on main; a Release published by hand already
+    # exists. GitHub fires no workflow for a Release made with GITHUB_TOKEN,
+    # so creating it here does not start this workflow again.
+    name: Tag and create the GitHub Release
+    needs: [plan, publish]
+    if: needs.plan.outputs.new_release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tag the released commit
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null; then
+            echo "${TAG} exists already; keeping it."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "${TAG}" -m "Release ${TAG}"
+            git push origin "${TAG}"
+          fi
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # The version's section of docs/release-notes.en.md, its links
+          # pointed at the docs site, cut to fit a Release if it must be
+          # (tests/test_release_notes.py).
+          python3 scripts/release_notes.py "${VERSION}" "${REPOSITORY}" > release-notes.md
+          # A re-run updates the notes rather than failing on a Release that
+          # exists.
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release edit "${TAG}" --notes-file release-notes.md
+          else
+            gh release create "${TAG}" --verify-tag --title "${TAG}" \
+              --notes-file release-notes.md
+          fi
+
+  docs:
+    # After the upload, whichever route released. deploy-docs.yml has no
+    # `release` trigger of its own: a Release made here would not fire it,
+    # and a Release published by hand would deploy twice.
+    name: Publish the documentation
+    needs: [plan, publish]
+    if: needs.plan.outputs.publish == 'true' && needs.plan.outputs.index == 'pypi'
+    uses: ./.github/workflows/deploy-docs.yml
+    with:
+      tag: ${{ needs.plan.outputs.tag }}
+    permissions:
+      contents: write

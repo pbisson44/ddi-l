@@ -569,17 +569,23 @@ currently activated.
 
 Releases are published to PyPI by `.github/workflows/publish.yml` using
 [trusted publishing](https://docs.pypi.org/trusted-publishers/) (OIDC, no API
-token), with PEP 740 attestations.
+token), with PEP 740 attestations. A version bump merged to `main` releases by
+itself: nobody publishes a GitHub Release by hand.
 
 ### One-time setup
 
 1. On [PyPI](https://pypi.org/manage/account/publishing/) and
-   [TestPyPI](https://test.pypi.org/manage/account/publishing/), add a pending
+   [TestPyPI](https://test.pypi.org/manage/account/publishing/), add a
    trusted publisher for each of the projects `ddi-l` and `ddi-l-native`:
-   owner `pbisson44`, repository `ddi`, workflow `publish.yml`, environment
+   owner `pbisson44`, repository `ddi-l`, workflow `publish.yml`, environment
    `pypi` (TestPyPI: `testpypi`).
 2. In the GitHub repository settings, create the `pypi` and `testpypi`
-   environments. Protect `pypi` with required reviewers.
+   environments. If `pypi` requires a reviewer, every release, the automatic
+   one included, waits for that approval before it uploads, tags and creates
+   the Release.
+
+Only `pbisson44/ddi-l` releases. In a copy of the repository, such as a fork
+or the `pbisson44/ddi` working repository, a push to `main` publishes nothing.
 
 ### Each release
 
@@ -602,20 +608,43 @@ token), with PEP 740 attestations.
     `tests/test_set_version.py` fails when another file starts stating the
     version.
 2. In `docs/release-notes.en.md` and `docs/release-notes.fr.md`, change the
-   heading `## X.Y.Z (unreleased)` (`(non publiée)`) to `## X.Y.Z` by hand.
-   The release notes are history, so the script leaves them alone.
+   heading `## X.Y.Z (unreleased)` (`(non publiée)`) to `## X.Y.Z` by hand,
+   in the same pull request. The release notes are history, so the script
+   leaves them alone. `tests/test_release_notes.py` fails the pull request
+   while the version has no `## X.Y.Z` heading in either language: the
+   English section becomes the GitHub Release's notes.
 3. Run the local gate: `uv run make release-check` and the full test suite.
-4. Dry run: trigger **Publish to PyPI** from the Actions tab with target
-   `testpypi`, then install from TestPyPI in a clean environment:
+4. Optionally, a dry run: trigger **Publish to PyPI** from the Actions tab,
+   on the pull request's branch, with target `testpypi`, then install from
+   TestPyPI in a clean environment:
 
     ```bash
     pip install --index-url https://test.pypi.org/simple/ \
         --extra-index-url https://pypi.org/simple/ ddi-l
     ```
 
-5. Publish a GitHub Release with tag `vX.Y.Z`. The workflow builds, checks
-   that the tag matches the packaged version, and uploads to PyPI; the docs
-   workflow publishes the versioned documentation.
+5. Merge the pull request. On `main`, `publish.yml` sees that the version
+   has no `vX.Y.Z` tag yet, and:
+
+    1. runs the whole CI suite (`ci.yml`) on the merged commit;
+    2. builds ddi-l, the ddi-l-native wheels and both sdists, and uploads
+       them to PyPI;
+    3. tags the commit `vX.Y.Z` and creates the GitHub Release, with the
+       version's section of the English release notes (its links pointed at
+       the published site, and a link to the French notes);
+    4. publishes the documentation (`deploy-docs.yml`).
+
+    A push to `main` that leaves the version alone publishes nothing.
+
+### By hand
+
+- **A GitHub Release published by hand** still releases: its tag must be
+  `vX.Y.Z` (or `X.Y.Z`) for the packaged version. The workflow runs the suite,
+  uploads and publishes the documentation; it does not create a Release.
+- **Publish to PyPI with target `pypi`**, from the Actions tab, retries an
+  upload. A file already on PyPI is skipped, so a re-run is safe.
+- **Deploy documentation**, from the Actions tab, republishes the docs from
+  the branch it runs on, to fix a page between releases.
 
 ## Submitting changes
 

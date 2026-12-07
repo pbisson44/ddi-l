@@ -185,6 +185,12 @@ study's parts fit together and tours the whole `Document` API.
 
 </div>
 
+**Want your metadata as a graph, or in SDMX?** Two sister packages of
+`ddi-l` take the files it writes: ddigraph loads them into Neo4j, RDF, SQL
+tables, NetworkX or pandas, and ddi2sdmx turns them into the SDMX
+structures a registry loads. See [ddi-l, ddigraph and
+ddi2sdmx](sister-packages.en.md).
+
 ## Cite ddi-l
 
 If you use `ddi-l` in research or in an archive's workflow, please cite it:

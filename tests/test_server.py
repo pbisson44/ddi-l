@@ -434,8 +434,11 @@ def test_a_timed_out_job_keeps_its_slot_until_its_thread_finishes(
 
     real_validate_source = operations.validate_source
     monkeypatch.setattr(operations, "validate_source", slow, raising=True)
+    # The schema loads at startup: the last request below validates for real
+    # within 0.1 s, and compiling the schema cold takes longer than that
+    # without the native core (the server-extra CI job), which answered 504.
     config = ServerConfig(
-        max_concurrent_jobs=1, request_timeout_seconds=0.1, preload_schema=False
+        max_concurrent_jobs=1, request_timeout_seconds=0.1, preload_schema=True
     )
     with TestClient(app=create_app(config)) as client:
         assert client.post("/v1/validate", content=document).status_code == 504

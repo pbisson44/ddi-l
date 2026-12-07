@@ -238,11 +238,13 @@ run, so a new suppression fails locally before it reaches CI.
 3. `uv run make release-check` passes, and the suite passes from the
    unpacked sdist (CI's packaging job does both).
 4. `uv run python scripts/docs.py build --strict` passes; the release notes
-   for the version are complete in both languages.
+   for the version are complete in both languages, under a `## X.Y.Z`
+   heading no longer marked unreleased (`tests/test_release_notes.py`).
 5. Versions agree across `pyproject.toml`, `CITATION.cff`, `SECURITY.md` and
    `native/` (`tests/test_release_metadata.py`).
 
-Then follow [Releasing](DEVELOPMENT.en.md#releasing).
+Then follow [Releasing](DEVELOPMENT.en.md#releasing): merging the version
+bump to `main` releases it.
 
 ### Monthly
 

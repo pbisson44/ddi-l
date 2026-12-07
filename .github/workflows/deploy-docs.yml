@@ -1,12 +1,21 @@
 name: Deploy documentation
 
-# The site shows the newest release only, at /ddi-l/latest/. A release
-# publishes its docs and replaces whatever the site held before; a manual run
+# The site shows the newest release only, at /ddi-l/latest/. publish.yml calls
+# this once a release is on PyPI, whichever way it was released, and the
+# release's docs replace whatever the site held before. A manual run
 # republishes from the branch it runs on (to fix a page between releases).
+#
+# There is no `release` trigger: GitHub fires no workflow for the Release
+# publish.yml creates with GITHUB_TOKEN, and a Release published by hand
+# already reaches this through publish.yml.
 on:
-  release:
-    types:
-      - published
+  workflow_call:
+    inputs:
+      tag:
+        description: "The release tag, for the commit message on gh-pages"
+        required: false
+        type: string
+        default: ""
   workflow_dispatch:
 
 permissions:
@@ -49,7 +58,7 @@ jobs:
       # new commit on the branch: its history is kept.
       - name: Publish to the gh-pages branch
         env:
-          TAG_NAME: ${{ github.event.release.tag_name }}
+          TAG_NAME: ${{ inputs.tag }}
         run: |
           TAG_NAME="${TAG_NAME:-$(git describe --tags --abbrev=0)}"
           PAGES="$RUNNER_TEMP/gh-pages"

@@ -5,6 +5,10 @@ on:
     branches:
       - main
   pull_request:
+  # publish.yml runs this whole suite as its release gate. Called from there,
+  # the event is the caller's (a push, a release), so the matrix below takes
+  # every Python version.
+  workflow_call:
 
 # Read-only token for every job: none of them pushes, comments or releases.
 # Artifact uploads and the uv cache use the runner's own token, not this one.
