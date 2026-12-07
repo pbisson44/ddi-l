@@ -270,11 +270,13 @@ continue.
 3. `uv run make release-check` passe, et la suite passe depuis le sdist
    décompressé (la tâche d'empaquetage de la CI fait les deux).
 4. `uv run python scripts/docs.py build --strict` passe ; les notes de la
-   version sont complètes dans les deux langues.
+   version sont complètes dans les deux langues, sous un titre `## X.Y.Z`
+   qui n'est plus marqué non publié (`tests/test_release_notes.py`).
 5. Les versions concordent entre `pyproject.toml`, `CITATION.cff`,
    `SECURITY.md` et `native/` (`tests/test_release_metadata.py`).
 
-Suivez ensuite la section [Publier une version](DEVELOPMENT.fr.md#publier-une-version).
+Suivez ensuite la section [Publier une version](DEVELOPMENT.fr.md#publier-une-version) :
+fusionner l'augmentation de version sur `main` la publie.
 
 ### Chaque mois
 

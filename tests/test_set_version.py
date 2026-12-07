@@ -28,6 +28,8 @@ NOT_SET = {
     "docs/release-notes.en.md",  # history; headings are written by hand
     "docs/release-notes.fr.md",
     "tests/test_lint_default_pinned.py",  # says what a past release changed
+    "docs/sister-packages.en.md",  # the release that brought to_fragment()
+    "docs/sister-packages.fr.md",
 }
 
 

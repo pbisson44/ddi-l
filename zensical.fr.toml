@@ -87,6 +87,7 @@ nav = [
       { "Modèles de tableurs" = "spreadsheet-templates.md" },
       { "Travailler avec d’autres outils" = "interoperability.md" },
       { "Travailler avec les exports Colectica" = "colectica.md" },
+      { "Utiliser ddi-l avec ddigraph et ddi2sdmx" = "sister-packages.md" },
       { "Passer du XML aux objets" = "tutorials/xml-to-objects.md" },
       { "Réutiliser des fragments" = "tutorials/fragment-reuse-lab.md" },
     ] },

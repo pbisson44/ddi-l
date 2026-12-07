@@ -10,18 +10,23 @@ Branding and styling assets used by the documentation site.
 
 ## Logo and favicon
 
-The header mark lives at `docs/overrides/.icons/ddi/logo.svg`: stacked records
-wrapped by an open circular arrow, for a dataset moving through the DDI
-*Lifecycle*. It is drawn entirely in `currentColor`, so it takes the header's
-foreground in light, dark and high-contrast modes without a second asset.
-That only works because `theme.icon.logo` makes the theme inline it; set as
-`theme.logo` it would load as an `<img>`, where `currentColor` is black. Do not
-add palette-specific fills to it.
+The header mark lives at `docs/overrides/.icons/ddi/logo.svg`: a DDI
+document's tree of items (a study holding its schemes, which hold questions
+and variables) inside an open circular arrow, the DDI *Lifecycle*. The tree is
+drawn with the dots and lines of [ddigraph](../sister-packages.en.md)'s mark, at the
+same stroke weight, so the two read as one family: ddi-l the document,
+ddigraph the graph. It is drawn entirely in `currentColor`, so it takes the
+header's foreground in light, dark and high-contrast modes without a second
+asset. That only works because `theme.icon.logo` makes the theme inline it;
+set as `theme.logo` it would load as an `<img>`, where `currentColor` is black.
+Do not add palette-specific fills to it, and keep every stroke, round caps
+included, inside its 48 × 48 box.
 
 `favicon.svg` is a separate file rather than the same one reused. A browser tab
 renders at 16–32px against the browser's chrome, not the site's, so there is no
-inherited colour to take: it carries its own ground and drops the lifecycle arc,
-which turns to mud at that size.
+inherited colour to take: it carries its own ground, a tile in the brand blue,
+and drops the lifecycle arc, which turns to mud at that size. The tree stays,
+drawn heavier.
 
 ## Colours
 

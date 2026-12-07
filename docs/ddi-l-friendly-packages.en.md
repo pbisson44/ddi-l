@@ -10,6 +10,19 @@ Packages that are useful next to `ddi-l` when you read, validate or transform
 DDI Lifecycle (DDI-L) content. Apart from the dependencies `ddi-l` already
 installs, none of them is required.
 
+## Sister packages: ddigraph and ddi2sdmx
+
+- **`ddigraph`**: a sister package of `ddi-l`, by the same author. It turns
+  DDI Codebook, Lifecycle and DDI-CDI files into a knowledge graph, in Neo4j,
+  RDF, SQL tables, NetworkX or pandas. `ddi-l` writes and checks the file;
+  ddigraph loads it.
+- **`ddi2sdmx`**: the other sister package. It turns DDI Lifecycle and DDI
+  Codebook files into SDMX structures (codelists, concepts, a data structure
+  definition and a dataflow) that a registry loads, with PROV-O provenance.
+  `ddi-l` writes and checks the file; ddi2sdmx converts it.
+
+See [ddi-l, ddigraph and ddi2sdmx](sister-packages.en.md).
+
 ## XML parsing and validation
 
 - **`xmlschema`**: validates documents against the bundled DDI schemas. It is a

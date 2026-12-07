@@ -10,6 +10,20 @@ Des paquets utiles à côté de `ddi-l` pour lire, valider ou transformer du
 contenu DDI Lifecycle (DDI-L). À part les dépendances que `ddi-l` installe
 déjà, aucun n'est requis.
 
+## Paquets frères : ddigraph et ddi2sdmx
+
+- **`ddigraph`** : un paquet frère de `ddi-l`, du même auteur. Il fait des
+  fichiers DDI Codebook, Lifecycle et DDI-CDI un graphe de connaissances,
+  dans Neo4j, en RDF, dans des tables SQL, avec NetworkX ou pandas. `ddi-l`
+  écrit et vérifie le fichier ; ddigraph le charge.
+- **`ddi2sdmx`** : l'autre paquet frère. Il fait des fichiers DDI Lifecycle
+  et DDI Codebook des structures SDMX (listes de codes, concepts, définition
+  de structure de données et flux de données) qu'un registre charge, avec
+  une provenance PROV-O. `ddi-l` écrit et vérifie le fichier ; ddi2sdmx le
+  convertit.
+
+Voir [ddi-l, ddigraph et ddi2sdmx](sister-packages.fr.md).
+
 ## Analyse et validation XML
 
 - **`xmlschema`** : valide les documents par rapport aux schémas DDI fournis.

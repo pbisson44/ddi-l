@@ -78,6 +78,14 @@ bases. Vous découvrez `ddi-l` ? Commencez par le
     Lire, modifier et écrire des exports `FragmentInstance`, réécrits octet
     pour octet dans leur propre disposition.
 
+- :material-graph-outline:{ .lg } **[Utiliser ddi-l avec ddigraph et ddi2sdmx](../sister-packages.fr.md)**
+
+    ---
+
+    Passer une étude aux paquets frères : ddigraph, pour l'interroger comme
+    un graphe dans Neo4j, en RDF, en SQL ou avec NetworkX, et ddi2sdmx, pour
+    en faire du SDMX.
+
 - :material-code-tags:{ .lg } **[Passer du XML aux objets](../tutorials/xml-to-objects.fr.md)**
 
     ---

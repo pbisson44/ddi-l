@@ -8,7 +8,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/pbisson44/ddi-l/blob/main/LICENSE)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/pbisson44/ddi-l/ci.yml?branch=main&label=CI&logo=github)](https://github.com/pbisson44/ddi-l/actions/workflows/ci.yml)
-[![Docs](https://img.shields.io/github/actions/workflow/status/pbisson44/ddi-l/deploy-docs.yml?label=docs&logo=readthedocs&logoColor=white)](https://pbisson44.github.io/ddi-l/)
+[![Docs](https://img.shields.io/badge/docs-EN%20%7C%20FR-blue?logo=readthedocs&logoColor=white)](https://pbisson44.github.io/ddi-l/)
+[![Publish](https://img.shields.io/github/actions/workflow/status/pbisson44/ddi-l/publish.yml?branch=main&label=publish&logo=pypi&logoColor=white)](https://github.com/pbisson44/ddi-l/actions/workflows/publish.yml)
 [![Coverage](https://img.shields.io/badge/coverage-%E2%89%A593%25%20lines%2Bbranches%20%28CI%20gate%29-brightgreen.svg)](https://github.com/pbisson44/ddi-l/blob/main/pyproject.toml)
 
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
@@ -24,6 +25,13 @@ documents in DDI 3.3.
 **[Documentation](https://pbisson44.github.io/ddi-l/)**: guides, a models
 reference, CLI recipes and a 17-module training curriculum, in English and
 French.
+
+**Sister packages:** [ddigraph](https://github.com/pbisson44/ddigraph) turns
+DDI metadata into a knowledge graph (Neo4j, RDF, SQL, NetworkX, pandas), and
+[ddi2sdmx](https://github.com/pbisson44/ddi2sdmx) turns it into SDMX
+structures for a registry. `ddi-l` writes and checks the DDI file, and the
+other two take it from there; see
+[ddi-l, ddigraph and ddi2sdmx](https://pbisson44.github.io/ddi-l/latest/sister-packages/).
 
 ## Installation
 

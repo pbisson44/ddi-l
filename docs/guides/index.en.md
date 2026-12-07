@@ -77,6 +77,13 @@ function? See the [reference](../reference/index.en.md).
     Read, edit and write `FragmentInstance` exports, written back byte for
     byte in their own layout.
 
+- :material-graph-outline:{ .lg } **[Use ddi-l with ddigraph and ddi2sdmx](../sister-packages.en.md)**
+
+    ---
+
+    Hand a study to the sister packages: ddigraph, to query it as a graph
+    in Neo4j, RDF, SQL or NetworkX, and ddi2sdmx, to turn it into SDMX.
+
 - :material-code-tags:{ .lg } **[Move between XML and objects](../tutorials/xml-to-objects.en.md)**
 
     ---

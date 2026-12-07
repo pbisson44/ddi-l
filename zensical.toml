@@ -92,6 +92,7 @@ nav = [
       { "Spreadsheet templates" = "spreadsheet-templates.md" },
       { "Work with other tools" = "interoperability.md" },
       { "Work with Colectica exports" = "colectica.md" },
+      { "Use ddi-l with ddigraph and ddi2sdmx" = "sister-packages.md" },
       { "Move between XML and objects" = "tutorials/xml-to-objects.md" },
       { "Reuse fragments" = "tutorials/fragment-reuse-lab.md" },
     ] },
