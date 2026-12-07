@@ -153,18 +153,26 @@
     stylesheet sets `fill: currentColor` on the <svg>, which would otherwise
     fill every outline.
 
-    The motif is the package: stacked records (a dataset) wrapped by an open
-    circular arrow (the DDI *Lifecycle*).
+    The motif is the package: a DDI document's tree of items (a study holding
+    its schemes, which hold their questions and variables) inside an open
+    circular arrow, the DDI *Lifecycle*. The tree is drawn in ddigraph's dots
+    and lines, at its stroke weight, so the two marks read as one family:
+    ddi-l the document, ddigraph the graph. Everything, round caps included,
+    stays inside the 48 x 48 box, so nothing is clipped.
   -->
-  <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+  <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"
      stroke-linejoin="round">
-    <!-- Lifecycle arc, open at the top right for the arrowhead. -->
-    <path d="M38.5 14.2A18 18 0 1 1 24 6" />
-    <path d="M24 6l-5.6-3.8M24 6l-5.6 4.2" />
-    <!-- Stacked records. -->
-    <ellipse cx="24" cy="18.4" rx="9.2" ry="3.4" />
-    <path d="M14.8 18.4v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4v-5.6" />
-    <path d="M14.8 24v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4V24" />
+    <!-- Lifecycle arc, open at the top right; the arrowhead points into the gap. -->
+    <path d="M35.71 11.49A17.5 17.5 0 1 1 23.39 7.01" />
+    <path d="M18.24 2.94L23.39 7.01L18.54 11.43" />
+    <!-- The tree's trunk and its two branches. -->
+    <path d="M19.5 17v16M19.5 25h10M19.5 33h10" />
+  </g>
+  <!-- The tree's nodes: the root item, larger, and two items it holds. -->
+  <g fill="currentColor">
+    <circle cx="19.5" cy="16.5" r="4" />
+    <circle cx="30" cy="25" r="3.4" />
+    <circle cx="30" cy="33" r="3.4" />
   </g>
 </svg>
 
@@ -515,18 +523,26 @@
     stylesheet sets `fill: currentColor` on the <svg>, which would otherwise
     fill every outline.
 
-    The motif is the package: stacked records (a dataset) wrapped by an open
-    circular arrow (the DDI *Lifecycle*).
+    The motif is the package: a DDI document's tree of items (a study holding
+    its schemes, which hold their questions and variables) inside an open
+    circular arrow, the DDI *Lifecycle*. The tree is drawn in ddigraph's dots
+    and lines, at its stroke weight, so the two marks read as one family:
+    ddi-l the document, ddigraph the graph. Everything, round caps included,
+    stays inside the 48 x 48 box, so nothing is clipped.
   -->
-  <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+  <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"
      stroke-linejoin="round">
-    <!-- Lifecycle arc, open at the top right for the arrowhead. -->
-    <path d="M38.5 14.2A18 18 0 1 1 24 6" />
-    <path d="M24 6l-5.6-3.8M24 6l-5.6 4.2" />
-    <!-- Stacked records. -->
-    <ellipse cx="24" cy="18.4" rx="9.2" ry="3.4" />
-    <path d="M14.8 18.4v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4v-5.6" />
-    <path d="M14.8 24v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4V24" />
+    <!-- Lifecycle arc, open at the top right; the arrowhead points into the gap. -->
+    <path d="M35.71 11.49A17.5 17.5 0 1 1 23.39 7.01" />
+    <path d="M18.24 2.94L23.39 7.01L18.54 11.43" />
+    <!-- The tree's trunk and its two branches. -->
+    <path d="M19.5 17v16M19.5 25h10M19.5 33h10" />
+  </g>
+  <!-- The tree's nodes: the root item, larger, and two items it holds. -->
+  <g fill="currentColor">
+    <circle cx="19.5" cy="16.5" r="4" />
+    <circle cx="30" cy="25" r="3.4" />
+    <circle cx="30" cy="33" r="3.4" />
   </g>
 </svg>
 
@@ -2014,6 +2030,8 @@
       
         
       
+        
+      
     
     
     
@@ -2154,6 +2172,33 @@
     
   
   Travailler avec les exports Colectica
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sister-packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Utiliser ddi-l avec ddigraph et ddi2sdmx
 
     
   </span>
@@ -3298,6 +3343,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#a-la-main" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        À la main
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3715,6 +3771,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         À chaque version
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-la-main" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        À la main
       </span>
     </span>
   </a>
@@ -4363,12 +4430,16 @@ de la <a href="https://docs.pypi.org/trusted-publishers/">publication de confian
 <ol>
 <li>Sur <a href="https://pypi.org/manage/account/publishing/">PyPI</a> et
    <a href="https://test.pypi.org/manage/account/publishing/">TestPyPI</a>, ajoutez un
-   éditeur de confiance en attente pour chacun des projets <code>ddi-l</code> et
-   <code>ddi-l-native</code> : propriétaire <code>pbisson44</code>, dépôt <code>ddi</code>, workflow
-   <code>publish.yml</code>, environnement <code>pypi</code> (TestPyPI : <code>testpypi</code>).</li>
+   éditeur de confiance pour chacun des projets <code>ddi-l</code> et <code>ddi-l-native</code> :
+   propriétaire <code>pbisson44</code>, dépôt <code>ddi-l</code>, workflow <code>publish.yml</code>,
+   environnement <code>pypi</code> (TestPyPI : <code>testpypi</code>).</li>
 <li>Dans les paramètres du dépôt GitHub, créez les environnements <code>pypi</code> et
-   <code>testpypi</code>. Protégez <code>pypi</code> par des relecteurs obligatoires.</li>
+   <code>testpypi</code>. Si <code>pypi</code> exige un relecteur, chaque version, l'automatique
+   comprise, attend cette approbation avant de téléverser, d'étiqueter et de
+   créer la Release.</li>
 </ol>
+<p>Seul <code>pbisson44/ddi-l</code> publie. Dans une copie du dépôt, comme un fork ou le
+dépôt de travail <code>pbisson44/ddi</code>, une poussée sur <code>main</code> ne publie rien.</p>
 <h3 id="a-chaque-version">À chaque version<a class="headerlink" href="#a-chaque-version" title="Permanent link">&para;</a></h3>
 <ol>
 <li>
@@ -4388,24 +4459,50 @@ et le workflow de publication refusent une version où elles diffèrent,
 et <code>tests/test_set_version.py</code> échoue quand un autre fichier se met à
 indiquer la version.
 2. Dans <code>docs/release-notes.en.md</code> et <code>docs/release-notes.fr.md</code>, remplacez à
-   la main le titre <code>## X.Y.Z (unreleased)</code> (<code>(non publiée)</code>) par <code>## X.Y.Z</code>.
-   Les notes de version sont un historique, le script n'y touche pas.
+   la main le titre <code>## X.Y.Z (unreleased)</code> (<code>(non publiée)</code>) par <code>## X.Y.Z</code>,
+   dans la même demande de fusion. Les notes de version sont un historique,
+   le script n'y touche pas. <code>tests/test_release_notes.py</code> fait échouer la
+   demande de fusion tant que la version n'a pas de titre <code>## X.Y.Z</code> dans
+   l'une des deux langues : la section anglaise devient les notes de la
+   GitHub Release.
 3. Lancez les contrôles locaux : <code>uv run make release-check</code> et la suite de
    tests complète.
-4. Essai à blanc : déclenchez <strong>Publish to PyPI</strong> depuis l'onglet Actions avec
-   la cible <code>testpypi</code>, puis installez depuis TestPyPI dans un environnement
+4. Si vous le souhaitez, un essai à blanc : déclenchez <strong>Publish to PyPI</strong>
+   depuis l'onglet Actions, sur la branche de la demande de fusion, avec la
+   cible <code>testpypi</code>, puis installez depuis TestPyPI dans un environnement
    propre :</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>pip<span class="w"> </span>install<span class="w"> </span>--index-url<span class="w"> </span>https://test.pypi.org/simple/<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">    </span>--extra-index-url<span class="w"> </span>https://pypi.org/simple/<span class="w"> </span>ddi-l
 </span></code></pre></div>
 </li>
 <li>
-<p>Publiez une GitHub Release avec l'étiquette <code>vX.Y.Z</code>. Le workflow construit
-   les distributions, vérifie que l'étiquette correspond à la version du
-   paquet et publie sur PyPI ; le workflow de documentation publie la
-   documentation versionnée.</p>
+<p>Fusionnez la demande. Sur <code>main</code>, <code>publish.yml</code> constate que la version
+   n'a pas encore d'étiquette <code>vX.Y.Z</code>, et :</p>
+<ol>
+<li>lance toute la suite de CI (<code>ci.yml</code>) sur le commit fusionné ;</li>
+<li>construit ddi-l, les roues de ddi-l-native et les deux sdists, et les
+   téléverse sur PyPI ;</li>
+<li>étiquette le commit <code>vX.Y.Z</code> et crée la GitHub Release, avec la
+   section de la version dans les notes anglaises (leurs liens pointés
+   vers le site publié, et un lien vers les notes françaises) ;</li>
+<li>publie la documentation (<code>deploy-docs.yml</code>).</li>
+</ol>
+<p>Une poussée sur <code>main</code> qui ne change pas la version ne publie rien.</p>
 </li>
 </ol>
+<h3 id="a-la-main">À la main<a class="headerlink" href="#a-la-main" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Une GitHub Release publiée à la main</strong> publie toujours : son étiquette
+  doit être <code>vX.Y.Z</code> (ou <code>X.Y.Z</code>) pour la version du paquet. Le workflow
+  lance la suite, téléverse et publie la documentation ; il ne crée pas de
+  Release.</li>
+<li><strong>Publish to PyPI avec la cible <code>pypi</code></strong>, depuis l'onglet Actions, relance
+  un téléversement. Un fichier déjà sur PyPI est sauté : relancer est sans
+  risque.</li>
+<li><strong>Deploy documentation</strong>, depuis l'onglet Actions, republie la
+  documentation depuis la branche où il tourne, pour corriger une page entre
+  deux versions.</li>
+</ul>
 <h2 id="soumettre-des-modifications">Soumettre des modifications<a class="headerlink" href="#soumettre-des-modifications" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Forkez le dépôt et créez une branche.</li>

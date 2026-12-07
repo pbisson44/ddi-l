@@ -153,18 +153,26 @@
     stylesheet sets `fill: currentColor` on the <svg>, which would otherwise
     fill every outline.
 
-    The motif is the package: stacked records (a dataset) wrapped by an open
-    circular arrow (the DDI *Lifecycle*).
+    The motif is the package: a DDI document's tree of items (a study holding
+    its schemes, which hold their questions and variables) inside an open
+    circular arrow, the DDI *Lifecycle*. The tree is drawn in ddigraph's dots
+    and lines, at its stroke weight, so the two marks read as one family:
+    ddi-l the document, ddigraph the graph. Everything, round caps included,
+    stays inside the 48 x 48 box, so nothing is clipped.
   -->
-  <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+  <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"
      stroke-linejoin="round">
-    <!-- Lifecycle arc, open at the top right for the arrowhead. -->
-    <path d="M38.5 14.2A18 18 0 1 1 24 6" />
-    <path d="M24 6l-5.6-3.8M24 6l-5.6 4.2" />
-    <!-- Stacked records. -->
-    <ellipse cx="24" cy="18.4" rx="9.2" ry="3.4" />
-    <path d="M14.8 18.4v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4v-5.6" />
-    <path d="M14.8 24v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4V24" />
+    <!-- Lifecycle arc, open at the top right; the arrowhead points into the gap. -->
+    <path d="M35.71 11.49A17.5 17.5 0 1 1 23.39 7.01" />
+    <path d="M18.24 2.94L23.39 7.01L18.54 11.43" />
+    <!-- The tree's trunk and its two branches. -->
+    <path d="M19.5 17v16M19.5 25h10M19.5 33h10" />
+  </g>
+  <!-- The tree's nodes: the root item, larger, and two items it holds. -->
+  <g fill="currentColor">
+    <circle cx="19.5" cy="16.5" r="4" />
+    <circle cx="30" cy="25" r="3.4" />
+    <circle cx="30" cy="33" r="3.4" />
   </g>
 </svg>
 
@@ -515,18 +523,26 @@
     stylesheet sets `fill: currentColor` on the <svg>, which would otherwise
     fill every outline.
 
-    The motif is the package: stacked records (a dataset) wrapped by an open
-    circular arrow (the DDI *Lifecycle*).
+    The motif is the package: a DDI document's tree of items (a study holding
+    its schemes, which hold their questions and variables) inside an open
+    circular arrow, the DDI *Lifecycle*. The tree is drawn in ddigraph's dots
+    and lines, at its stroke weight, so the two marks read as one family:
+    ddi-l the document, ddigraph the graph. Everything, round caps included,
+    stays inside the 48 x 48 box, so nothing is clipped.
   -->
-  <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+  <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"
      stroke-linejoin="round">
-    <!-- Lifecycle arc, open at the top right for the arrowhead. -->
-    <path d="M38.5 14.2A18 18 0 1 1 24 6" />
-    <path d="M24 6l-5.6-3.8M24 6l-5.6 4.2" />
-    <!-- Stacked records. -->
-    <ellipse cx="24" cy="18.4" rx="9.2" ry="3.4" />
-    <path d="M14.8 18.4v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4v-5.6" />
-    <path d="M14.8 24v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4V24" />
+    <!-- Lifecycle arc, open at the top right; the arrowhead points into the gap. -->
+    <path d="M35.71 11.49A17.5 17.5 0 1 1 23.39 7.01" />
+    <path d="M18.24 2.94L23.39 7.01L18.54 11.43" />
+    <!-- The tree's trunk and its two branches. -->
+    <path d="M19.5 17v16M19.5 25h10M19.5 33h10" />
+  </g>
+  <!-- The tree's nodes: the root item, larger, and two items it holds. -->
+  <g fill="currentColor">
+    <circle cx="19.5" cy="16.5" r="4" />
+    <circle cx="30" cy="25" r="3.4" />
+    <circle cx="30" cy="33" r="3.4" />
   </g>
 </svg>
 
@@ -2022,6 +2038,8 @@
       
         
       
+        
+      
     
     
     
@@ -2165,6 +2183,33 @@
     
   
   Travailler avec les exports Colectica
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sister-packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Utiliser ddi-l avec ddigraph et ddi2sdmx
 
     
   </span>
@@ -3153,6 +3198,13 @@ JSON, R, des fichiers DDI-Codebook et des outils DDI 3.2.</p>
 <hr />
 <p>Lire, modifier et écrire des exports <code>FragmentInstance</code>, réécrits octet
 pour octet dans leur propre disposition.</p>
+</li>
+<li>
+<p><span aria-hidden="true" class="twemoji lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.5 17c-.14 0-.26 0-.39.04L17.5 13.8c.45-.45.75-1.09.75-1.8a2.5 2.5 0 0 0-2.5-2.5c-.14 0-.25 0-.4.04L13.74 6.3c.47-.46.76-1.09.76-1.8a2.5 2.5 0 0 0-5 0c0 .7.29 1.34.76 1.79L8.65 9.54c-.15-.04-.26-.04-.4-.04a2.5 2.5 0 0 0-2.5 2.5c0 .71.29 1.34.75 1.79l-1.61 3.25C4.76 17 4.64 17 4.5 17a2.5 2.5 0 0 0 0 5A2.5 2.5 0 0 0 7 19.5c0-.7-.29-1.34-.76-1.79l1.62-3.25c.14.04.26.04.39.04s.25 0 .38-.04l1.63 3.25c-.47.45-.76 1.09-.76 1.79a2.5 2.5 0 0 0 5 0A2.5 2.5 0 0 0 12 17c-.13 0-.26 0-.39.04L10 13.8c.45-.45.75-1.09.75-1.8 0-.7-.29-1.33-.75-1.79l1.61-3.25c.13.04.26.04.39.04s.26 0 .39-.04L14 10.21a2.5 2.5 0 0 0 1.75 4.29c.13 0 .25 0 .38-.04l1.63 3.25c-.47.45-.76 1.09-.76 1.79a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0-2.5-2.5m-15 3.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1m8.5-1c0 .55-.45 1-1 1s-1-.45-1-1 .45-1 1-1 1 .45 1 1M7.25 12c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1M11 4.5c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1m3.75 7.5c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1m4.75 8.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1"/></svg></span> <strong><a href="../sister-packages/">Utiliser ddi-l avec ddigraph et ddi2sdmx</a></strong></p>
+<hr />
+<p>Passer une étude aux paquets frères : ddigraph, pour l'interroger comme
+un graphe dans Neo4j, en RDF, en SQL ou avec NetworkX, et ddi2sdmx, pour
+en faire du SDMX.</p>
 </li>
 <li>
 <p><span aria-hidden="true" class="twemoji lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.6 16.6 4.6-4.6-4.6-4.6L16 6l6 6-6 6zm-5.2 0L4.8 12l4.6-4.6L8 6l-6 6 6 6z"/></svg></span> <strong><a href="../tutorials/xml-to-objects/">Passer du XML aux objets</a></strong></p>

@@ -153,18 +153,26 @@
     stylesheet sets `fill: currentColor` on the <svg>, which would otherwise
     fill every outline.
 
-    The motif is the package: stacked records (a dataset) wrapped by an open
-    circular arrow (the DDI *Lifecycle*).
+    The motif is the package: a DDI document's tree of items (a study holding
+    its schemes, which hold their questions and variables) inside an open
+    circular arrow, the DDI *Lifecycle*. The tree is drawn in ddigraph's dots
+    and lines, at its stroke weight, so the two marks read as one family:
+    ddi-l the document, ddigraph the graph. Everything, round caps included,
+    stays inside the 48 x 48 box, so nothing is clipped.
   -->
-  <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+  <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"
      stroke-linejoin="round">
-    <!-- Lifecycle arc, open at the top right for the arrowhead. -->
-    <path d="M38.5 14.2A18 18 0 1 1 24 6" />
-    <path d="M24 6l-5.6-3.8M24 6l-5.6 4.2" />
-    <!-- Stacked records. -->
-    <ellipse cx="24" cy="18.4" rx="9.2" ry="3.4" />
-    <path d="M14.8 18.4v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4v-5.6" />
-    <path d="M14.8 24v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4V24" />
+    <!-- Lifecycle arc, open at the top right; the arrowhead points into the gap. -->
+    <path d="M35.71 11.49A17.5 17.5 0 1 1 23.39 7.01" />
+    <path d="M18.24 2.94L23.39 7.01L18.54 11.43" />
+    <!-- The tree's trunk and its two branches. -->
+    <path d="M19.5 17v16M19.5 25h10M19.5 33h10" />
+  </g>
+  <!-- The tree's nodes: the root item, larger, and two items it holds. -->
+  <g fill="currentColor">
+    <circle cx="19.5" cy="16.5" r="4" />
+    <circle cx="30" cy="25" r="3.4" />
+    <circle cx="30" cy="33" r="3.4" />
   </g>
 </svg>
 
@@ -515,18 +523,26 @@
     stylesheet sets `fill: currentColor` on the <svg>, which would otherwise
     fill every outline.
 
-    The motif is the package: stacked records (a dataset) wrapped by an open
-    circular arrow (the DDI *Lifecycle*).
+    The motif is the package: a DDI document's tree of items (a study holding
+    its schemes, which hold their questions and variables) inside an open
+    circular arrow, the DDI *Lifecycle*. The tree is drawn in ddigraph's dots
+    and lines, at its stroke weight, so the two marks read as one family:
+    ddi-l the document, ddigraph the graph. Everything, round caps included,
+    stays inside the 48 x 48 box, so nothing is clipped.
   -->
-  <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+  <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"
      stroke-linejoin="round">
-    <!-- Lifecycle arc, open at the top right for the arrowhead. -->
-    <path d="M38.5 14.2A18 18 0 1 1 24 6" />
-    <path d="M24 6l-5.6-3.8M24 6l-5.6 4.2" />
-    <!-- Stacked records. -->
-    <ellipse cx="24" cy="18.4" rx="9.2" ry="3.4" />
-    <path d="M14.8 18.4v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4v-5.6" />
-    <path d="M14.8 24v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4V24" />
+    <!-- Lifecycle arc, open at the top right; the arrowhead points into the gap. -->
+    <path d="M35.71 11.49A17.5 17.5 0 1 1 23.39 7.01" />
+    <path d="M18.24 2.94L23.39 7.01L18.54 11.43" />
+    <!-- The tree's trunk and its two branches. -->
+    <path d="M19.5 17v16M19.5 25h10M19.5 33h10" />
+  </g>
+  <!-- The tree's nodes: the root item, larger, and two items it holds. -->
+  <g fill="currentColor">
+    <circle cx="19.5" cy="16.5" r="4" />
+    <circle cx="30" cy="25" r="3.4" />
+    <circle cx="30" cy="33" r="3.4" />
   </g>
 </svg>
 
@@ -2014,6 +2030,8 @@
       
         
       
+        
+      
     
     
     
@@ -2154,6 +2172,33 @@
     
   
   Work with Colectica exports
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sister-packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use ddi-l with ddigraph and ddi2sdmx
 
     
   </span>
@@ -3298,6 +3343,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        By hand
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3715,6 +3771,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Each release
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        By hand
       </span>
     </span>
   </a>
@@ -4312,17 +4379,22 @@ currently activated.</p>
 <h2 id="releasing">Releasing<a class="headerlink" href="#releasing" title="Permanent link">&para;</a></h2>
 <p>Releases are published to PyPI by <code>.github/workflows/publish.yml</code> using
 <a href="https://docs.pypi.org/trusted-publishers/">trusted publishing</a> (OIDC, no API
-token), with PEP 740 attestations.</p>
+token), with PEP 740 attestations. A version bump merged to <code>main</code> releases by
+itself: nobody publishes a GitHub Release by hand.</p>
 <h3 id="one-time-setup">One-time setup<a class="headerlink" href="#one-time-setup" title="Permanent link">&para;</a></h3>
 <ol>
 <li>On <a href="https://pypi.org/manage/account/publishing/">PyPI</a> and
-   <a href="https://test.pypi.org/manage/account/publishing/">TestPyPI</a>, add a pending
+   <a href="https://test.pypi.org/manage/account/publishing/">TestPyPI</a>, add a
    trusted publisher for each of the projects <code>ddi-l</code> and <code>ddi-l-native</code>:
-   owner <code>pbisson44</code>, repository <code>ddi</code>, workflow <code>publish.yml</code>, environment
+   owner <code>pbisson44</code>, repository <code>ddi-l</code>, workflow <code>publish.yml</code>, environment
    <code>pypi</code> (TestPyPI: <code>testpypi</code>).</li>
 <li>In the GitHub repository settings, create the <code>pypi</code> and <code>testpypi</code>
-   environments. Protect <code>pypi</code> with required reviewers.</li>
+   environments. If <code>pypi</code> requires a reviewer, every release, the automatic
+   one included, waits for that approval before it uploads, tags and creates
+   the Release.</li>
 </ol>
+<p>Only <code>pbisson44/ddi-l</code> releases. In a copy of the repository, such as a fork
+or the <code>pbisson44/ddi</code> working repository, a push to <code>main</code> publishes nothing.</p>
 <h3 id="each-release">Each release<a class="headerlink" href="#each-release" title="Permanent link">&para;</a></h3>
 <ol>
 <li>
@@ -4342,21 +4414,44 @@ refuse a release where the versions differ, and
 <code>tests/test_set_version.py</code> fails when another file starts stating the
 version.
 2. In <code>docs/release-notes.en.md</code> and <code>docs/release-notes.fr.md</code>, change the
-   heading <code>## X.Y.Z (unreleased)</code> (<code>(non publiée)</code>) to <code>## X.Y.Z</code> by hand.
-   The release notes are history, so the script leaves them alone.
+   heading <code>## X.Y.Z (unreleased)</code> (<code>(non publiée)</code>) to <code>## X.Y.Z</code> by hand,
+   in the same pull request. The release notes are history, so the script
+   leaves them alone. <code>tests/test_release_notes.py</code> fails the pull request
+   while the version has no <code>## X.Y.Z</code> heading in either language: the
+   English section becomes the GitHub Release's notes.
 3. Run the local gate: <code>uv run make release-check</code> and the full test suite.
-4. Dry run: trigger <strong>Publish to PyPI</strong> from the Actions tab with target
-   <code>testpypi</code>, then install from TestPyPI in a clean environment:</p>
+4. Optionally, a dry run: trigger <strong>Publish to PyPI</strong> from the Actions tab,
+   on the pull request's branch, with target <code>testpypi</code>, then install from
+   TestPyPI in a clean environment:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>pip<span class="w"> </span>install<span class="w"> </span>--index-url<span class="w"> </span>https://test.pypi.org/simple/<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">    </span>--extra-index-url<span class="w"> </span>https://pypi.org/simple/<span class="w"> </span>ddi-l
 </span></code></pre></div>
 </li>
 <li>
-<p>Publish a GitHub Release with tag <code>vX.Y.Z</code>. The workflow builds, checks
-   that the tag matches the packaged version, and uploads to PyPI; the docs
-   workflow publishes the versioned documentation.</p>
+<p>Merge the pull request. On <code>main</code>, <code>publish.yml</code> sees that the version
+   has no <code>vX.Y.Z</code> tag yet, and:</p>
+<ol>
+<li>runs the whole CI suite (<code>ci.yml</code>) on the merged commit;</li>
+<li>builds ddi-l, the ddi-l-native wheels and both sdists, and uploads
+   them to PyPI;</li>
+<li>tags the commit <code>vX.Y.Z</code> and creates the GitHub Release, with the
+   version's section of the English release notes (its links pointed at
+   the published site, and a link to the French notes);</li>
+<li>publishes the documentation (<code>deploy-docs.yml</code>).</li>
+</ol>
+<p>A push to <code>main</code> that leaves the version alone publishes nothing.</p>
 </li>
 </ol>
+<h3 id="by-hand">By hand<a class="headerlink" href="#by-hand" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>A GitHub Release published by hand</strong> still releases: its tag must be
+  <code>vX.Y.Z</code> (or <code>X.Y.Z</code>) for the packaged version. The workflow runs the suite,
+  uploads and publishes the documentation; it does not create a Release.</li>
+<li><strong>Publish to PyPI with target <code>pypi</code></strong>, from the Actions tab, retries an
+  upload. A file already on PyPI is skipped, so a re-run is safe.</li>
+<li><strong>Deploy documentation</strong>, from the Actions tab, republishes the docs from
+  the branch it runs on, to fix a page between releases.</li>
+</ul>
 <h2 id="submitting-changes">Submitting changes<a class="headerlink" href="#submitting-changes" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Fork the repository and create a feature branch.</li>

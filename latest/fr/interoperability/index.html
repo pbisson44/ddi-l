@@ -153,18 +153,26 @@
     stylesheet sets `fill: currentColor` on the <svg>, which would otherwise
     fill every outline.
 
-    The motif is the package: stacked records (a dataset) wrapped by an open
-    circular arrow (the DDI *Lifecycle*).
+    The motif is the package: a DDI document's tree of items (a study holding
+    its schemes, which hold their questions and variables) inside an open
+    circular arrow, the DDI *Lifecycle*. The tree is drawn in ddigraph's dots
+    and lines, at its stroke weight, so the two marks read as one family:
+    ddi-l the document, ddigraph the graph. Everything, round caps included,
+    stays inside the 48 x 48 box, so nothing is clipped.
   -->
-  <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+  <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"
      stroke-linejoin="round">
-    <!-- Lifecycle arc, open at the top right for the arrowhead. -->
-    <path d="M38.5 14.2A18 18 0 1 1 24 6" />
-    <path d="M24 6l-5.6-3.8M24 6l-5.6 4.2" />
-    <!-- Stacked records. -->
-    <ellipse cx="24" cy="18.4" rx="9.2" ry="3.4" />
-    <path d="M14.8 18.4v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4v-5.6" />
-    <path d="M14.8 24v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4V24" />
+    <!-- Lifecycle arc, open at the top right; the arrowhead points into the gap. -->
+    <path d="M35.71 11.49A17.5 17.5 0 1 1 23.39 7.01" />
+    <path d="M18.24 2.94L23.39 7.01L18.54 11.43" />
+    <!-- The tree's trunk and its two branches. -->
+    <path d="M19.5 17v16M19.5 25h10M19.5 33h10" />
+  </g>
+  <!-- The tree's nodes: the root item, larger, and two items it holds. -->
+  <g fill="currentColor">
+    <circle cx="19.5" cy="16.5" r="4" />
+    <circle cx="30" cy="25" r="3.4" />
+    <circle cx="30" cy="33" r="3.4" />
   </g>
 </svg>
 
@@ -515,18 +523,26 @@
     stylesheet sets `fill: currentColor` on the <svg>, which would otherwise
     fill every outline.
 
-    The motif is the package: stacked records (a dataset) wrapped by an open
-    circular arrow (the DDI *Lifecycle*).
+    The motif is the package: a DDI document's tree of items (a study holding
+    its schemes, which hold their questions and variables) inside an open
+    circular arrow, the DDI *Lifecycle*. The tree is drawn in ddigraph's dots
+    and lines, at its stroke weight, so the two marks read as one family:
+    ddi-l the document, ddigraph the graph. Everything, round caps included,
+    stays inside the 48 x 48 box, so nothing is clipped.
   -->
-  <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+  <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"
      stroke-linejoin="round">
-    <!-- Lifecycle arc, open at the top right for the arrowhead. -->
-    <path d="M38.5 14.2A18 18 0 1 1 24 6" />
-    <path d="M24 6l-5.6-3.8M24 6l-5.6 4.2" />
-    <!-- Stacked records. -->
-    <ellipse cx="24" cy="18.4" rx="9.2" ry="3.4" />
-    <path d="M14.8 18.4v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4v-5.6" />
-    <path d="M14.8 24v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4V24" />
+    <!-- Lifecycle arc, open at the top right; the arrowhead points into the gap. -->
+    <path d="M35.71 11.49A17.5 17.5 0 1 1 23.39 7.01" />
+    <path d="M18.24 2.94L23.39 7.01L18.54 11.43" />
+    <!-- The tree's trunk and its two branches. -->
+    <path d="M19.5 17v16M19.5 25h10M19.5 33h10" />
+  </g>
+  <!-- The tree's nodes: the root item, larger, and two items it holds. -->
+  <g fill="currentColor">
+    <circle cx="19.5" cy="16.5" r="4" />
+    <circle cx="30" cy="25" r="3.4" />
+    <circle cx="30" cy="33" r="3.4" />
   </g>
 </svg>
 
@@ -2024,6 +2040,8 @@
       
         
       
+        
+      
     
     
     
@@ -2301,6 +2319,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bases-de-donnees-orientees-graphe-et-graphes-de-connaissances" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bases de données orientées graphe et graphes de connaissances
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sdmx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SDMX
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#colectica" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2357,6 +2397,33 @@
     
   
   Travailler avec les exports Colectica
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sister-packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Utiliser ddi-l avec ddigraph et ddi2sdmx
 
     
   </span>
@@ -3321,6 +3388,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bases-de-donnees-orientees-graphe-et-graphes-de-connaissances" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bases de données orientées graphe et graphes de connaissances
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sdmx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SDMX
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#colectica" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3412,6 +3501,8 @@
   
     
     
+      
+        
       
         
       
@@ -3531,6 +3622,12 @@ utilise une petite enquête fictive sur les animaux de compagnie.</p>
 <td>non</td>
 <td>non</td>
 <td>le convertir, <a href="#fichiers-ddi-codebook">comme montré plus bas</a></td>
+</tr>
+<tr>
+<td>SDMX</td>
+<td>non</td>
+<td>non</td>
+<td>l'écrire depuis le DDI avec ddi2sdmx, <a href="#sdmx">comme montré plus bas</a></td>
 </tr>
 </tbody>
 </table>
@@ -3750,6 +3847,22 @@ Avant de confier un questionnaire à un tel outil, vérifiez-le avec <code>ddi-l
 spécification (voir
 <a href="../spec-conformance/">Vérifier un questionnaire par rapport à une spécification</a>).
 Vérifiez d'abord quelle version du DDI l'outil attend.</p>
+<h2 id="bases-de-donnees-orientees-graphe-et-graphes-de-connaissances">Bases de données orientées graphe et graphes de connaissances<a class="headerlink" href="#bases-de-donnees-orientees-graphe-et-graphes-de-connaissances" title="Permanent link">&para;</a></h2>
+<p>Pour interroger des métadonnées DDI comme un graphe, d'un fichier et d'une
+étude à l'autre, utilisez <a href="https://pbisson44.github.io/ddigraph/fr/">ddigraph</a>,
+le paquet frère de <code>ddi-l</code>. Il charge le DDI dans Neo4j, en RDF, dans des
+tables SQL, avec NetworkX ou pandas. Il lit DDI Lifecycle sous forme de
+<code>FragmentInstance</code>, que <code>ddi to-fragment</code> écrit à partir de tout fichier
+DDI 3.3. Voir <a href="../sister-packages/">ddi-l, ddigraph et ddi2sdmx</a>.</p>
+<h2 id="sdmx">SDMX<a class="headerlink" href="#sdmx" title="Permanent link">&para;</a></h2>
+<p><code>ddi-l</code> n'écrit pas de SDMX. Son autre paquet frère,
+<a href="https://pbisson44.github.io/ddi2sdmx/fr/">ddi2sdmx</a>, fait des fichiers DDI
+Lifecycle qu'écrit <code>ddi-l</code>, sous l'une ou l'autre forme, les listes de
+codes, les concepts, la définition de structure de données et le flux de
+données qu'un registre SDMX charge. Sa provenance PROV-O nomme l'élément
+DDI derrière chacun. Il convertit les variables d'un fichier de données :
+l'étude doit donc décrire ce fichier dans une <code>PhysicalInstance</code>. Voir
+<a href="../sister-packages/#passer-une-etude-a-ddi2sdmx">Passer une étude à ddi2sdmx</a>.</p>
 <h2 id="colectica">Colectica<a class="headerlink" href="#colectica" title="Permanent link">&para;</a></h2>
 <p>Les outils de Colectica sont commerciaux. <code>ddi-l</code> lit et écrit les fichiers
 <code>FragmentInstance</code> qu'exporte Colectica Designer ; voir
@@ -3763,7 +3876,8 @@ Codebook, Lifecycle 3.x, ou le plus récent Cross-Domain Integration
 (DDI-CDI), que <code>ddi-l</code> ne lit pas. Le
 <a href="../curriculum/module-21-ddi-cdi/">Module 21</a> du cours écrit une
 description DDI-CDI des données d'une étude avec la bibliothèque standard
-de Python.</p>
+de Python, et <a href="../sister-packages/">ddigraph</a> charge les fichiers DDI-CDI dans un
+graphe.</p>
 <h2 id="avant-dechanger-un-fichier">Avant d'échanger un fichier<a class="headerlink" href="#avant-dechanger-un-fichier" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Validez-le et analysez-le.</strong> <code>ddi validate</code> et <code>ddi lint</code> trouvent la

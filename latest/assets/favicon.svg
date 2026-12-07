@@ -5,17 +5,21 @@
     A browser tab renders this at 16-32px against the browser's own chrome, not
     the site's, so unlike logo.svg it cannot use `currentColor` -- there is no
     inherited colour to take, and an unresolved `currentColor` falls back to
-    black, which disappears in a dark tab strip. The rounded tile gives the mark
-    its own ground in both light and dark browser themes.
+    black, which disappears in a dark tab strip. The rounded tile, in the
+    brand blue of palette.css (white on it is 6.7:1), gives the mark its own
+    ground in both light and dark browser themes.
 
     It is also a simplified draw: the lifecycle arc of the full logo turns to
-    mud below about 24px, so only the stacked records survive.
+    mud below about 24px, so only the tree of items survives, drawn heavier.
   -->
-  <rect width="48" height="48" rx="10" fill="#1a237e" />
-  <g stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"
-     stroke-linejoin="round" fill="none">
-    <ellipse cx="24" cy="16.5" rx="10" ry="3.8" />
-    <path d="M14 16.5v7c0 2.1 4.5 3.8 10 3.8s10-1.7 10-3.8v-7" />
-    <path d="M14 23.5v7c0 2.1 4.5 3.8 10 3.8s10-1.7 10-3.8v-7" />
+  <rect width="48" height="48" rx="11" fill="#1d4ed8" />
+  <g fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"
+     stroke-linejoin="round">
+    <path d="M17 14v20M17 24h12M17 34h12" />
+  </g>
+  <g fill="#ffffff">
+    <circle cx="17" cy="13" r="5" />
+    <circle cx="31" cy="24" r="4.2" />
+    <circle cx="31" cy="34" r="4.2" />
   </g>
 </svg>

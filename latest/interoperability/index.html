@@ -153,18 +153,26 @@
     stylesheet sets `fill: currentColor` on the <svg>, which would otherwise
     fill every outline.
 
-    The motif is the package: stacked records (a dataset) wrapped by an open
-    circular arrow (the DDI *Lifecycle*).
+    The motif is the package: a DDI document's tree of items (a study holding
+    its schemes, which hold their questions and variables) inside an open
+    circular arrow, the DDI *Lifecycle*. The tree is drawn in ddigraph's dots
+    and lines, at its stroke weight, so the two marks read as one family:
+    ddi-l the document, ddigraph the graph. Everything, round caps included,
+    stays inside the 48 x 48 box, so nothing is clipped.
   -->
-  <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+  <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"
      stroke-linejoin="round">
-    <!-- Lifecycle arc, open at the top right for the arrowhead. -->
-    <path d="M38.5 14.2A18 18 0 1 1 24 6" />
-    <path d="M24 6l-5.6-3.8M24 6l-5.6 4.2" />
-    <!-- Stacked records. -->
-    <ellipse cx="24" cy="18.4" rx="9.2" ry="3.4" />
-    <path d="M14.8 18.4v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4v-5.6" />
-    <path d="M14.8 24v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4V24" />
+    <!-- Lifecycle arc, open at the top right; the arrowhead points into the gap. -->
+    <path d="M35.71 11.49A17.5 17.5 0 1 1 23.39 7.01" />
+    <path d="M18.24 2.94L23.39 7.01L18.54 11.43" />
+    <!-- The tree's trunk and its two branches. -->
+    <path d="M19.5 17v16M19.5 25h10M19.5 33h10" />
+  </g>
+  <!-- The tree's nodes: the root item, larger, and two items it holds. -->
+  <g fill="currentColor">
+    <circle cx="19.5" cy="16.5" r="4" />
+    <circle cx="30" cy="25" r="3.4" />
+    <circle cx="30" cy="33" r="3.4" />
   </g>
 </svg>
 
@@ -515,18 +523,26 @@
     stylesheet sets `fill: currentColor` on the <svg>, which would otherwise
     fill every outline.
 
-    The motif is the package: stacked records (a dataset) wrapped by an open
-    circular arrow (the DDI *Lifecycle*).
+    The motif is the package: a DDI document's tree of items (a study holding
+    its schemes, which hold their questions and variables) inside an open
+    circular arrow, the DDI *Lifecycle*. The tree is drawn in ddigraph's dots
+    and lines, at its stroke weight, so the two marks read as one family:
+    ddi-l the document, ddigraph the graph. Everything, round caps included,
+    stays inside the 48 x 48 box, so nothing is clipped.
   -->
-  <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+  <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"
      stroke-linejoin="round">
-    <!-- Lifecycle arc, open at the top right for the arrowhead. -->
-    <path d="M38.5 14.2A18 18 0 1 1 24 6" />
-    <path d="M24 6l-5.6-3.8M24 6l-5.6 4.2" />
-    <!-- Stacked records. -->
-    <ellipse cx="24" cy="18.4" rx="9.2" ry="3.4" />
-    <path d="M14.8 18.4v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4v-5.6" />
-    <path d="M14.8 24v5.6c0 1.9 4.1 3.4 9.2 3.4s9.2-1.5 9.2-3.4V24" />
+    <!-- Lifecycle arc, open at the top right; the arrowhead points into the gap. -->
+    <path d="M35.71 11.49A17.5 17.5 0 1 1 23.39 7.01" />
+    <path d="M18.24 2.94L23.39 7.01L18.54 11.43" />
+    <!-- The tree's trunk and its two branches. -->
+    <path d="M19.5 17v16M19.5 25h10M19.5 33h10" />
+  </g>
+  <!-- The tree's nodes: the root item, larger, and two items it holds. -->
+  <g fill="currentColor">
+    <circle cx="19.5" cy="16.5" r="4" />
+    <circle cx="30" cy="25" r="3.4" />
+    <circle cx="30" cy="33" r="3.4" />
   </g>
 </svg>
 
@@ -2024,6 +2040,8 @@
       
         
       
+        
+      
     
     
     
@@ -2301,6 +2319,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#graph-databases-and-knowledge-graphs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Graph databases and knowledge graphs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sdmx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SDMX
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#colectica" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2357,6 +2397,33 @@
     
   
   Work with Colectica exports
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sister-packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use ddi-l with ddigraph and ddi2sdmx
 
     
   </span>
@@ -3321,6 +3388,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#graph-databases-and-knowledge-graphs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Graph databases and knowledge graphs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sdmx" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SDMX
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#colectica" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3412,6 +3501,8 @@
   
     
     
+      
+        
       
         
       
@@ -3531,6 +3622,12 @@ fictional pet survey.</p>
 <td>no</td>
 <td>no</td>
 <td>convert it, <a href="#ddi-codebook-files">as shown below</a></td>
+</tr>
+<tr>
+<td>SDMX</td>
+<td>no</td>
+<td>no</td>
+<td>write it from DDI with ddi2sdmx, <a href="#sdmx">as shown below</a></td>
 </tr>
 </tbody>
 </table>
@@ -3741,6 +3838,20 @@ questionnaire to such a tool, check it with <code>ddi-l</code>: <code>ddi valida
 <code>ddi lint</code>, and <code>ddi conform</code> to compare it with a spec (see
 <a href="../spec-conformance/">Check a questionnaire against a spec</a>). Check which DDI
 version the tool expects first.</p>
+<h2 id="graph-databases-and-knowledge-graphs">Graph databases and knowledge graphs<a class="headerlink" href="#graph-databases-and-knowledge-graphs" title="Permanent link">&para;</a></h2>
+<p>To query DDI metadata as a graph, across files and studies, use
+<a href="https://pbisson44.github.io/ddigraph/">ddigraph</a>, the sister package of
+<code>ddi-l</code>. It loads DDI into Neo4j, RDF, SQL tables, NetworkX or pandas. It
+reads DDI Lifecycle as a <code>FragmentInstance</code>, which <code>ddi to-fragment</code> writes
+from any DDI 3.3 file. See <a href="../sister-packages/">ddi-l, ddigraph and ddi2sdmx</a>.</p>
+<h2 id="sdmx">SDMX<a class="headerlink" href="#sdmx" title="Permanent link">&para;</a></h2>
+<p><code>ddi-l</code> does not write SDMX. Its other sister package,
+<a href="https://pbisson44.github.io/ddi2sdmx/">ddi2sdmx</a>, turns the DDI Lifecycle
+files <code>ddi-l</code> writes, in either form, into the codelists, concepts, data
+structure definition and dataflow that an SDMX registry loads. Its PROV-O
+provenance names the DDI item behind each one. It converts the variables of
+a data file, so the study must describe that file in a <code>PhysicalInstance</code>.
+See <a href="../sister-packages/#hand-a-study-to-ddi2sdmx">Hand a study to ddi2sdmx</a>.</p>
 <h2 id="colectica">Colectica<a class="headerlink" href="#colectica" title="Permanent link">&para;</a></h2>
 <p>Colectica's tools are commercial. <code>ddi-l</code> reads and writes the
 <code>FragmentInstance</code> files Colectica Designer exports; see
@@ -3753,7 +3864,7 @@ Before exchanging files with a tool, check which DDI it uses: Codebook,
 Lifecycle 3.x, or the newer Cross-Domain Integration (DDI-CDI), which <code>ddi-l</code>
 does not read. <a href="../curriculum/module-21-ddi-cdi/">Module 21</a> of the course
 writes a DDI-CDI description of a study's data with Python's standard
-library.</p>
+library, and <a href="../sister-packages/">ddigraph</a> loads DDI-CDI files into a graph.</p>
 <h2 id="before-you-exchange-a-file">Before you exchange a file<a class="headerlink" href="#before-you-exchange-a-file" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Validate and lint it.</strong> <code>ddi validate</code> and <code>ddi lint</code> catch most problems
